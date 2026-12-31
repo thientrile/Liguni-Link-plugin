@@ -1152,6 +1152,14 @@ async function run() {
     const right = async (sel, hold = 0) => { const b = await box(sel); mouse('mouseMove', b.x, b.y); mouse('mouseDown', b.x, b.y, { button: 'right', clickCount: 1 }); await tick(hold || 40); if (!hold) mouse('mouseUp', b.x, b.y, { button: 'right', clickCount: 1 }); await tick(60); };
     await js("saw(); clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled();
     w.notice({ id: 'm5', app: 'com.mail', appName: 'Mail', title: 'Tickets', text: '', body: 'Two seats, row nine', reply: false, at: Date.now(), actions: [] }); await mode('pop'); await settled(); await shot('next-mail'); assert.ok(await js("!!document.querySelector('#pop-icon .app-sign svg')"), 'a drawn sign, no letter');
+    if (await js('pop.opensApp')) {
+      await js('openPop()');
+      await until(() => w.did.some((x) => x[0] === 'notified'), 'the sending app opens in its phone window');
+      assert.deepStrictEqual(w.did.find((x) => x[0] === 'notified'), ['notified', 'com.mail', 'Mail']);
+      await until(() => js("mode !== 'pop'"), 'the pop-up closes');
+      w.notice({ id: 'm5b', app: 'com.mail', appName: 'Mail', title: 'Tickets', body: 'Another update' });
+      await mode('pop');
+    }
     await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go(home())"); await settled(); assert.ok(await js("!$('rest-news').hidden && $('rest-news').getBoundingClientRect().width > 10 && $('right').hidden"), 'its icon'); await shot('next-pending');
     await opt('show', 'live'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused' }); await tick(200); assert.strictEqual(await js('home()'), 'rest', 'also where only live things show'); await opt('show', 'always'); assert.strictEqual(await T("const was = L.style; L.style = 'hidden'; inside = false; const h = home(); L.style = was; return h"), 'away', 'not where Notchie is hidden'); w.play({ ...SONG, title: 'Paper Sky' }); await until(() => js('music.playing'), 'plays');
     await js("inside = false; go('rest')"); await settled(); w.did.length = 0; await right('#rest-news'); await until(() => js("!!music && $('rest-news').hidden"), 'read, and only that'); assert.ok(!w.did.some((x) => x[0] === 'ndismiss'), 'still on the phone');

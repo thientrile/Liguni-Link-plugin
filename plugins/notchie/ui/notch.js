@@ -783,7 +783,18 @@ function setSound(level, muted) {
 // ---- the tray ----
 const TABS = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 let last = '';
-function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id || ''; open(to); if (to === 'notifs') saw(); }
+function openPop() {
+  const { tab: to, id, device, opensApp } = pop;
+  if (to === 'notifs' && opensApp && !L.private) {
+    send('alert', { a: 'open', id, device });
+    saw(id);
+    popNext(300);
+    return;
+  }
+  if (to === 'notifs') told = id || '';
+  open(to);
+  if (to === 'notifs') saw();
+}
 function open(id) {
   if (tucked) untuck();
   if (!id && mode === 'peek') id = cardTab();

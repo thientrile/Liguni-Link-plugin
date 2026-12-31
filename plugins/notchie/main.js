@@ -361,6 +361,7 @@ exports.activate = (ctx) => {
 
   // The picture of the app it is from, as the phone gave it.
   const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
+  const opensApp = (device) => !!ctx.phone.notifications.open && ctx.phone.devices().some((p) => p.id === device && p.os === 'android');
 
   // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
   function alerts() {
@@ -377,6 +378,10 @@ exports.activate = (ctx) => {
   async function alert(m) {
     const N = ctx.phone.notifications, id = String(m.id), dev = String(m.device);
     if (m.a === 'on') return void ctx.control.pages.open('notifications');
+    if (m.a === 'open') {
+      if (!s.private && opensApp(dev)) await N.open(id, dev);
+      return;
+    }
     if (id.startsWith('sys:')) { system.dismiss(id); return void alerts(); }
     if (m.a === 'clear') { system.clear(); for (const p of ctx.phone.devices()) { try { for (const x of N.list(p.id)) await N.dismiss(x.id, p.id); } catch (_) { /* off for that one */ } } }
     else if (m.a === 'reply') await N.reply(id, String(m.text || '').slice(0, 2000), dev);
@@ -732,7 +737,7 @@ exports.activate = (ctx) => {
       ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) {
         let full = null;
         try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id) || null; } catch (_) { /* off there */ }
-        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: x.id, device: x.device, reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
+        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
       } });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)

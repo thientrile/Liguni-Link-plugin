@@ -53,7 +53,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   const { Transfers, TransferQueue } = shared('transfers.js');
   const tx = w.tx = new Transfers({ shown: () => false }), queue = new TransferQueue({ tx, drop: { outbox: { all: [] } }, recv: () => [], partials: null });
   const phone = { info: { battery: 80 }, apps: [] };
-  const views = { openScreen: act('screen'), openApp: act('app') };
+  const views = { openScreen: act('screen'), openApp: act('app'), openNotified: act('notified') };
   const deps = { settings, t: (s) => s, actions, helper, goTab: act('page'), discovery: { list: () => [] }, state: () => ({ rezume: { on: true, incoming: w.offer }, files: { transfers: queue.view } }),
     devctl: { byId: new Map([['phone1', { do: act('ctl'), remote: { can: { ring: true, lock: true }, qs: { volume: 0.4, wifi: true, bluetooth: true, data: true, hotspot: false, torch: false, dnd: false, rotate: true, saver: false, ringer: 'normal' } } }], ['pc2', { do: act('ctl2'), remote: { can: { ring: true, volume: true }, volume: 0.6, battery: 55, charging: true } }]]) },
     notifs: w.notifs = { history: [], act: act('nact'), dismiss: (id) => { w.did.push(['ndismiss', id]); w.notifs.history = w.notifs.history.filter((x) => x.id !== id); return true; } }, hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
