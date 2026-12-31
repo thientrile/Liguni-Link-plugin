@@ -132,7 +132,7 @@ const { world, raw, Client, META, tick, T } = require('./fake.js');
   const texts = () => w.sent.filter((m) => m.t === T.SMS_SEND).length;
   let q = c.rpc('tools/call', { name: 'messages_send', arguments: send });
   await tick(150);
-  assert.strictEqual(w.asked[w.asked.length - 1].title, 'Claude Code wants to send a text from Pixel');
+  assert.strictEqual(w.asked[w.asked.length - 1].title, 'Claude Code muốn gửi tin nhắn từ Pixel');
   q.abort();
   await tick(60);
   assert.strictEqual(w.withdrawn, 1);

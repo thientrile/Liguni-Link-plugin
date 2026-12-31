@@ -108,7 +108,7 @@ function stdio(w, { token, name } = {}) {
   w.person = () => new Promise((ok) => { press = ok; });
   r = await a.tool('connect');
   const q = w.asked[w.asked.length - 1];
-  assert.ok(/^\d{4}$/.test(r.structuredContent.code) && q.body.includes(`code ${r.structuredContent.code}`) && q.title === 'Add “Cursor” to TwinDesk?' && q.always === false);
+  assert.ok(/^\d{4}$/.test(r.structuredContent.code) && q.body.includes(`mã ${r.structuredContent.code}`) && q.title === 'Thêm “Cursor” vào TwinDesk?' && q.always === false);
   press('once');
   assert.ok((await a.tool('connect')).structuredContent.connected);
   assert.ok((await a.modern('tools/list')).result.tools.length > 12);

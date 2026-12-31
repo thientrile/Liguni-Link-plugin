@@ -196,7 +196,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   fs.writeFileSync(path.join(w.outbox, '.ssh', 'id'), 'key');
   assert.match((await c.tool('send_files', { ...Pixel, paths: [mine] })).text, /isn’t in a folder/);
   await w.op('local', { id, value: w.outbox });
-  await assert.rejects(w.op('local', { id, value: path.join(w.tmp, 'nothing') }), /no such folder/);
+  await assert.rejects(w.op('local', { id, value: path.join(w.tmp, 'nothing') }), /không có thư mục đó/);
   w.picked = [w.received];
   await w.op('pick', { id });
   assert.deepStrictEqual(w.agents()[0].local, [w.outbox, w.received]);
@@ -311,7 +311,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
 
   // ---- the activity: what, never what was in it ----
   const log = JSON.stringify(w.page().pop().list);
-  assert.ok(/Claude Code: Send a text message/.test(log) && /you said no/.test(log) && /not allowed/.test(log));
+  assert.ok(/Claude Code: Send a text message/.test(log) && /bạn đã từ chối/.test(log) && /chưa được phép/.test(log));
   for (const x of ['see you', '7700', 'report.txt', 'Ann', 'IMG_1']) assert.ok(!log.includes(x), `${x} is not in the activity`);
   await w.op('clear');
   assert.deepStrictEqual(w.page().pop().list, []);
@@ -324,7 +324,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   await w.level(id, 'contacts', 'ask');
   for (let i = 0; i < 3; i++) await c.tool('contacts_find', { ...Pixel, query: 'Ann' });
   [n, r] = await count(() => c.tool('contacts_find', { ...Pixel, query: 'Ann' }));
-  assert.ok(n === 0 && /paused this agent/.test(r.text) && w.notes.some((x) => /said no three times/.test(x)));
+  assert.ok(n === 0 && /paused this agent/.test(r.text) && w.notes.some((x) => /từ chối ba lần/.test(x)));
   assert.ok((await c.tool('devices')).error);
   await w.op('pause', { id, on: false });
   assert.ok(!(await c.tool('devices')).error);
