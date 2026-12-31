@@ -199,8 +199,10 @@ test('today: Android all-day dates, consent errors and switching back to iCal', 
   assert.equal(calendar.range(from, to)[0].title, 'iCal');
   calendar.setPhone('android');
   assert.deepEqual(calendar.range(from, to), []);
+  await calendar.readPhone(from, to, 0, async () => [{ title: 'Upcoming', day: false, start: from + 3600000, end: from + 7200000 }], 'upcoming');
   await calendar.readPhone(from, to, 0, async () => [{ title: 'Android', place: '', day: true, start: Date.UTC(2027, 0, 2), end: Date.UTC(2027, 0, 3) }]);
   assert.deepEqual(calendar.range(from, to).map((e) => [e.title, e.start, e.end]), [['Android', from, to]]);
+  assert.equal(calendar.next(from)[0].title, 'Upcoming');
   await assert.rejects(calendar.readPhone(from, to, 0, async () => { throw Error('denied'); }), /denied/);
   assert.deepEqual(calendar.range(from, to), []);
   calendar.setPhone(null);

@@ -476,25 +476,29 @@ exports.activate = (ctx) => {
     if (!usePhoneCalendar || x.os !== 'android' && x.device !== (calendar.phone && calendar.phone.id)) return;
     if (event === 'device.disconnected' || event === 'device.away') calendar.setPhone('');
     today(); glance(); remind();
-    if (shown === 'today' || s.remind) ctx.after(0, () => readCalendar(0).then(glance));
+    if (shown === 'today' || s.remind) ctx.after(0, refreshCalendar);
   });
   // What is left of this day, the next first: for the small card while nothing plays.
   function glance() {
     if (!s.tabToday) return say({ t: 'glance', list: [] });
     const now = Date.now(), d = new Date(), at0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const events = calendar.range(now, +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)).filter((e) => !e.day && e.end > now).map((e) => ({ title: e.title, at: e.start, end: e.end }));
+    const events = calendar.range(now, +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), 'upcoming').filter((e) => !e.day && e.end > now).map((e) => ({ title: e.title, at: e.start, end: e.end }));
     const todo = tasks.view().filter((x) => !x.done && x.day <= day).map((x) => ({ title: x.text, task: true, at: x.time && x.day === day ? new Date(at0).setHours(+x.time.slice(0, 2), +x.time.slice(3)) : 0 }));
     return say({ t: 'glance', list: [...events, ...todo].sort((a, b) => (a.at || Infinity) - (b.at || Infinity) || 0).slice(0, 50) });
   }
-  async function readCalendar(older) {
+  async function refreshCalendar() {
+    await readCalendar(0);
+    glance();
+    if (usePhoneCalendar && shown === 'today' && seen) await readCalendar(0, seen);
+  }
+  async function readCalendar(older, days) {
     calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
     const phone = calendar.phone;
     let why = '';
     try {
       if (phone) {
-        const d = new Date(), [from, to] = shown === 'today' && seen && seen[1] > seen[0] ? seen
-          : [+new Date(d.getFullYear(), d.getMonth(), d.getDate()), +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 2)];
-        await calendar.readPhone(from, to, Math.min(older, 60000), ctx.calendar.events);
+        const d = new Date(), [from, to] = days || [+new Date(d.getFullYear(), d.getMonth(), d.getDate()), +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3)];
+        await calendar.readPhone(from, to, Math.min(older, 60000), ctx.calendar.events, days ? 'month' : 'upcoming');
       } else await calendar.read(older);
     } catch (e) { why = e.message; }
     if (phone !== calendar.phone) return;
@@ -513,9 +517,10 @@ exports.activate = (ctx) => {
     calendar.set(link);
     calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
     if (stopRead) { stopRead(); stopRead = null; }
-    if (!hasCalendar() || !s.remind) { remind(); return; }
+    remind();
+    if (!hasCalendar() || !s.remind) return;
     stopRead = ctx.every(3600000, () => { if (!tucked) readCalendar(0); });
-    readCalendar(0);
+    refreshCalendar();
   }
   ctx.handle('calendar-source', ({ on }) => {
     if (!ctx.calendar) return;
@@ -523,7 +528,7 @@ exports.activate = (ctx) => {
     ctx.secret.set('phoneCalendar', usePhoneCalendar ? 'on' : '');
     calendarSays = '';
     useCalendar(calendar.link);
-    if (!s.remind) readCalendar(0).then(glance);
+    if (!s.remind) refreshCalendar();
     today(); glance(); ctx.refresh();
   });
   ctx.handle('calendar', ({ value }) => {
@@ -662,7 +667,7 @@ exports.activate = (ctx) => {
       case 'days':
         seen = [Number(m.from) || 0, Math.min(Number(m.to) || 0, (Number(m.from) || 0) + 50 * 86400000)];
         today();
-        if (usePhoneCalendar) await readCalendar(60000);
+        if (usePhoneCalendar && seen[1] > seen[0]) await readCalendar(60000, seen);
         return undefined;
       case 'task': try { tasks.act(m); } finally { today(); } return undefined;
       case 'ask': return asking(m);
