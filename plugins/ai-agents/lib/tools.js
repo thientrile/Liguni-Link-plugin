@@ -255,7 +255,7 @@ class Tools {
           const all = this.overview(call);
           if (a.device === undefined) return result(all);
           const dev = this.pick(call, a.device, { phones: false });
-          await need(call, 'status', dev, { title: `see the status of ${dev.name}`, always: 'see the status of this device' });
+          await need(call, 'status', dev, { title: `xem trạng thái của ${dev.name}`, always: 'xem trạng thái thiết bị này' });
           let switches = {};
           try { if (isPhone(dev)) switches = P.toggles.get(dev.id); } catch (_) { /* it hasn't said yet */ }
           return result({ ...all.devices.find((d) => d.id === dev.id), switches });
@@ -267,7 +267,7 @@ class Tools {
         input: { device: DEVICE, app: S.text('Only apps whose name has this in it', 60), limit: LIMIT(20, 50), cursor: CURSOR },
         run: async (a, call) => {
           const dev = this.pick(call, a.device, { android: 'notifications' });
-          await need(call, 'notifs.read', dev, { title: `read notifications of ${dev.name}`, always: 'read this phone’s notifications' });
+          await need(call, 'notifs.read', dev, { title: `đọc thông báo của ${dev.name}`, always: 'đọc thông báo trên điện thoại này' });
           const all = P.notifications.list(dev.id).filter((x) => !a.app || `${x.appName} ${x.app}`.toLowerCase().includes(a.app.toLowerCase())).sort((x, y) => (y.at || 0) - (x.at || 0));
           const p = this.page(all, a, 20);
           return result({ device: dev.name, ...p, items: p.items.map((x) => { const around = `${x.appName || ''} ${x.title || ''}`; return { id: x.id, app: str(x.appName || x.app, 100), title: this.text(call, x.title, x.text), text: this.text(call, x.text, around), at: iso(x.at), can_reply: !!x.reply, buttons: (x.actions || []).map((b) => this.text(call, b.label, `${around} ${x.text}`)) }; }) }, { outside: true });
@@ -285,7 +285,7 @@ class Tools {
           const same = () => { const now = notif(dev, a.id); if (now.title !== n.title || now.app !== n.app) bad('That notification has changed. Read the list again'); return now; };
           if (a.action === 'dismiss') {
             call.what = 'Dismiss a notification';
-            await need(call, 'notifs.act', dev, { title: `dismiss a notification on ${dev.name}`, detail: what, always: 'dismiss this phone’s notifications', target: 'dismiss' });
+            await need(call, 'notifs.act', dev, { title: `bỏ thông báo trên ${dev.name}`, detail: what, always: 'bỏ thông báo trên điện thoại này', target: 'dismiss' });
             same();
             P.notifications.dismiss(a.id, dev.id);
             return result({ dismissed: true });
@@ -295,7 +295,7 @@ class Tools {
             const i = (n.actions || []).findIndex((b) => b.label === a.button || (!call.agent.codes && a.button && hideCodes(b.label, `${n.appName} ${n.title} ${n.text}`) === a.button));
             if (i < 0) bad(`No such button. It has: ${(n.actions || []).map((b) => line(this.text(call, b.label, n.text))).join(', ') || 'none'}`);
             const { label } = n.actions[i];
-            await need(call, 'notifs.act', dev, { title: `press a notification’s button on ${dev.name}`, detail: `Button: ${quote(label)}\n\n${what}`, never: true });
+            await need(call, 'notifs.act', dev, { title: `bấm nút trong thông báo trên ${dev.name}`, detail: `Nút: ${quote(label)}\n\n${what}`, never: true });
             if (((same().actions || [])[i] || {}).label !== label) bad('Its buttons have changed. Read the list again');
             await P.notifications.act(a.id, n.actions[i].i, dev.id);
             return result({ pressed: label }, { outside: true });
@@ -303,7 +303,7 @@ class Tools {
           call.what = 'Reply to a notification';
           if (!n.reply) bad('That one can’t be replied to');
           if (!a.text || !a.text.trim()) bad('text is needed for a reply');
-          await need(call, 'notifs.act', dev, { title: `send a reply from ${dev.name}`, detail: `Reply: ${quote(a.text)}\n\nTo:\n${what}`, always: 'reply to this app’s notifications with this title', careful: true, target: `reply ${n.app} ${n.title}`.slice(0, 500) });
+          await need(call, 'notifs.act', dev, { title: `gửi trả lời từ ${dev.name}`, detail: `Trả lời: ${quote(a.text)}\n\nĐến:\n${what}`, always: 'trả lời thông báo từ ứng dụng này có cùng tiêu đề', careful: true, target: `reply ${n.app} ${n.title}`.slice(0, 500) });
           same();
           await P.notifications.reply(a.id, a.text, dev.id);
           return result({ sent: true });
@@ -315,7 +315,7 @@ class Tools {
         input: { device: DEVICE, conversation: S.text('A conversation’s id', 20), search: S.text('Only conversations with this in the name, number or last message', 80), limit: LIMIT(20, 100), cursor: CURSOR },
         run: async (a, call) => {
           const dev = this.pick(call, a.device, { android: 'messages' });
-          await need(call, 'sms.read', dev, { title: `read messages on ${dev.name}`, always: 'read all of this phone’s messages' });
+          await need(call, 'sms.read', dev, { title: `đọc tin nhắn trên ${dev.name}`, always: 'đọc mọi tin nhắn trên điện thoại này' });
           if (a.conversation !== undefined) {
             if (a.cursor !== undefined && !/^\d{1,15}$/.test(a.cursor)) bad('cursor: next_cursor as it was given');
             const t = await P.messages.thread(a.conversation, { before: Number(a.cursor) || 0, n: a.limit || 20 }, dev.id);
@@ -339,7 +339,7 @@ class Tools {
           const to = number(a.to);
           if (!a.text.trim()) bad('text is empty');
           const who = await this.who(to, dev);
-          await need(call, 'sms.send', dev, { title: `send a text from ${dev.name}`, detail: `To: ${to}${who}\n\n${quote(a.text)}`, always: `send any text to ${gate.agents.level(call.agent, 'sms.send', dev.id) === 'allow' ? 'anyone from this phone' : `${to} from this phone`}`, target: to });
+          await need(call, 'sms.send', dev, { title: `gửi tin nhắn từ ${dev.name}`, detail: `Đến: ${to}${who}\n\n${quote(a.text)}`, always: `gửi tin nhắn bất kỳ tới ${gate.agents.level(call.agent, 'sms.send', dev.id) === 'allow' ? 'bất kỳ ai từ điện thoại này' : `${to} từ điện thoại này`}`, target: to });
           await P.messages.send(to, a.text, dev.id);
           return result({ sent: true, to });
         },
@@ -351,7 +351,7 @@ class Tools {
         run: async (a, call) => {
           const dev = this.pick(call, a.device, { android: 'contacts' });
           if (a.query.trim().length < 2) bad('query: at least 2 characters');
-          await need(call, 'contacts', dev, { title: `look up a contact on ${dev.name}`, detail: `Looking for: ${quote(a.query)}`, always: 'look up any contact on this phone' });
+          await need(call, 'contacts', dev, { title: `tìm liên hệ trên ${dev.name}`, detail: `Nội dung tìm kiếm: ${quote(a.query)}`, always: 'tìm bất kỳ liên hệ nào trên điện thoại này' });
           const p = this.page(await P.calls.contacts(a.query.trim(), dev.id), a, 20);
           return result({ device: dev.name, ...p, items: p.items.map((c) => ({ name: str(c.name, 200), numbers: (c.numbers || []).slice(0, 20).map((x) => ({ number: str(x.n, 60), label: str(x.label, 40) })) })) }, { outside: true });
         },
@@ -362,7 +362,7 @@ class Tools {
         input: { device: DEVICE, missed: S.bool('Only missed calls'), limit: LIMIT(20, 100), cursor: CURSOR },
         run: async (a, call) => {
           const dev = this.pick(call, a.device, { android: 'calls' });
-          await need(call, 'calls.log', dev, { title: `see the call list of ${dev.name}`, always: 'see this phone’s call list' });
+          await need(call, 'calls.log', dev, { title: `xem nhật ký cuộc gọi của ${dev.name}`, always: 'xem nhật ký cuộc gọi của điện thoại này' });
           const p = this.page((await P.calls.log(dev.id, 300)).filter((c) => !a.missed || c.type === 'missed'), a, 20);
           return result({ device: dev.name, ...p, items: p.items.map((c) => ({ number: str(c.number, 60), name: str(c.name, 200), type: str(c.type, 20), at: iso(c.at), seconds: Number(c.dur) || 0 })) }, { outside: true });
         },
@@ -380,13 +380,13 @@ class Tools {
             const to = number(a.number);
             // Codes such as *21*…# change how the phone works (forwarding, SIM) rather than call someone.
             if (/[*#]/.test(to)) bad('Codes with * or # can’t be dialled by an agent');
-            await need(call, 'calls.make', dev, { title: `call ${to} from ${dev.name}`, detail: `Call: ${to}${await this.who(to, dev)}` });
+            await need(call, 'calls.make', dev, { title: `gọi ${to} từ ${dev.name}`, detail: `Số gọi: ${to}${await this.who(to, dev)}` });
             await P.calls.dial(to, dev.id);
             return result({ dialled: to });
           }
           const answer = a.action === 'answer';
           call.what = answer ? 'Answer a call' : 'Hang up';
-          await need(call, 'calls.make', dev, { title: answer ? `answer the call on ${dev.name}` : `hang up on ${dev.name}` });
+          await need(call, 'calls.make', dev, { title: answer ? `trả lời cuộc gọi trên ${dev.name}` : `kết thúc cuộc gọi trên ${dev.name}` });
           await (answer ? P.calls.answer(dev.id) : P.calls.hangup(dev.id));
           return result({ done: true });
         },
@@ -398,7 +398,7 @@ class Tools {
         run: async (a, call) => {
           const dev = this.pick(call, a.device);
           if (a.cursor !== undefined && !/^\d{1,16}:\d{1,18}$/.test(a.cursor)) bad('cursor: next_cursor as it was given');
-          await need(call, 'photos.read', dev, { title: `see photos on ${dev.name}`, always: 'see this phone’s photos' });
+          await need(call, 'photos.read', dev, { title: `xem ảnh trên ${dev.name}`, always: 'xem ảnh trên điện thoại này' });
           const n = Math.min(a.limit || 12, a.thumbnails ? THUMBS : 100);
           const l = await P.photos.list({ kind: a.kind || 'all', n, before: a.cursor || '' }, dev.id);
           const items = l.items.slice(0, n).map((x) => {
@@ -429,7 +429,7 @@ class Tools {
           const dev = this.pick(call, a.device);
           gate.allowed(call, 'photos.save', dev);
           const { ids, known } = this.known(dev, a.ids);
-          await need(call, 'photos.save', dev, { title: `save ${count(ids.length, 'photo')} from ${dev.name}`, body: 'They are copied to this computer.', detail: known.map(photoLine).join('\n'), always: 'copy photos from this phone to this computer' });
+          await need(call, 'photos.save', dev, { title: `lưu ${ids.length} ảnh từ ${dev.name}`, body: 'Nội dung sẽ được sao chép sang máy tính này.', detail: known.map(photoLine).join('\n'), always: 'sao chép ảnh từ điện thoại này sang máy tính này' });
           return this.saved(call, dev, known.map((x) => x.name), () => P.photos.save(ids, dev.id));
         },
       },
@@ -443,7 +443,7 @@ class Tools {
           const given = phonePath(a.path || '');
           if (!given && !call.agent.folders.includes('')) return result({ device: dev.name, folders: call.agent.folders });
           const dir = folders(call, given);
-          await need(call, 'files.read', dev, { title: `see files on ${dev.name}`, detail: `Folder: ${plain(dir) || 'the whole storage'}`, always: `see and save files of this phone in: ${line(call.agent.folders.map((f) => f || 'the whole storage').join(', '), 300)}` });
+          await need(call, 'files.read', dev, { title: `xem tệp trên ${dev.name}`, detail: `Thư mục: ${plain(dir) || 'toàn bộ bộ nhớ'}`, always: `xem và lưu tệp của điện thoại từ: ${line(call.agent.folders.map((f) => f || 'toàn bộ bộ nhớ').join(', '), 300)}` });
           const l = await P.files.list(dir, dev.id);
           const p = this.page(l.items || [], a, 100);
           return result({ device: dev.name, path: dir, free_bytes: l.free, ...p, items: p.items.map((x) => ({ name: str(x.name, 255), folder: !!x.dir, bytes: Number(x.size) || 0, at: iso(x.at), ...(x.dir && Number.isFinite(x.n) ? { items: x.n } : {}) })) }, { outside: true });
@@ -459,7 +459,7 @@ class Tools {
           const paths = [...new Set(a.paths.map((p) => inside(call, phonePath(p))))];
           const lines = [];
           for (const p of paths) { const x = await stat(dev, p); if (x.dir) bad(`“${line(p, 200)}” is a folder. Give the files in it`); lines.push(`${plain(p)}  ${size(Number(x.size))}`); }
-          await need(call, 'files.read', dev, { change: true, title: `save ${count(paths.length, 'file')} from ${dev.name}`, body: 'They are copied to this computer.', detail: lines.join('\n'), always: `see and save files of this phone in: ${line(call.agent.folders.map((f) => f || 'the whole storage').join(', '), 300)}` });
+          await need(call, 'files.read', dev, { change: true, title: `lưu ${paths.length} tệp từ ${dev.name}`, body: 'Nội dung sẽ được sao chép sang máy tính này.', detail: lines.join('\n'), always: `xem và lưu tệp của điện thoại từ: ${line(call.agent.folders.map((f) => f || 'toàn bộ bộ nhớ').join(', '), 300)}` });
           return this.saved(call, dev, paths.map((p) => p.split('/').pop()), () => P.files.save(paths, dev.id));
         },
       },
@@ -477,12 +477,12 @@ class Tools {
             call.what = 'Rename a phone’s file';
             const p = inside(call, phonePath(a.path));
             await stat(dev, p);
-            await need(call, 'files.write', dev, { title: `rename a file on ${dev.name}`, detail: `${plain(p)}\nbecomes: ${plain(name)}`, always: 'rename and make folders in the folders you chose, on this phone', target: 'tidy' });
+            await need(call, 'files.write', dev, { title: `đổi tên tệp trên ${dev.name}`, detail: `${plain(p)}\nTên mới: ${plain(name)}`, always: 'đổi tên tệp và tạo thư mục trong các thư mục đã chọn trên điện thoại', target: 'tidy' });
             await P.files.rename(p, name, dev.id);
           } else {
             call.what = 'Make a folder on a phone';
             const p = folders(call, phonePath(a.path));
-            await need(call, 'files.write', dev, { title: `make a folder on ${dev.name}`, detail: plain(`${p}/${name}`), always: 'rename and make folders in the folders you chose, on this phone', target: 'tidy' });
+            await need(call, 'files.write', dev, { title: `tạo thư mục trên ${dev.name}`, detail: plain(`${p}/${name}`), always: 'đổi tên tệp và tạo thư mục trong các thư mục đã chọn trên điện thoại', target: 'tidy' });
             await P.files.mkdir(p, name, dev.id);
           }
           return result({ done: true });
@@ -499,7 +499,7 @@ class Tools {
             call.what = 'Delete photos';
             gate.allowed(call, 'photos.delete', dev);
             const { ids, known } = this.known(dev, a.photos);
-            await need(call, 'photos.delete', dev, { title: `delete ${count(ids.length, 'photo')} from ${dev.name}`, detail: known.map(photoLine).join('\n') });
+            await need(call, 'photos.delete', dev, { title: `xóa ${ids.length} ảnh khỏi ${dev.name}`, detail: known.map(photoLine).join('\n') });
             const r = await P.photos.delete(ids, dev.id);
             for (const id of r.gone) this.photos.delete(`${dev.id}/${id}`);
             return result({ deleted: r.gone.length, failed: r.failed, ...(r.confirm ? { note: 'The phone is asking the person to confirm it' } : {}) });
@@ -511,7 +511,7 @@ class Tools {
           if (new Set(paths.map(parent)).size > 1) bad('Files of one folder at a time');
           const lines = [];
           for (const p of paths) { const x = await stat(dev, p); lines.push(x.dir ? `${plain(p)}  (a folder, with everything in it${Number.isFinite(x.n) ? `: ${count(x.n, 'item')}` : ''})` : `${plain(p)}  ${size(Number(x.size))}`); }
-          await need(call, 'files.delete', dev, { title: `delete ${count(paths.length, 'file')} from ${dev.name}`, detail: lines.join('\n') });
+          await need(call, 'files.delete', dev, { title: `xóa ${paths.length} tệp khỏi ${dev.name}`, detail: lines.join('\n') });
           await P.files.delete(paths, dev.id);
           return result({ deleted: paths.length });
         },
@@ -528,9 +528,9 @@ class Tools {
           const files = [...new Set(a.paths)].map((p) => localFile(p, call.agent.local));
           const from = [...new Set(files.map((f) => f.folder))].sort().join(' | ');
           await need(call, 'send', dev, {
-            title: `send ${count(files.length, 'file')} to ${dev.name}`, body: into === null ? '' : `Into the folder “${plain(into) || 'the top of the storage'}” of the phone.`,
+            title: `gửi ${files.length} tệp sang ${dev.name}`, body: into === null ? '' : `Lưu vào thư mục “${plain(into) || 'thư mục gốc'}” trên điện thoại.`,
             detail: `${files.map((f) => `${plain(f.path)}  ${size(f.size)}`).join('\n')}\n\n${size(files.reduce((n, f) => n + f.size, 0))} in all, to ${dev.name}`,
-            always: `send any file ${gate.agents.level(call.agent, 'send', dev.id) === 'allow' ? 'of the folders you chose' : `in ${line(from, 200)}`} to ${dev.name}`, target: `${from} > ${into === null ? '' : `/${into}`}`,
+            always: `gửi tệp bất kỳ ${gate.agents.level(call.agent, 'send', dev.id) === 'allow' ? 'trong các thư mục đã chọn' : `trong ${line(from, 200)}`} to ${dev.name}`, target: `${from} > ${into === null ? '' : `/${into}`}`,
           });
           // The very files that were shown, unchanged.
           for (const f of files) { const x = localFile(f.path, call.agent.local); if (x.path !== f.path || x.size !== f.size || x.at !== f.at) bad(`${line(f.path, 200)} changed meanwhile. Nothing was sent`); }
@@ -544,7 +544,7 @@ class Tools {
         description: 'The text copied on this computer.',
         input: {},
         run: async (_a, call) => {
-          await need(call, 'clip.read', null, { title: 'read what you copied', always: 'read what you copy on this computer, whenever it wants' });
+          await need(call, 'clip.read', null, { title: 'đọc nội dung bạn đã sao chép', always: 'đọc bảng nhớ tạm trên máy tính này bất cứ lúc nào' });
           const t = String(await ctx.control.clipboard.get());
           return result({ text: this.text(call, t.slice(0, 5000)), ...(t.length > 5000 ? { cut_from_characters: t.length } : {}) }, { outside: true });
         },
@@ -556,7 +556,7 @@ class Tools {
         run: async (a, call) => {
           const dev = a.device === undefined ? null : this.pick(call, a.device, { phones: false });
           if (!a.text) bad('text is empty');
-          await need(call, 'clip.write', dev, { title: `change the clipboard of ${dev ? dev.name : 'this computer'}`, detail: quote(a.text), always: `put text on the clipboard of ${dev ? dev.name : 'this computer'}` });
+          await need(call, 'clip.write', dev, { title: `đổi bảng nhớ tạm của ${dev ? dev.name : 'máy tính này'}`, detail: quote(a.text), always: `ghi văn bản vào bảng nhớ tạm của ${dev ? dev.name : 'máy tính này'}` });
           if (dev) await ctx.control.clipboard.send(dev.id, a.text); else ctx.control.clipboard.set(a.text);
           return result({ done: true });
         },
@@ -567,7 +567,7 @@ class Tools {
         input: { device: DEVICE, action: S.one('state if left out', ['state', 'play', 'pause', 'next', 'prev', 'seek']), position_ms: S.int('For seek', 0, 1e9) },
         run: async (a, call) => {
           const dev = this.pick(call, a.device), act = a.action || 'state', change = act !== 'state';
-          await need(call, 'media', dev, { change, title: change ? `control what ${dev.name} plays` : `see what ${dev.name} plays`, detail: change ? `Action: ${act}` : '', always: 'see and control what this phone plays' });
+          await need(call, 'media', dev, { change, title: change ? `điều khiển nội dung đang phát trên ${dev.name}` : `xem nội dung đang phát trên ${dev.name}`, detail: change ? `Thao tác: ${act}` : '', always: 'xem và điều khiển nội dung phát trên điện thoại này' });
           if (change) { await P.media.act(act, { pos: a.position_ms || 0 }, dev.id); return result({ done: true }); }
           return result({ device: dev.name, playing: await P.media.state(dev.id) }, { outside: true });
         },
@@ -583,11 +583,11 @@ class Tools {
             call.what = 'Open a phone app';
             gate.allowed(call, 'apps', dev, { change: true });
             const x = all.find((y) => y.id === a.open) || bad('No app with that id. List them first');
-            await need(call, 'apps', dev, { change: true, title: `open an app of ${dev.name} here`, detail: `${plain(x.name)} (${plain(x.id)})`, always: 'list and open this phone’s apps' });
+            await need(call, 'apps', dev, { change: true, title: `mở ứng dụng của ${dev.name} trên máy tính`, detail: `${plain(x.name)} (${plain(x.id)})`, always: 'liệt kê và mở các ứng dụng của điện thoại này' });
             await P.apps.open(x.id, dev.id);
             return result({ opened: x.id });
           }
-          await need(call, 'apps', dev, { change: false, title: `see the apps on ${dev.name}`, always: 'list and open this phone’s apps' });
+          await need(call, 'apps', dev, { change: false, title: `xem ứng dụng trên ${dev.name}`, always: 'liệt kê và mở các ứng dụng của điện thoại này' });
           const p = this.page(all.filter((x) => !a.search || String(x.name).toLowerCase().includes(a.search.toLowerCase())), a, 100);
           return result({ device: dev.name, ...p, items: p.items.map((x) => ({ id: str(x.id, 200), name: str(x.name, 100) })) }, { outside: true });
         },
@@ -604,7 +604,7 @@ class Tools {
             v = a.value; say = `Ringer: ${v}`;
           } else if (['ring', 'stop_ringing', 'lock'].includes(w)) say = { ring: 'Ring the phone', stop_ringing: 'Stop ringing', lock: 'Lock the phone' }[w];
           else { if (a.on === undefined) bad('on is needed: true or false'); v = a.on; say = `${LABEL[w]}: ${v ? 'on' : 'off'}`; }
-          await need(call, 'toggles', dev, { title: `change something on ${dev.name}`, detail: say, always: w === 'lock' ? 'lock this phone' : 'change this phone’s switches, volume and ringer, and ring it', careful: w === 'lock', target: w === 'lock' ? 'lock' : 'switches' });
+          await need(call, 'toggles', dev, { title: `đổi cài đặt trên ${dev.name}`, detail: say, always: w === 'lock' ? 'khóa điện thoại này' : 'đổi các công tắc, âm lượng, chế độ chuông và đổ chuông điện thoại này', careful: w === 'lock', target: w === 'lock' ? 'lock' : 'switches' });
           if (w === 'lock') await P.lock(dev.id); else if (w === 'ring' || w === 'stop_ringing') await P.ring(w === 'ring', dev.id); else await P.toggles.set(w, v, dev.id);
           return result({ told: dev.name });
         },
@@ -629,7 +629,7 @@ class Tools {
           const x = this.actions().find((y) => y.id === a.id) || bad(`No action “${line(a.id)}”. See computer_actions`);
           if (!x.ok) bad(line(x.why, 300) || 'Not on this computer');
           const args = actionArgs(x, a.args || {});
-          await need(call, 'actions', null, { title: `do something on this computer`, detail: `${plain(x.label)}${Object.entries(args).map(([k, v]) => `\n${plain(k)}: ${typeof v === 'string' ? quote(v) : v}`).join('')}`, always: gate.agents.level(call.agent, 'actions') === 'allow' ? 'do every action here but those that are always asked' : `do “${plain(x.label)}”`, never: ANY.test(x.id), target: x.id });
+          await need(call, 'actions', null, { title: `chạy một thao tác trên máy tính này`, detail: `${plain(x.label)}${Object.entries(args).map(([k, v]) => `\n${plain(k)}: ${typeof v === 'string' ? quote(v) : v}`).join('')}`, always: gate.agents.level(call.agent, 'actions') === 'allow' ? 'chạy mọi thao tác trừ các thao tác luôn cần hỏi' : `chạy “${plain(x.label)}”`, never: ANY.test(x.id), target: x.id });
           const r = await ctx.actions.run({ id: x.id, args });
           return r && r.ok ? result({ done: true }) : bad(line(r && r.why, 300) || 'It didn’t work');
         },
@@ -639,7 +639,7 @@ class Tools {
         description: 'TwinDesk’s own settings on this computer: path, what it is, its value and choices; and layout, where the other computers are around this one.',
         input: { search: S.text('A part of the path or label', 60) },
         run: async (a, call) => {
-          await need(call, 'settings.read', null, { title: 'see TwinDesk’s settings', always: 'see TwinDesk’s settings' });
+          await need(call, 'settings.read', null, { title: 'xem cài đặt TwinDesk', always: 'xem cài đặt TwinDesk' });
           const q = (a.search || '').toLowerCase();
           let layout = null;
           try { layout = await ctx.control.layout.get(); } catch (_) { /* none here */ }
@@ -656,7 +656,7 @@ class Tools {
           const s = lay ? { label: 'Layout', value: await ctx.control.layout.get() } : ctx.control.list().find((x) => x.path === a.path) || bad(`No setting “${line(a.path)}”. See twindesk_settings`);
           if (lay ? !a.value || typeof a.value !== 'object' : !['string', 'number', 'boolean'].includes(typeof a.value)) bad(lay ? 'value: the layout, as twindesk_settings gives it' : 'value: true or false, a number, or one of its options');
           const show = (v) => plain(typeof v === 'object' ? JSON.stringify(v, null, 1) : String(v));
-          await need(call, 'settings.write', null, { title: 'change a setting of TwinDesk', detail: `${plain(s.label)} (${plain(a.path)})\nnow: ${show(s.value)}\nto: ${show(a.value)}`, always: gate.agents.level(call.agent, 'settings.write') === 'allow' ? 'change any of TwinDesk’s settings' : `change “${plain(s.label)}”`, target: a.path });
+          await need(call, 'settings.write', null, { title: 'đổi một cài đặt của TwinDesk', detail: `${plain(s.label)} (${plain(a.path)})\nHiện tại: ${show(s.value)}\nThành: ${show(a.value)}`, always: gate.agents.level(call.agent, 'settings.write') === 'allow' ? 'đổi bất kỳ cài đặt nào của TwinDesk' : `đổi “${plain(s.label)}”`, target: a.path });
           const r = await (lay ? ctx.control.layout.set(a.value) : ctx.control.set(a.path, a.value));
           return r && r.ok ? result({ done: true, value: r.value }) : bad(line(r && r.why, 300) || 'TwinDesk didn’t take it');
         },
@@ -669,7 +669,7 @@ class Tools {
           const [perm, event, what] = { message: ['sms.read', 'sms', 'messages'], notification: ['notifs.read', 'notification', 'notifications'], call: ['calls.log', 'call.ringing', 'calls'] }[a.event];
           const dev = this.pick(call, a.device, { android: what });
           call.what = `Wait for ${what}`;
-          await need(call, perm, dev, { title: `wait for new ${what} on ${dev.name}`, always: { message: 'read all of this phone’s messages', notification: 'read this phone’s notifications', call: 'see this phone’s call list' }[a.event] });
+          await need(call, perm, dev, { title: `chờ ${{ message: 'tin nhắn', notification: 'thông báo', call: 'cuộc gọi' }[a.event]} mới trên ${dev.name}`, always: { message: 'đọc mọi tin nhắn trên điện thoại này', notification: 'đọc thông báo trên điện thoại này', call: 'xem nhật ký cuộc gọi của điện thoại này' }[a.event] });
           const why = ctx.events.why(event);
           if (why) bad(why);
           const q = (a.from || '').toLowerCase(), secs = a.seconds || 50;

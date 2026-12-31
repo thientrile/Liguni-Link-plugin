@@ -156,7 +156,7 @@ exports.activate = (ctx) => {
       joins.set(c.key, j);
       j.answer = ctx.confirm({
         title: `Thêm “${c.name}” vào TwinDesk?`, body: `Tác nhân phải cho bạn thấy mã ${code}. Chỉ cho phép nếu bạn đã khởi tạo yêu cầu và hai mã trùng nhau.\nBan đầu, tác nhân sẽ hỏi trước hầu hết thao tác. Bạn có thể đổi trong trang Tác nhân AI.`,
-        allow: 'Add', always: false, timeout: 120000,
+        allow: 'Thêm', always: false, timeout: 120000,
       }).then((a) => {
         j.done = true;
         const yes = a === 'once' && !!live;

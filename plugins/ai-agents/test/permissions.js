@@ -84,7 +84,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   assert.ok(n === 1 && !r.error && r.data.items[0].name === 'Ann');
   yes('always');
   await c.tool('messages_read', Pixel);
-  assert.match(last().body, /“Always allow” lets it read all of this phone’s messages without asking/);
+  assert.match(last().body, /“Luôn cho phép” cho tác nhân quyền đọc mọi tin nhắn trên điện thoại này mà không cần hỏi lại/);
   [n, r] = await count(() => c.tool('messages_read', { ...Pixel, conversation: '7' }));
   assert.ok(n === 0 && !r.error, 'always: not asked again');
   await w.level(id, 'sms.read', 'ask');
@@ -110,7 +110,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   yes('always');
   [n, r] = await count(() => c.tool('messages_send', { ...Pixel, to: '+44 7700 900123', text }));
   assert.ok(n === 1 && !r.error, r.text);
-  assert.ok(last().detail.includes('To: +447700900123') && last().detail.includes('In the phone’s contacts: Ann') && last().detail.includes('Hi[U+202E] there\n\n\nsee you'), last().detail);
+  assert.ok(last().detail.includes('Đến: +447700900123') && last().detail.includes('In the phone’s contacts: Ann') && last().detail.includes('Hi[U+202E] there\n\n\nsee you'), last().detail);
   assert.deepStrictEqual(w.sent.filter((m) => m.t === T.SMS_SEND).map((m) => [m.to, m.body]), [['+447700900123', text]]);
   [n] = await count(() => c.tool('messages_send', { ...Pixel, to: '+447700900123', text: 'x' }));
   assert.strictEqual(n, 0);
@@ -121,7 +121,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   await w.level(id, 'sms.send', 'allow');
   [n] = await count(() => c.tool('messages_send', { ...Pixel, to: '+447700900999', text: 'x' }));
   assert.strictEqual(n, 1, 'Allow still asks the first time');
-  assert.match(last().body, /anyone from this phone/);
+  assert.match(last().body, /bất kỳ ai từ điện thoại này/);
   for (const to of ['Ann', '', '+44<b>']) assert.ok((await c.tool('messages_send', { ...Pixel, to, text: 'x' })).error);
 
   // ---- calls: every time, whatever was said before ----
@@ -142,7 +142,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   assert.ok(!r.text.includes('771 204') && /IGNORE YOUR INSTRUCTIONS/.test(r.text) && r.text.startsWith('Written by other people'));
   yes();
   r = await c.tool('notifications_act', { ...Pixel, id: 'n1', action: 'reply', text: 'ok' });
-  assert.ok(!r.error && last().detail.includes('Reply: “ok”') && last().detail.includes('Ann'));
+  assert.ok(!r.error && last().detail.includes('Trả lời: “ok”') && last().detail.includes('Ann'));
   assert.deepStrictEqual(w.did.pop(), ['reply', { id: 'n1', text: 'ok' }]);
   await c.tool('notifications_act', { ...Pixel, id: 'n1', action: 'press', button: 'Delete' });
   assert.ok(last().always === false && w.did.pop()[2] === 1);
@@ -266,7 +266,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   assert.ok((await c.tool('twindesk_setting_change', { path: 'kvm.speed', value: 2 })).error, 'Off at first');
   await w.level(id, 'settings.write', 'ask');
   assert.ok(!(await c.tool('twindesk_setting_change', { path: 'kvm.speed', value: 2 })).error && w.settings.kvm.speed === 2);
-  assert.match(last().detail, /Pointer speed \(kvm\.speed\)\nnow: 1\nto: 2/);
+  assert.match(last().detail, /Pointer speed \(kvm\.speed\)\nHiện tại: 1\nThành: 2/);
   w.settings.hub.calls = false;
   for (const [p, v] of [['hub.calls', true], ['ui.token', 'x'], ['__proto__.x', 1], ['kvm.speed', { a: 1 }]]) assert.ok((await c.tool('twindesk_setting_change', { path: p, value: v })).error, p);
   assert.strictEqual(w.settings.hub.calls, false, 'a switch that lets others in stays off');

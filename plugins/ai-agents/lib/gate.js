@@ -16,7 +16,7 @@ const { plain, line } = require('./text.js');
 
 const DETAIL_MAX = 7500; // TwinDesk's question shows 8000 and cuts the rest: nothing may be cut
 const WAITING_MAX = 3; // per agent
-const CAREFUL = 'Agents can be misled by what they read. Allow it only if you want exactly this.';
+const CAREFUL = 'Nội dung tác nhân đọc được có thể dẫn đến yêu cầu sai. Chỉ cho phép khi đây đúng là thao tác bạn muốn.';
 
 class Refused extends Error { constructor(how, text) { super(text); this.how = how; } }
 
@@ -78,9 +78,9 @@ class Gate {
       const left = until - this.now();
       if (call.signal.aborted) return 'deny';
       if (left < 5000) return 'silence';
-      const always = d.always ? `\n\n“Always allow” lets it ${o.always || 'do this'} without asking, until you change that in AI agents.` : '';
+      const always = d.always ? `\n\n“Luôn cho phép” cho tác nhân quyền ${o.always || 'thực hiện thao tác này'} mà không cần hỏi lại cho đến khi bạn đổi trong trang Tác nhân AI.` : '';
       const a = await this.confirm({
-        title: `${call.agent.name} wants to ${plain(o.title)}`, body: `${plain(o.body || '')}${o.change === false ? '' : `\n${CAREFUL}`}${always}`.trim(),
+        title: `${call.agent.name} muốn ${plain(o.title)}`, body: `${plain(o.body || '')}${o.change === false ? '' : `\n${CAREFUL}`}${always}`.trim(),
         detail: o.detail, allow: 'Cho phép một lần', deny: 'Từ chối', always: !!d.always, timeout: left, signal: call.signal,
       });
       return a === 'once' || a === 'always' ? a : this.now() >= until - 250 ? 'silence' : 'deny';
