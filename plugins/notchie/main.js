@@ -463,12 +463,21 @@ exports.activate = (ctx) => {
 
   // ---- Today: the to-do list, and a calendar's link, read when looked at, and each hour if it is to tell before a meeting ----
   const calendar = new Calendar();
+  let usePhoneCalendar = !!ctx.calendar && ctx.secret.get('phoneCalendar') === 'on';
   let stopRead = null, stopRemind = null, calendarSays = '';
   const tasks = new Tasks(path.join(ctx.dataDir(), 'tasks.json'));
   let seen = null; // the days its page shows: [from, to]
-  const today = () => { if (seen) say({ t: 'today', linked: !!calendar.link, why: calendarSays, events: calendar.range(...seen), tasks: tasks.view() }); };
+  const hasCalendar = () => usePhoneCalendar || !!calendar.link;
+  const android = () => ctx.phone.devices().find((p) => p.os === 'android');
+  const today = () => { if (seen) say({ t: 'today', linked: hasCalendar(), why: calendarSays, events: calendar.range(...seen), tasks: tasks.view() }); };
   const came = new Map(); // the devices that connected, and when
   ctx.events.on('device.connected', (x) => { if (Date.now() >= quiet) came.set(x.device, Date.now()); });
+  for (const event of ['device.connected', 'device.disconnected', 'device.near', 'device.away']) ctx.events.on(event, (x) => {
+    if (!usePhoneCalendar || x.os !== 'android' && x.device !== (calendar.phone && calendar.phone.id)) return;
+    if (event === 'device.disconnected' || event === 'device.away') calendar.setPhone('');
+    today(); glance(); remind();
+    if (shown === 'today' || s.remind) ctx.after(0, () => readCalendar(0).then(glance));
+  });
   // What is left of this day, the next first: for the small card while nothing plays.
   function glance() {
     if (!s.tabToday) return say({ t: 'glance', list: [] });
@@ -478,9 +487,22 @@ exports.activate = (ctx) => {
     return say({ t: 'glance', list: [...events, ...todo].sort((a, b) => (a.at || Infinity) - (b.at || Infinity) || 0).slice(0, 50) });
   }
   async function readCalendar(older) {
-    try { await calendar.read(older); calendarSays = ''; } catch (e) { calendarSays = e.message; ctx.log(`calendar: ${e.message}`); }
+    calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
+    const phone = calendar.phone;
+    let why = '';
+    try {
+      if (phone) {
+        const d = new Date(), [from, to] = shown === 'today' && seen && seen[1] > seen[0] ? seen
+          : [+new Date(d.getFullYear(), d.getMonth(), d.getDate()), +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 2)];
+        await calendar.readPhone(from, to, Math.min(older, 60000), ctx.calendar.events);
+      } else await calendar.read(older);
+    } catch (e) { why = e.message; }
+    if (phone !== calendar.phone) return;
+    const changed = calendarSays !== why;
+    calendarSays = why;
     remind();
     if (shown === 'today') today();
+    if (changed && phone) ctx.refresh();
   }
   function remind() {
     if (stopRemind) { stopRemind(); stopRemind = null; }
@@ -489,11 +511,21 @@ exports.activate = (ctx) => {
   }
   function useCalendar(link) {
     calendar.set(link);
+    calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
     if (stopRead) { stopRead(); stopRead = null; }
-    if (!link || !s.remind) { remind(); return; }
+    if (!hasCalendar() || !s.remind) { remind(); return; }
     stopRead = ctx.every(3600000, () => { if (!tucked) readCalendar(0); });
     readCalendar(0);
   }
+  ctx.handle('calendar-source', ({ on }) => {
+    if (!ctx.calendar) return;
+    usePhoneCalendar = on === true;
+    ctx.secret.set('phoneCalendar', usePhoneCalendar ? 'on' : '');
+    calendarSays = '';
+    useCalendar(calendar.link);
+    if (!s.remind) readCalendar(0).then(glance);
+    today(); glance(); ctx.refresh();
+  });
   ctx.handle('calendar', ({ value }) => {
     const link = value ? Calendar.link(value) : '';
     calendarSays = value && !link ? 'That isn’t a link' : '';
@@ -541,7 +573,7 @@ exports.activate = (ctx) => {
     if (id) sayCells();
     if (id === 'note') sayNote();
     if (layout.find(id)) { board.open(); if (board.has('media', 'volume')) readSound().catch(() => {}); if (board.has('event')) glance(); if (board.has('devices')) say({ t: 'devices', devices: devices.list() }); } else board.close();
-    if (id === 'today') readCalendar(600000); // (its page asks for its days)
+    if (id === 'today' && !usePhoneCalendar) readCalendar(600000); // (its page asks for its days)
     if (id === 'ask') sayAsk();
   }
   const readBluetooth = async () => { const b = await ctx.computer.bluetooth.get(); say({ t: 'bluetooth', on: b.on, can: true, devices: b.devices.filter((d) => d.name).sort((x, y) => y.connected - x.connected || y.audio - x.audio).slice(0, 30) }); };
@@ -594,7 +626,7 @@ exports.activate = (ctx) => {
       case 'look': return music.look();
       case 'unplay': return music.dismiss();
       case 'place': return music.choose(String(m.id));
-      case 'glance': for (const [id, at2] of came) if (Date.now() - at2 > 300000) came.delete(id); say({ t: 'devices', devices: devices.list(), came: [...came.keys()] }); if (shelf.size) say({ t: 'shelf', count: shelf.size, items: shelf.view() }); glance(); if (s.tabToday && calendar.link) { await readCalendar(1800000); glance(); } return undefined;
+      case 'glance': for (const [id, at2] of came) if (Date.now() - at2 > 300000) came.delete(id); say({ t: 'devices', devices: devices.list(), came: [...came.keys()] }); if (shelf.size) say({ t: 'shelf', count: shelf.size, items: shelf.view() }); glance(); if (s.tabToday && hasCalendar()) { await readCalendar(1800000); glance(); } return undefined;
       case 'lyrics': return words(m);
       case 'media': return music.act(m.a, { pos: Number(m.pos) || 0 });
       case 'sound': return m.level === undefined ? readSound() : volume({ level: Math.min(1, Math.max(0, Number(m.level) || 0)), ...(m.muted === undefined ? {} : { muted: m.muted === true }) });
@@ -627,7 +659,11 @@ exports.activate = (ctx) => {
       case 'window': return window(m);
       case 'keyboard': return win.keyboard(m.on === true);
       case 'note': if (Array.isArray(m.notes)) keepNotes(m.notes); return undefined;
-      case 'days': seen = [Number(m.from) || 0, Math.min(Number(m.to) || 0, (Number(m.from) || 0) + 50 * 86400000)]; return today();
+      case 'days':
+        seen = [Number(m.from) || 0, Math.min(Number(m.to) || 0, (Number(m.from) || 0) + 50 * 86400000)];
+        today();
+        if (usePhoneCalendar) await readCalendar(60000);
+        return undefined;
       case 'task': try { tasks.act(m); } finally { today(); } return undefined;
       case 'ask': return asking(m);
       case 'alert': return alert(m);
@@ -745,7 +781,7 @@ exports.activate = (ctx) => {
   const pages = () => require('./lib/pages.js').pages({
     s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
-    calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
+    calendar: { link: calendar.link, says: calendarSays, canUsePhone: !!ctx.calendar, usePhone: usePhoneCalendar }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
   });
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());

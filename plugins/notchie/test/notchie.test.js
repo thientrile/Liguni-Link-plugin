@@ -190,6 +190,23 @@ test('today: summer time, repeats, what was moved or left out, the meeting’s l
   assert.deepStrictEqual([Calendar.link('webcal://a.b/c.ics'), Calendar.link('http://a.b'), Calendar.link('x')], ['https://a.b/c.ics', '', '']);
 });
 
+test('today: Android all-day dates, consent errors and switching back to iCal', async () => {
+  const { Calendar } = require('../lib/calendar.js');
+  const calendar = new Calendar(async () => ({ ok: true, text: async () => 'BEGIN:VCALENDAR\nBEGIN:VEVENT\nSUMMARY:iCal\nDTSTART;VALUE=DATE:20270102\nEND:VEVENT' }));
+  const from = +new Date(2027, 0, 2), to = +new Date(2027, 0, 3);
+  calendar.set('https://example.com/calendar.ics');
+  await calendar.read();
+  assert.equal(calendar.range(from, to)[0].title, 'iCal');
+  calendar.setPhone('android');
+  assert.deepEqual(calendar.range(from, to), []);
+  await calendar.readPhone(from, to, 0, async () => [{ title: 'Android', place: '', day: true, start: Date.UTC(2027, 0, 2), end: Date.UTC(2027, 0, 3) }]);
+  assert.deepEqual(calendar.range(from, to).map((e) => [e.title, e.start, e.end]), [['Android', from, to]]);
+  await assert.rejects(calendar.readPhone(from, to, 0, async () => { throw Error('denied'); }), /denied/);
+  assert.deepEqual(calendar.range(from, to), []);
+  calendar.setPhone(null);
+  assert.equal(calendar.range(from, to)[0].title, 'iCal');
+});
+
 test('the clipboard: the newest first, once, 50 of them, gone when cleared', () => {
   const { Clips } = require('../lib/clips.js');
   let n = 0;

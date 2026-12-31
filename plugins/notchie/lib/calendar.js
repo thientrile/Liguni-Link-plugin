@@ -105,6 +105,38 @@ class Calendar {
   // A link people paste: webcal:// is https://.
   static link(v) { try { const u = new URL(String(v).trim().replace(/^webcals?:/i, 'https:')); return u.protocol === 'https:' ? u.href : ''; } catch (_) { return ''; } }
   set(link) { if (link !== this.link) { this.link = link; this.all = []; this.at = 0; } }
+  setPhone(id) {
+    if ((this.phone ? this.phone.id : null) !== id) this.phone = id === null ? null : { id, events: [] };
+  }
+  async readPhone(from, to, older, get) {
+    const state = this.phone;
+    if (!state || !state.id) throw new Error('Connect your Android phone to read its calendar');
+    if (state.from <= from && state.to >= to && Date.now() - state.at < older) return;
+    if (this.pending) {
+      const { from: a, to: b, phone, read } = this.pending;
+      if (phone === state && a <= from && b >= to) return read;
+      await read.catch(() => {});
+      if (this.phone === state) return this.readPhone(from, to, older, get);
+      return;
+    }
+    const localDate = (t) => {
+      const d = new Date(t);
+      return +new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    };
+    const read = Promise.resolve().then(() => get(from, to, state.id)).then((items) => {
+      state.events = items.map((e) => ({
+        ...e, title: e.title || 'Busy', join: (MEET.exec(e.place) || [''])[0],
+        start: e.day ? localDate(e.start) : e.start, end: e.day ? localDate(e.end) : e.end,
+      }));
+      Object.assign(state, { from, to, at: Date.now() });
+    }).catch((error) => {
+      state.events = [];
+      state.at = 0;
+      throw error;
+    }).finally(() => { this.pending = null; });
+    this.pending = { from, to, phone: state, read };
+    return read;
+  }
   async read(older = 0) {
     if (!this.link || Date.now() - this.at < older) return;
     const link = this.link, r = await this.get(link, { signal: AbortSignal.timeout(15000), credentials: 'omit' });
@@ -113,8 +145,12 @@ class Calendar {
     if (!/BEGIN:VCALENDAR/.test(t.slice(0, 2000))) throw new Error('That link isn’t a calendar');
     if (link === this.link) { this.all = events(t); this.at = Date.now(); }
   }
-  range(from, to) { return between(this.all, from, to, 400); }
-  next(now = Date.now()) { return between(this.all, now, now + 2 * DAY); }
+  range(from, to) {
+    if (!this.phone) return between(this.all, from, to, 400);
+    return this.phone.events.filter((e) => e.start < to && Math.max(e.end, e.start + 60000) > from)
+      .sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+  next(now = Date.now()) { return this.range(now, now + 2 * DAY).slice(0, 40); }
 }
 
 module.exports = { Calendar, events, between };
