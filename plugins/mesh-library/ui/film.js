@@ -26,12 +26,12 @@
     const t = now(); $('pos').textContent = time(t); $('len').textContent = time(len);
     if (!drag) $('seek').value = len ? (t / len) * 1000 : 0;
     $('seek').style.setProperty('--p', `${$('seek').value / 10}%`); $('vol').style.setProperty('--p', `${$('vol').value}%`);
-    $('playIcon').setAttribute('d', want ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'); $('play').setAttribute('aria-label', want ? 'Pause' : 'Play');
+    $('playIcon').setAttribute('d', want ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'); $('play').setAttribute('aria-label', want ? 'Tạm dừng' : 'Phát');
     $('spin').hidden = !(want && (moving !== null || v.readyState < 3)) || !id;
   }
   function named() {
     const r = row || {}, ep = r.sh ? `${r.sh} · ${r.sn}x${String(r.en).padStart(2, '0')}` : r.a || '';
-    $('name').textContent = r.t || ''; $('more').textContent = ep; document.title = [r.t, ep].filter(Boolean).join(' – ') || 'Media Library';
+    $('name').textContent = r.t || ''; $('more').textContent = ep; document.title = [r.t, ep].filter(Boolean).join(' – ') || 'Thư viện đa phương tiện';
     if (navigator.mediaSession && r.t) navigator.mediaSession.metadata = new MediaMetadata({ title: r.t, artist: ep });
   }
 
@@ -53,7 +53,7 @@
       if (liked >= 0 && liked !== audio) { x = { ...x, direct: false }; audio = liked; }
       info = x; if (x.l) len = x.l;
       tracks(); start(m.pos || 0);
-      if (m.resumed) tell(`From ${time(m.pos)}, where it was left.`, 'Start over', () => jump(0));
+      if (m.resumed) tell(`Tiếp tục từ ${time(m.pos)}.`, 'Bắt đầu lại', () => jump(0));
     } catch (e) { if (mine === run) failed(e); }
   }
   function start(at) { return info.direct ? asItIs(at) : converted(at); }
@@ -67,7 +67,7 @@
       const c = await call('conv', { do: 'open', from: info.from, id, at, audio, can, again: tries > 0 });
       if (mine !== run) { call('conv', { do: 'close', from: info.from, s: c.s }).catch(() => {}); return; }
       conv = c;
-      if (!MediaSource.isTypeSupported(c.mime)) throw new Error('This player can’t show it.');
+      if (!MediaSource.isTypeSupported(c.mime)) throw new Error('Trình phát không hiển thị được nội dung này.');
       const ms = new MediaSource(), was = v.src; v.src = URL.createObjectURL(ms); if (was.startsWith('blob:')) URL.revokeObjectURL(was);
       await new Promise((r) => ms.addEventListener('sourceopen', r, { once: true }));
       if (mine !== run) return;
@@ -83,7 +83,7 @@
           try { sb.appendBuffer(b); break; } catch (e) { if (e.name !== 'QuotaExceededError') throw e; await wait(500); if (mine !== run) return; }
         }
         await settled(); if (mine !== run) return;
-        if (v.error) throw new Error(v.error.message || 'This player can’t show it.');
+        if (v.error) throw new Error(v.error.message || 'Trình phát không hiển thị được nội dung này.');
         const r = v.buffered;
         if (!shown && r.length && r.end(r.length - 1) > Math.max(at, r.start(0)) + 0.3) { shown = true; v.currentTime = Math.max(at, r.start(0) + 0.01); if (want) play(); }
         if (v.currentTime > BEHIND + 10 && r.length && r.start(0) < v.currentTime - BEHIND - 10 && !sb.updating) { sb.remove(0, v.currentTime - BEHIND); await settled(); }
@@ -113,20 +113,20 @@
   }
   v.addEventListener('error', () => {
     if (!v.getAttribute('src') || !info || !v.error) return;
-    if (info.direct && info.tools) { const t = now(); info.direct = false; tries = 1; converted(t); } else if (info.direct) failed('This film has to be converted to play, and the computer that has it doesn’t have ffmpeg.');
+    if (info.direct && info.tools) { const t = now(); info.direct = false; tries = 1; converted(t); } else if (info.direct) failed('Video cần được chuyển đổi để phát nhưng máy tính chứa tệp chưa có ffmpeg.');
   });
 
   // ---- its sounds and subtitles ----
-  const NAMES = (() => { try { return new Intl.DisplayNames([navigator.language || 'en'], { type: 'language' }); } catch (_) { return null; } })();
+  const NAMES = (() => { try { return new Intl.DisplayNames(['vi'], { type: 'language' }); } catch (_) { return null; } })();
   const lang = (c) => { if (!c) return ''; try { const n = NAMES && NAMES.of(c); return n && n !== c ? n.charAt(0).toUpperCase() + n.slice(1) : c; } catch (_) { return c; } };
   const option = (value, text) => { const o = document.createElement('option'); o.value = value; o.textContent = text; return o; };
   function tracks() {
-    $('aud').replaceChildren(...info.audio.map((a, n) => option(n, [lang(a.lang), a.title].filter(Boolean).join(' – ') || `Sound ${n + 1}`))); $('aud').value = audio; $('audL').hidden = info.audio.length < 2;
-    $('sub').replaceChildren(option('', 'None'), ...info.subs.map((s, n) => option(s.k, [lang(s.lang), s.title].filter(Boolean).join(' – ') || `Subtitles ${n + 1}`))); $('subL').hidden = !info.subs.length;
+    $('aud').replaceChildren(...info.audio.map((a, n) => option(n, [lang(a.lang), a.title].filter(Boolean).join(' – ') || `Âm thanh ${n + 1}`))); $('aud').value = audio; $('audL').hidden = info.audio.length < 2;
+    $('sub').replaceChildren(option('', 'Không có'), ...info.subs.map((s, n) => option(s.k, [lang(s.lang), s.title].filter(Boolean).join(' – ') || `Phụ đề ${n + 1}`))); $('subL').hidden = !info.subs.length;
     const s = info.sub === '-' ? null : info.subs.find((x) => info.sub && (x.lang || x.title) === info.sub) || info.subs.find((x) => x.forced);
     $('sub').value = s ? s.k : ''; if (s) subs(s.k);
   }
-  async function subs(k) { const mine = id; cues = []; cue(); if (!k) return; try { const t = await call('sub', { from: info.from, id, k }); if (mine === id && $('sub').value === k) { cues = Cues.parse(t); cue(); if (!cues.length) tell('There is nothing in these subtitles.'); } } catch (e) { tell(`The subtitles couldn’t be read: ${e.message}`); } }
+  async function subs(k) { const mine = id; cues = []; cue(); if (!k) return; try { const t = await call('sub', { from: info.from, id, k }); if (mine === id && $('sub').value === k) { cues = Cues.parse(t); cue(); if (!cues.length) tell('Phụ đề này trống.'); } } catch (e) { tell(`Không đọc được phụ đề (${e.message})`); } }
   let shownCue = '';
   function cue() { const t = cues.length ? Cues.at(cues, now()) : ''; if (t !== shownCue) $('cues').textContent = shownCue = t; }
   $('sub').addEventListener('change', () => { const s = info.subs.find((x) => x.k === $('sub').value); subs($('sub').value); call('prefs', { sub: s ? s.lang || s.title : '-' }).catch(() => {}); $('sub').blur(); });
@@ -152,7 +152,7 @@
   $('play').onclick = () => key('toggle'); $('next').onclick = () => key('next'); $('back').onclick = () => key('seek', now() - 10); $('fwd').onclick = () => key('seek', now() + 10);
   $('seek').addEventListener('input', () => { drag = true; $('pos').textContent = time(($('seek').value / 1000) * len); $('seek').style.setProperty('--p', `${$('seek').value / 10}%`); }); $('seek').addEventListener('change', () => { drag = false; key('seek', ($('seek').value / 1000) * len); $('seek').blur(); });
   $('vol').addEventListener('input', () => { v.volume = ($('vol').value / 100) ** 2; draw(); if (!soon) soon = setTimeout(() => { soon = null; key('vol', Number($('vol').value)); }, 80); });
-  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => tell('Full screen isn’t possible here: maximise the window.')); };
+  const full = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => tell('Không có chế độ toàn màn hình ở đây. Hãy phóng to cửa sổ.')); };
   $('full').onclick = full; v.addEventListener('dblclick', full);
   let click = null; v.addEventListener('click', () => { clearTimeout(click); click = setTimeout(() => key('toggle'), 230); }); v.addEventListener('dblclick', () => clearTimeout(click));
   document.addEventListener('keydown', (e) => {

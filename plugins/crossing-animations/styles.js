@@ -30,7 +30,7 @@ const way = (i, n, o) => (o.spot ? (i / n) * TAU + rnd(i) * 0.4 : ((i + 0.5) / n
 
 const STYLES = {
   // Waves that wash in from the edge, or run back out to it.
-  tide: { name: 'Tide', ms: 720, multi: [0x2f8cff, 0x3ddcc8, 0x9b6bff, 0xff7ab8], draw(u, o) {
+  tide: { name: 'Thủy triều', ms: 720, multi: [0x2f8cff, 0x3ddcc8, 0x9b6bff, 0xff7ab8], draw(u, o) {
     const list = [];
     for (let k = 0; k < 4; k++) {
       const v = part(u, k * 0.11, 0.67 + k * 0.11), t = o.leaving ? 1 - v : v, a = Math.sin(v * Math.PI) * (1 - k * 0.17);
@@ -45,7 +45,7 @@ const STYLES = {
   } },
 
   // Curtains of northern light.
-  aurora: { name: 'Aurora', ms: 900, multi: [0x2fe39a, 0x8b5cff, 0x35d6e8], draw(u, o) {
+  aurora: { name: 'Cực quang', ms: 900, multi: [0x2fe39a, 0x8b5cff, 0x35d6e8], draw(u, o) {
     const a = Math.sin(clamp(u) * Math.PI) ** 0.8, sway = (o.leaving ? -1 : 1) * u * 3, list = [], n = o.spot ? 15 : 12;
     for (let k = 0; k < 2; k++) {
       const foot = [], top = [];
@@ -62,7 +62,7 @@ const STYLES = {
   } },
 
   // Petals on a breeze.
-  petals: { name: 'Petals', ms: 950, multi: [0xff7eb0, 0xffb3a1, 0xd59bff, 0xff5d8f], draw(u, o) {
+  petals: { name: 'Cánh hoa', ms: 950, multi: [0xff7eb0, 0xffb3a1, 0xd59bff, 0xff5d8f], draw(u, o) {
     const list = [];
     for (let i = 0; i < 15; i++) {
       const v = part(u, rnd(i + 5) * 0.25, 0.75 + rnd(i + 5) * 0.25), t = o.leaving ? 1 - v : v, a = Math.min(1, 5 * v, 3.5 * (1 - v));
@@ -77,7 +77,7 @@ const STYLES = {
   } },
 
   // Stars come out, and lines join them.
-  stars: { name: 'Constellation', ms: 950, multi: [0x5aa9ff, 0xffd166, 0xb18cff, 0x5fe3d0], draw(u, o) {
+  stars: { name: 'Chòm sao', ms: 950, multi: [0x5aa9ff, 0xffd166, 0xb18cff, 0x5fe3d0], draw(u, o) {
     const t = o.leaving ? 1 - u : u, a = o.leaving ? 1 : 1 - inn(part(u, 0.72, 1)), n = 9, list = [];
     const at = (i) => { const w = o.spot ? (i / n) * TAU : (i / (n - 1) - 0.5) * 2.8, r = (i % 2 ? 52 : 92) + 34 * rnd(i * 3 + 2); return [Math.cos(w) * r, Math.sin(w) * r]; };
     for (let i = 1; i < n; i++) {
@@ -93,7 +93,7 @@ const STYLES = {
   } },
 
   // Paper confetti.
-  confetti: { name: 'Confetti', ms: 950, multi: [0x2f8cff, 0xffc53d, 0xff5d8f, 0x3ddc97, 0x9b5cff], draw(u, o) {
+  confetti: { name: 'Hoa giấy', ms: 950, multi: [0x2f8cff, 0xffc53d, 0xff5d8f, 0x3ddc97, 0x9b5cff], draw(u, o) {
     const list = [], t = o.leaving ? 1 - u : u, mix = o.multi2 ? [o.main, ...[0, 1, 2, 3].map(o.lite)] : o.multi ? [0, 1, 2, 3, 4].map((j) => (j === 1 && o.lit ? o.lite(j) : o.tint(j))) : o.own ? [o.main, o.light, blend(o.main, o.light, 0.33), blend(o.main, o.light, 0.67), o.main] : [o.main, o.lite(0), 0xffc53d, 0xff5d8f, 0x3ddc97];
     for (let i = 0; i < 26; i++) {
       const w = way(i, 26, o), r = 8 + (55 + 110 * rnd(i + 20)) * out(t * 1.15), a = Math.min(1, u * 9, (1 - u) * 4), s = 4 + 3.5 * rnd(i + 90);
@@ -105,7 +105,7 @@ const STYLES = {
   } },
 
   // Bars along the edge, as a sound playing.
-  bars: { name: 'Sound bars', ms: 760, multi: [0xff4f9a, 0xff7a1a, 0xffd60a, 0x3ddc97, 0x35d6e8, 0x2f8cff, 0x9b5cff], draw(u, o) {
+  bars: { name: 'Cột âm thanh', ms: 760, multi: [0xff4f9a, 0xff7a1a, 0xffd60a, 0x3ddc97, 0x35d6e8, 0x2f8cff, 0x9b5cff], draw(u, o) {
     const list = [], n = 21, env = Math.sin(clamp(u) * Math.PI) ** 0.7;
     for (let i = 0; i < n; i++) {
       const q = Math.abs(i - 10) / 10, beat = 0.45 + 0.55 * Math.abs(Math.sin(u * 8 * (o.leaving ? -1 : 1) + i * 1.3 + rnd(i) * 3)), h = 88 * env * beat * (1 - q * q * 0.75), a = env * (1 - q * 0.45);
@@ -118,7 +118,7 @@ const STYLES = {
   } },
 
   // A crystal of frost.
-  frost: { name: 'Frost', ms: 850, multi: [0x35d6e8, 0x5b8cff, 0xa78bff], draw(u, o) {
+  frost: { name: 'Sương giá', ms: 850, multi: [0x35d6e8, 0x5b8cff, 0xa78bff], draw(u, o) {
     const g = o.leaving ? 1 - inn(part(u, 0.3, 1)) : out(u * 1.7), a = Math.min(1, u * 8) * (1 - inn(part(u, 0.65, 1))), list = [soft(o.tint(1), 0.5 * a, 0, 0, 80 * g)];
     for (let i = 0; i < 6; i++) {
       const w = (i / 6) * TAU + (o.leaving ? -0.3 : 0.3) * u, c = Math.cos(w), s = Math.sin(w), len = 122 * g;
@@ -133,7 +133,7 @@ const STYLES = {
   } },
 
   // Fireflies that scatter, or gather to where the pointer goes.
-  fireflies: { name: 'Fireflies', ms: 1000, multi: [0xffd166, 0xa8e05f, 0xff9f45, 0x5fe3d0], draw(u, o) {
+  fireflies: { name: 'Đom đóm', ms: 1000, multi: [0xffd166, 0xa8e05f, 0xff9f45, 0x5fe3d0], draw(u, o) {
     const list = [], t = o.leaving ? 1 - u : u;
     for (let i = 0; i < 16; i++) {
       const w = way(i, 16, o) + 0.5 * Math.sin(t * 4 + i * 1.9), r = 6 + (40 + 110 * rnd(i + 50)) * out(t), glow = 0.45 + 0.55 * Math.abs(Math.sin(u * 7 + i * 2.2)), a = Math.min(1, u * 7, (1 - u) * 3.5) * glow;
@@ -146,9 +146,9 @@ const STYLES = {
 
 // [main, light, dark]; -1 is the system's accent colour.
 const COLOURS = {
-  multi: ['Multicolour', 0x2f8cff, 0xffffff, 0x10131c], // each style's own
-  system: ['Match the system', -1, 0xffffff, 0x10131c], blue: ['Blue', 0x2f8cff, 0xd6ecff, 0x07172e], violet: ['Violet', 0x9b5cff, 0xeadcff, 0x170a2e],
-  pink: ['Pink', 0xff4f9a, 0xffe0ee, 0x2c0718], ember: ['Ember', 0xff7a1a, 0xffe9a8, 0x2b0d02], lime: ['Lime', 0x58d64b, 0xeaffd6, 0x06230a], ice: ['Ice', 0x35d6e8, 0xffffff, 0x04222b],
+  multi: ['Nhiều màu', 0x2f8cff, 0xffffff, 0x10131c], // each style's own
+  system: ['Theo hệ thống', -1, 0xffffff, 0x10131c], blue: ['Xanh dương', 0x2f8cff, 0xd6ecff, 0x07172e], violet: ['Tím', 0x9b5cff, 0xeadcff, 0x170a2e],
+  pink: ['Hồng', 0xff4f9a, 0xffe0ee, 0x2c0718], ember: ['Cam than hồng', 0xff7a1a, 0xffe9a8, 0x2b0d02], lime: ['Xanh chanh', 0x58d64b, 0xeaffd6, 0x06230a], ice: ['Xanh băng', 0x35d6e8, 0xffffff, 0x04222b],
 };
 const SIZES = { small: 0.7, normal: 1, large: 1.3 };
 const SPEEDS = { quick: 0.7, normal: 1, slow: 1.4 };

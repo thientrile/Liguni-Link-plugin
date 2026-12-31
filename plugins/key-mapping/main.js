@@ -12,7 +12,7 @@ const M = require('./lib/model.js');
 const { Store } = require('./lib/store.js');
 
 const ICON = 'M7 7h10a5 5 0 0 1 5 5v2.5a3 3 0 0 1-5.6 1.5l-.9-1.5h-7L7.6 16A3 3 0 0 1 2 14.5V12a5 5 0 0 1 5-5z M7 9.5v4 M5 11.5h4 M15.5 11.5h.01 M18 10.5h.01';
-const RULES = 'Some online games don’t allow key mapping and may ban accounts for it. Check the game’s rules first.';
+const RULES = 'Một số game trực tuyến cấm gán phím và có thể khóa tài khoản vi phạm. Hãy xem quy định của trò chơi trước.';
 const NAMES = Object.fromEntries(Object.entries(M.KINDS).map(([t, k]) => [t, k.keys.map((x) => x[0])]));
 
 exports.activate = (ctx) => {
@@ -48,7 +48,7 @@ exports.activate = (ctx) => {
     if (w.kind === 'camera' || wins.has(w.id)) return;
     const x = { w, button: null, play: null, playing: '', edit: null };
     wins.set(w.id, x);
-    try { x.button = ctx.phoneWindow.button(w, { icon: ICON, title: 'Key mapping', op: 'edit' }); } catch (e) { ctx.log(e.message); }
+    try { x.button = ctx.phoneWindow.button(w, { icon: ICON, title: 'Gán phím', op: 'edit' }); } catch (e) { ctx.log(e.message); }
     sync(x);
     ctx.ui.refresh();
   }
@@ -80,13 +80,13 @@ exports.activate = (ctx) => {
   }
   function copy(id) {
     const s = the().get(id);
-    if (!s) throw new Error('That scheme is gone');
+    if (!s) throw new Error('Bố cục này không còn');
     return the().add({ ...s, name: the().name(s.name) });
   }
   function downloads() { const d = path.join(os.homedir(), 'Downloads'); try { if (fs.statSync(d).isDirectory()) return d; } catch (_) { /* none */ } return the().root; }
   const exported = (id) => `Saved as ${the().export(id, downloads())}`;
   async function brought(app) {
-    if (!ctx.pickFiles) throw new Error('This TwinDesk can’t pick files here');
+    if (!ctx.pickFiles) throw new Error('Phiên bản TwinDesk này không thể chọn tệp ở đây');
     const files = (await ctx.pickFiles()).slice(0, 50), ids = [], bad = [];
     for (const f of files) {
       try {
@@ -99,7 +99,7 @@ exports.activate = (ctx) => {
   }
   function folder() {
     fs.mkdirSync(the().dir, { recursive: true });
-    if (!ctx.open) throw new Error(`They are in ${the().dir}`);
+    if (!ctx.open) throw new Error(`Các tệp nằm trong ${the().dir}`);
     ctx.open(the().dir);
   }
 
@@ -120,7 +120,7 @@ exports.activate = (ctx) => {
       copy: (m) => { the().choose(app, copy(String(m.id))); },
       delete: (m) => { the().remove(String(m.id)); },
       rename: (m) => { const s = the().get(String(m.id)), name = M.text(m.name, 60); if (s && name) the().save(String(m.id), { ...s, name }); return { keep: true }; },
-      save: (m) => { if (!the().get(String(m.id))) throw new Error('That scheme is gone'); the().save(String(m.id), m.scheme); return { saved: true }; },
+      save: (m) => { if (!the().get(String(m.id))) throw new Error('Bố cục này không còn'); the().save(String(m.id), m.scheme); return { saved: true }; },
       export: (m) => ({ keep: true, say: exported(String(m.id)) }),
       folder: () => { folder(); return { keep: true }; },
       import: async () => { const r = await brought(app); if (r.ids.length) the().choose(app, r.ids[0]); return { keep: !r.ids.length, say: r.bad.join('\n') || (r.ids.length ? 'Imported' : ''), bad: r.bad.length > 0 }; },
@@ -149,47 +149,47 @@ exports.activate = (ctx) => {
 
   // ---- its card: Camera & Controller › Controller ----
 
-  const APPS = (w) => w.title || w.app || 'Phone';
+  const APPS = (w) => w.title || w.app || 'Điện thoại';
   ctx.ui.card('keys', () => {
     const s = ctx.settings(), rows = [{ setting: 'on' }];
     const note = said ? { text: said } : { kind: 'warn', text: RULES };
     if (!s.on) return { note, rows };
     const list = the().list();
-    const options = [{ value: '', label: 'None' }, ...list.slice(0, 190).map((x) => ({ value: x.id, label: x.name }))];
+    const options = [{ value: '', label: 'Không dùng' }, ...list.slice(0, 190).map((x) => ({ value: x.id, label: x.name }))];
     for (const { w, edit: open } of [...wins.values()].slice(0, 10)) {
       rows.push({
-        label: `Keys for ${APPS(w)}`, hint: `${w.app || 'The phone’s screen'}${w.fingers === 1 ? '. This connection holds one finger at a time: for several, use wireless debugging or the cable' : ''}`,
-        select: { op: 'pick', args: { app: w.app }, value: the().of(w.app), options }, button: { label: open ? 'Close the editor' : 'Open the editor', op: 'edit', args: { win: { id: w.id } }, primary: !open },
+        label: `Phím cho ${APPS(w)}`, hint: `${w.app || 'Màn hình điện thoại'}${w.fingers === 1 ? '. Kết nối này chỉ hỗ trợ một ngón mỗi lần. Dùng gỡ lỗi không dây hoặc cáp để dùng nhiều ngón' : ''}`,
+        select: { op: 'pick', args: { app: w.app }, value: the().of(w.app), options }, button: { label: open ? 'Đóng trình chỉnh sửa' : 'Mở trình chỉnh sửa', op: 'edit', args: { win: { id: w.id } }, primary: !open },
       });
     }
-    if (!wins.size) rows.push({ label: 'No phone window is open', hint: 'Open your phone’s screen or one of its apps here, then press the controller button at its top' });
+    if (!wins.size) rows.push({ label: 'Chưa mở cửa sổ điện thoại', hint: 'Mở màn hình điện thoại hoặc một ứng dụng ở đây, rồi bấm nút tay cầm ở trên cùng' });
     rows.push(
       { setting: 'overlay' },
-      { label: 'How strongly the keys show', slider: { op: 'set', args: { key: 'opacity' }, value: s.opacity, min: 10, max: 100, step: 5 } },
-      { label: 'Switch between playing and typing', hint: 'TwinDesk can’t tell when a text field is open on the phone: press this key to type, and again to play', keys: { op: 'typeKey', value: s.typeKey, any: true } },
-      { label: 'Mouse sensitivity', slider: { op: 'set', args: { key: 'sens' }, value: s.sens, min: 10, max: 400, step: 5 } },
+      { label: 'Độ đậm của phím', slider: { op: 'set', args: { key: 'opacity' }, value: s.opacity, min: 10, max: 100, step: 5 } },
+      { label: 'Chuyển giữa chơi và nhập văn bản', hint: 'TwinDesk không phát hiện được ô nhập trên điện thoại. Bấm phím này để nhập văn bản, rồi bấm lại để chơi', keys: { op: 'typeKey', value: s.typeKey, any: true } },
+      { label: 'Độ nhạy chuột', slider: { op: 'set', args: { key: 'sens' }, value: s.sens, min: 10, max: 400, step: 5 } },
       { setting: 'invertY' },
-      { label: 'Controller stick sensitivity', slider: { op: 'set', args: { key: 'padSens' }, value: s.padSens, min: 10, max: 400, step: 5 } },
-      { label: 'Controller stick dead zone', hint: 'How far a stick moves before it counts', slider: { op: 'set', args: { key: 'dead' }, value: s.dead, min: 0, max: 60, step: 1 } },
-      { label: 'Schemes', hint: list.length ? '' : 'None yet', buttons: [{ label: 'Import', op: 'import' }, { label: 'Open folder', op: 'folder' }] },
+      { label: 'Độ nhạy cần điều khiển', slider: { op: 'set', args: { key: 'padSens' }, value: s.padSens, min: 10, max: 400, step: 5 } },
+      { label: 'Vùng chết của cần điều khiển', hint: 'Quãng phải đẩy cần trước khi thao tác được ghi nhận', slider: { op: 'set', args: { key: 'dead' }, value: s.dead, min: 0, max: 60, step: 1 } },
+      { label: 'Bố cục', hint: list.length ? '' : 'Chưa có', buttons: [{ label: 'Nhập', op: 'import' }, { label: 'Mở thư mục', op: 'folder' }] },
     );
-    return { note, rows, ...(list.length ? { list: list.map((x) => ({ label: x.name, hint: x.app, menu: [{ label: 'Copy', op: 'copy', args: { id: x.id } }, { label: 'Export', op: 'export', args: { id: x.id } }, { label: 'Delete', op: 'delete', args: { id: x.id }, danger: true, confirm: `Delete ${x.name}?` }] })) } : {}) };
+    return { note, rows, ...(list.length ? { list: list.map((x) => ({ label: x.name, hint: x.app, menu: [{ label: 'Sao chép', op: 'copy', args: { id: x.id } }, { label: 'Xuất', op: 'export', args: { id: x.id } }, { label: 'Xóa', op: 'delete', args: { id: x.id }, danger: true, confirm: `Xóa ${x.name}?` }] })) } : {}) };
   });
 
   const op = (name, fn) => ctx.handle(name, async (a) => { said = ''; const r = await fn(a); ctx.ui.refresh(); return r; });
   op('edit', (a) => {
     const x = wins.get(a.win && a.win.id);
-    if (!x) throw new Error('That window is closed');
+    if (!x) throw new Error('Cửa sổ đã đóng');
     edit(x);
   });
   op('pick', (a) => { the().choose(String(a.app), String(a.value || '')); syncAll(); });
   op('set', (a) => { ctx.save({ [a.key]: a.value }); });
   op('typeKey', (a) => {
-    if (a.value && !K.board(a.value)) throw new Error('Pick a key of the keyboard');
+    if (a.value && !K.board(a.value)) throw new Error('Hãy chọn một phím trên bàn phím');
     ctx.save({ typeKey: a.value || 'Backquote' });
   });
   // While a scheme is open in the editor it isn't changed under it.
-  const busy = (id) => { for (const x of wins.values()) if (x.edit && the().of(x.w.app) === id) throw new Error('Close the editor first'); };
+  const busy = (id) => { for (const x of wins.values()) if (x.edit && the().of(x.w.app) === id) throw new Error('Hãy đóng trình chỉnh sửa trước'); };
   op('copy', (a) => { copy(String(a.id)); });
   op('delete', (a) => { busy(String(a.id)); the().remove(String(a.id)); syncAll(); });
   op('export', (a) => { said = exported(String(a.id)); });

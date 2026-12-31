@@ -836,8 +836,8 @@ async function run() {
   await js('HEAR.battery({ has: false }); 0'); assert.deepStrictEqual(await js("[$('gone').style.display, $('now').title]"), ['', 'Pixel 80%'], 'a computer without a battery: a connected device’s');
   await js('var kept0 = cells; cells = []; drawNow(); 0'); assert.strictEqual(await js("$('gone').style.display"), 'none', 'none at all, no ring'); await js('cells = kept0; 0');
   await js('var kept = battery; battery = { level: 0.15 }; HEAR.battery({ has: true }); power(false); drawNow(); 0');
-  assert.deepStrictEqual(await js("[$('gone').style.display, $('gone').getAttribute('class'), $('gone').querySelector('.on').style.strokeDashoffset, $('now').title]"), ['', 'low', '0.85', 'Battery 15%']);
-  await js('battery.level = 0.6; power(true); drawNow(); 0'); assert.deepStrictEqual(await js("[$('gone').getAttribute('class'), $('now').title]"), ['charging', 'Battery 60%, charging']);
+  assert.deepStrictEqual(await js("[$('gone').style.display, $('gone').getAttribute('class'), $('gone').querySelector('.on').style.strokeDashoffset, $('now').title]"), ['', 'low', '0.85', 'Pin 15%']);
+  await js('battery.level = 0.6; power(true); drawNow(); 0'); assert.deepStrictEqual(await js("[$('gone').getAttribute('class'), $('now').title]"), ['charging', 'Pin 60%, đang sạc']);
   await shot('tray-battery');
   await js('battery = kept; HEAR.battery({ has: false }); 0');
 
@@ -1139,7 +1139,7 @@ async function run() {
       await shot('next-photos'); await js("document.querySelector('.photo').click()"); await until(() => js("document.querySelectorAll('.photo.whole').length === 1 && document.querySelector('.photo.whole').offsetHeight > 100"), 'opened'); await settled(); await shot('next-photo-open');
       await js("[...document.querySelectorAll('.alert')][2].querySelector('.head').click()"); assert.ok(await T("const o = document.querySelectorAll('.alert.open'); return o.length === 1 && o[0] === document.querySelectorAll('.alert')[2]"), 'only one open');
       await js("document.querySelector('.photo.whole').click()"); assert.strictEqual(await js("document.querySelectorAll('.alert.open').length"), 0, 'and small again'); w.notifs.history = was; await js("photos.clear(); show('home'); show('notifs')"); await until(() => js("!document.querySelector('.photo')"), 'none without one'); }
-    assert.deepStrictEqual(await js("[...$('n-head').querySelectorAll('.chip')].map((b) => b.textContent.trim())"), ['All', 'Chat', 'Mail']);
+    assert.deepStrictEqual(await js("[...$('n-head').querySelectorAll('.chip')].map((b) => b.textContent.trim())"), ['Tất cả', 'Chat', 'Mail']);
     await js("$('n-head').querySelectorAll('.chip')[1].click()"); assert.strictEqual(await js("$('alerts').children.length"), 2); await js("$('n-head').querySelectorAll('.chip')[0].click(); $('alerts').querySelector('.quick').click()"); await until(() => js("!!$('reply')"), 'a box'); await settled(); await shot('next-notifs-open');
     await js("type(false); document.activeElement.blur(); inside = false; waiting = []; pop = null; go('rest')"); await settled(); w.did.length = 0;
     w.notice({ id: 'm4', app: 'chat', appName: 'Chat', title: 'Ada North', body: 'And bring the map', reply: true, at: Date.now(), actions: [{ i: 0, label: 'Mark as read' }] });

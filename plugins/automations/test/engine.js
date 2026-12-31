@@ -246,17 +246,17 @@ const lastWhy = (w) => `${w.history[0].result}: ${w.history[0].why}`;
   await does([{ type: 'if', if: [{ type: 'value', name: 'sender', is: 'is', to: 'bob' }], then: [{ type: 'copy', text: '1' }], else: [{ type: 'copy', text: '2' }, { type: 'stop' }] }, { type: 'copy', text: '3' }], [['copy', '2']]);
   await does([{ type: 'repeat', times: 3, steps: [{ type: 'copy', text: '{count}' }] }], [['copy', '1'], ['copy', '2'], ['copy', '3']]);
   await does([{ type: 'set', name: 'n', value: '2' }, { type: 'set', name: 'n', how: 'add', value: '3' }, { type: 'copy', text: '{n}' }, { type: 'set', name: 'n', how: 'clear' }, { type: 'copy', text: '{n}' }], [['copy', '5'], ['copy', '{n}']]);
-  { const w = await run([{ type: 'choose', options: 'Red\n\nBlue' }, { type: 'copy', text: '{choice}' }], {}, (x) => { x.pick = 1; }); assert.deepStrictEqual(w.took().map((x) => x[1]), [{ title: 'Choose one', options: ['Red', 'Blue'] }, 'Blue']); }
-  { const w = await run([{ type: 'choose', options: 'Red' }, { type: 'copy', text: 'x' }], {}, (x) => { x.pick = null; }); assert.ok(w.took().length === 1 && /Nothing was chosen/.test(lastWhy(w))); }
+  { const w = await run([{ type: 'choose', options: 'Red\n\nBlue' }, { type: 'copy', text: '{choice}' }], {}, (x) => { x.pick = 1; }); assert.deepStrictEqual(w.took().map((x) => x[1]), [{ title: 'Chọn một mục', options: ['Red', 'Blue'] }, 'Blue']); }
+  { const w = await run([{ type: 'choose', options: 'Red' }, { type: 'copy', text: 'x' }], {}, (x) => { x.pick = null; }); assert.ok(w.took().length === 1 && /Chưa chọn mục nào/.test(lastWhy(w))); }
   { const w = await run([{ type: 'ask', title: '{sender}?' }, { type: 'copy', text: 'x' }]); const [q, c] = w.took(); assert.ok(q[1].title === 'Ann?' && q[1].always === false && c[0] === 'copy'); }
-  { const w = await run([{ type: 'ask' }, { type: 'copy', text: 'x' }], {}, (x) => { x.answer = 'deny'; }); assert.ok(w.took().length === 1 && lastWhy(w) === 'nothing: You didn’t say yes'); }
+  { const w = await run([{ type: 'ask' }, { type: 'copy', text: 'x' }], {}, (x) => { x.answer = 'deny'; }); assert.ok(w.took().length === 1 && lastWhy(w) === 'nothing: Bạn chưa đồng ý'); }
   { const w = await run([{ type: 'wait', seconds: 5 }, { type: 'copy', text: 'x' }]); assert.strictEqual(w.took().length, 0); await w.go(4900); assert.strictEqual(w.took().length, 0); await w.go(200); assert.strictEqual(w.took().length, 1); assert.strictEqual((await w.run).ms, 5000); assert.strictEqual(w.timers.length, 0, 'no timer stays'); }
   {
     const w = await run([{ type: 'web', url: 'http://10.0.0.2/hook?s={sender}', method: 'POST', send: 'values' }, { type: 'copy', text: '{answer}' }]);
     const [[, url, o], c] = w.took();
     assert.ok(url === 'http://10.0.0.2/hook?s=Ann' && o.redirect === 'error' && JSON.parse(o.body).text === 'A & {title}');
     assert.deepStrictEqual(c, ['copy', 'pong {title}']);
-    assert.ok((await run([{ type: 'web', url: 'x.example' }], {}, (x) => { x.web = new Response('', { status: 500 }); })).history[0].why === 'The address answered 500');
+    assert.ok((await run([{ type: 'web', url: 'x.example' }], {}, (x) => { x.web = new Response('', { status: 500 }); })).history[0].why === 'Địa chỉ trả về mã 500');
     const big = await run([{ type: 'web', url: 'x.example' }, { type: 'copy', text: '{answer}' }], {}, (x) => { x.web = new Response('a'.repeat(5e6)); });
     assert.strictEqual(big.took()[1][1].length, 4000);
   }
@@ -282,7 +282,7 @@ const lastWhy = (w) => `${w.history[0].result}: ${w.history[0].why}`;
       await w.engine.start(w.list[0], { values: { text: evil, file: evil } });
       assert.deepStrictEqual(w.took(), [[id, args]], id);
     }
-    assert.strictEqual((await run([{ type: 'sms', to: '{text}', text: 'x' }])).history[0].why, 'That isn’t a phone number');
+    assert.strictEqual((await run([{ type: 'sms', to: '{text}', text: 'x' }])).history[0].why, 'Số điện thoại không hợp lệ');
     for (const s of D.STEPS) for (const f of s.fields) if (f.fill) assert.ok(['text', 'lines'].includes(f.type), `${s.type}.${f.key}`);
   }
 
@@ -330,7 +330,7 @@ const lastWhy = (w) => `${w.history[0].result}: ${w.history[0].why}`;
   }
   {
     const w = await run([{ type: 'repeat', times: 30, steps: [{ type: 'sms', to: '12345', text: 'x' }] }]);
-    assert.ok(w.took().length === SMS_HOUR && /messages in an hour/.test(lastWhy(w)));
+    assert.ok(w.took().length === SMS_HOUR && /tin nhắn mỗi giờ/.test(lastWhy(w)));
   }
 
   // ---- one that starts itself ----
@@ -378,7 +378,7 @@ const lastWhy = (w) => `${w.history[0].result}: ${w.history[0].why}`;
     const no = w.took();
     assert.ok(!no.some((x) => ['script', 'fetch'].includes(x[0])) && !w.list[0].on, 'three times no: switched off');
     w.list[0].do = M.clean(auto({ do: Array.from({ length: 5 }, () => ({ type: 'copy', text: 'x' })).concat(Array.from({ length: 4 }, () => ({ type: 'sms', to: '1234', text: 'y'.repeat(3000) }))) })).do;
-    assert.match((await w.engine.start(w.list[0])).why, /more to show than a question can/);
+    assert.match((await w.engine.start(w.list[0])).why, /Hộp thoại không đủ chỗ/);
   }
 
   // Switched off while it runs.

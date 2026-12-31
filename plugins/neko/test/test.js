@@ -104,7 +104,7 @@ function fakeMesh() {
   return { nodes, add, changed };
 }
 
-const pointerOn = (node) => node.r.pages().flatMap((c) => c.rows).find((r) => r.label === 'Your pointer is on').value;
+const pointerOn = (node) => node.r.pages().flatMap((c) => c.rows).find((r) => r.label === 'Con trỏ đang ở máy').value;
 const lookOf = (node) => node.r.state().skin;
 
 (async () => {
@@ -222,8 +222,8 @@ const lookOf = (node) => node.r.state().skin;
     const builtin = skins.decodePng(sprites.sheetPng());
     assert.strictEqual(skins.toCatLayout(builtin), builtin, 'oneko layout kept');
     assert.throws(() => skins.toCatLayout({ w: 100, h: 50, px: Buffer.alloc(100 * 50 * 4) }), /8 × 4/, 'odd sheet refused');
-    assert.throws(() => skins.decodePng(Buffer.from('not a png')), /Not a PNG/, 'not a picture refused');
-    assert.throws(() => skins.archivePng('../main'), /No sheet/, 'only the sheets in the list');
+    assert.throws(() => skins.decodePng(Buffer.from('not a png')), /không phải ảnh PNG/, 'not a picture refused');
+    assert.throws(() => skins.archivePng('../main'), /Không có ảnh khung hình/, 'only the sheets in the list');
   }
 
   // ---- two computers: the cat follows the pointer from A to B ----
@@ -264,9 +264,9 @@ const lookOf = (node) => node.r.state().skin;
   // ---- the look picker on the page ----
   {
     const items = ['neko', 'tabby', 'dog', 'builtin'].map((id) => ({ id }));
-    const rows = () => A.r.pages().find((c) => c.title === 'Look').rows.filter((r) => r.icon);
+    const rows = () => A.r.pages().find((c) => c.title === 'Mẫu hiển thị').rows.filter((r) => r.icon);
     assert.strictEqual(rows().length, 4, 'every look is on the page: the 3 sheets and the built-in cat');
-    assert.deepStrictEqual(rows().map((r) => (r.button ? r.button.args.skin : r.value)), ['Picked', 'tabby', 'dog', 'builtin'], 'it says the one shown');
+    assert.deepStrictEqual(rows().map((r) => (r.button ? r.button.args.skin : r.value)), ['Đang dùng', 'tabby', 'dog', 'builtin'], 'it says the one shown');
     for (const r of rows()) {
       const img = skins.decodePng(Buffer.from(r.icon.replace('data:image/png;base64,', ''), 'base64'));
       assert.ok(img.w === 32 && img.h === 32, r.label + ': a picture');
@@ -285,7 +285,7 @@ const lookOf = (node) => node.r.state().skin;
     assert.strictEqual(lookOf(A), 'dog', 'the last look of the list, picked on A');
     assert.strictEqual(lookOf(B), 'dog', 'and on B');
     assert.ok(/skin-dog-/.test(A.helper.last('cfg').sheet) && /skin-dog-/.test(B.helper.last('cfg').sheet), 'both windows draw it');
-    assert.ok(A.r.pages().flatMap((c) => c.rows).some((r) => r.label === 'Shown now' && /Dog/.test(r.value)), 'the page says which');
+    assert.ok(A.r.pages().flatMap((c) => c.rows).some((r) => r.label === 'Đang hiển thị' && /Dog/.test(r.value)), 'the page says which');
     assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataRoot, 'aaa', 'look.json'), 'utf8')), { skin: 'dog' }, 'kept in its data folder');
     assert.deepStrictEqual(JSON.parse(fs.readFileSync(path.join(dataRoot, 'bbb', 'look.json'), 'utf8')), { skin: 'dog' }, 'on B too');
     // A size changed: the same cat still.
@@ -293,8 +293,8 @@ const lookOf = (node) => node.r.state().skin;
     assert.ok(/skin-dog-/.test(A.helper.last('cfg').sheet) && A.helper.last('cfg').scale === 2, 'bigger, the same cat');
     A.ctx.save({ scale: '1.5' });
     // Wrong ones are refused.
-    await assert.rejects(async () => A.r.handlers.get('pick')({ skin: '../main' }), /no look/, 'only looks of the list');
-    await assert.rejects(async () => A.r.handlers.get('pick')({}), /no look/, 'a look is needed');
+    await assert.rejects(async () => A.r.handlers.get('pick')({ skin: '../main' }), /Không có mẫu/, 'only looks of the list');
+    await assert.rejects(async () => A.r.handlers.get('pick')({}), /Không có mẫu/, 'a look is needed');
     B.r.peerOn.get('skin')({ skin: '../../etc' }, 'aaa');
     assert.strictEqual(lookOf(B), 'dog', 'a look from another computer that isn’t in the list is ignored');
     await A.r.handlers.get('pick')({ skin: 'builtin' });
@@ -385,8 +385,8 @@ const lookOf = (node) => node.r.state().skin;
   const cardsA = A.r.pages();
   assert.ok(Array.isArray(cardsA) && cardsA.every((c) => c && Array.isArray(c.rows)), 'page cards');
   const rowsA = cardsA.flatMap((c) => c.rows);
-  assert.strictEqual(rowsA.find((r) => r.label === 'The cat is on').value, 'MacBook', 'A knows the cat is on B');
-  assert.ok(rowsA.some((r) => r.label === 'Ryzen9 → MacBook' && /right edge.*left edge/.test(r.value)), 'the path on the page');
+  assert.strictEqual(rowsA.find((r) => r.label === 'Mèo đang ở máy').value, 'MacBook', 'A knows the cat is on B');
+  assert.ok(rowsA.some((r) => r.label === 'Ryzen9 → MacBook' && /cạnh phải.*cạnh trái/.test(r.value)), 'the path on the page');
 
   // The pointer comes back: the cat goes back the way the pointer came (B's left edge, then A's right edge).
   for (const x of [1919, 1880, 1820, 1760, 1700]) A.helper.emitEv({ ev: 'cur', x, y: 420, vis: true });
@@ -399,7 +399,7 @@ const lookOf = (node) => node.r.state().skin;
   assert.ok(showA && showA.x === 1920 - 25, 'and it comes in on A’s right edge');
 
   // ---- negative ----
-  await assert.rejects(async () => A.r.peerOn.get('cat')({ entry: { x: 1, y: 1, side: 'up' } }, 'bbb'), /No edge/, 'a bad edge is refused');
+  await assert.rejects(async () => A.r.peerOn.get('cat')({ entry: { x: 1, y: 1, side: 'up' } }, 'bbb'), /Chưa có cạnh màn hình/, 'a bad edge is refused');
   A.r.peerOn.get('active')({ seq: 'x' }, 'bbb');
   A.r.peerOn.get('hop')({ from: 'zzz', to: 'aaa', exit: {}, entry: {} }, 'bbb');
   assert.ok(!pathsOf('aaa')['zzz>aaa'], 'a bad hop isn’t learned');
@@ -415,7 +415,7 @@ const lookOf = (node) => node.r.state().skin;
   A.ctx.save({ sheet: 'C:\\nowhere\\cat.png' });
   await tick(10);
   assert.ok(/skin-neko-/.test(A.helper.last('cfg').sheet), 'a missing sheet falls back to the cat picked');
-  assert.ok(A.r.pages().some((c) => c.note && c.note.kind === 'warn' && /wasn’t found/.test(c.note.text)), 'with a note');
+  assert.ok(A.r.pages().some((c) => c.note && c.note.kind === 'warn' && /Không tìm thấy ảnh khung hình/.test(c.note.text)), 'with a note');
   A.ctx.save({ sheet: '' });
 
   // The pointer stopped on A a while ago and turns up on B (it went through a computer without Neko):
@@ -433,7 +433,7 @@ const lookOf = (node) => node.r.state().skin;
   // Forget paths: on every computer.
   {
     const out = await A.r.handlers.get('forget')({});
-    assert.match(out, /every computer/, 'says where');
+    assert.match(out, /mọi máy tính/, 'says where');
     await tick(20);
     assert.deepStrictEqual(pathsOf('aaa'), {}, 'A forgot');
     assert.deepStrictEqual(pathsOf('bbb'), {}, 'B forgot too');
@@ -453,8 +453,8 @@ const lookOf = (node) => node.r.state().skin;
     L.helper.emitEv({ ev: 'note', msg: 'this Wayland desktop doesn’t tell other programs where the pointer is' });
     L.helper.emitEv({ ev: 'cfgd', size: 48 });
     await tick(20);
-    const row = L.r.pages()[0].rows.find((r) => r.label === 'Here on nitro');
-    assert.match(row.value, /^Running, but this Wayland desktop/, 'the page says what it can’t do there');
+    const row = L.r.pages()[0].rows.find((r) => r.label === 'Trên nitro');
+    assert.match(row.value, /^Đang chạy, nhưng this Wayland desktop/, 'the page says what it can’t do there');
     assert.strictEqual(row.kind, 'warn', 'as a warning');
     assert.ok(L.helper.last('show'), 'it has the cat: alone in its mesh');
 
@@ -462,17 +462,17 @@ const lookOf = (node) => node.r.state().skin;
     plugin._setZoomMs(300);
     L.helper.emitEv({ ev: 'cur', x: 1000, y: 100, vis: true });
     await tick(10);
-    assert.match(await L.r.handlers.get('zoomies')({}), /Zoomies/, 'it says so');
+    assert.match(await L.r.handlers.get('zoomies')({}), /chạy vòng quanh/, 'it says so');
     assert.strictEqual(L.helper.last('cfg').speed, 40, 'at top speed');
     const z1 = L.helper.last('goto');
     assert.deepStrictEqual([z1.x, z1.y, z1.side], [1080 - 25, 25, 'right'], 'first to the corner nearest the pointer');
-    assert.match(await L.r.handlers.get('zoomies')({}), /already/, 'once at a time');
+    assert.match(await L.r.handlers.get('zoomies')({}), /rồi/, 'once at a time');
     L.helper.emitEv({ ev: 'cur', x: 900, y: 300, vis: true });
     L.helper.emitEv({ ev: 'arrived', id: z1.id });
     await tick(10);
     const z2 = L.helper.last('goto');
     assert.deepStrictEqual([z2.x, z2.y, z2.side], [1080 - 25, 1920 - 25, 'bottom'], 'then on, clockwise');
-    assert.ok(L.r.pages()[0].rows.some((r) => r.button && r.button.op === 'zoomies' && r.value === 'Running laps…'), 'the page says so');
+    assert.ok(L.r.pages()[0].rows.some((r) => r.button && r.button.op === 'zoomies' && r.value === 'Đang chạy vòng quanh…'), 'the page says so');
     await tick(350);
     assert.strictEqual(L.helper.last('cfg').speed, 10, 'then the speed set again');
     assert.strictEqual(L.helper.cmds[L.helper.cmds.length - 1].cmd, 'chase', 'and it chases the pointer again');
@@ -491,9 +491,9 @@ const lookOf = (node) => node.r.state().skin;
     plugin._setSpawn(() => { spawned = true; return fakeHelper(); });
     await plugin.activate(X.ctx);
     assert.ok(!spawned, 'nothing started on another system');
-    await assert.rejects(async () => X.r.handlers.get('summon')({}), /Windows, macOS and Linux/, 'summon says why');
-    await assert.rejects(async () => X.r.handlers.get('zoomies')({}), /Windows, macOS and Linux/, 'zoomies too');
-    await assert.rejects(async () => X.r.peerOn.get('cat')({ entry: { x: 0, y: 0, side: 'left' } }, 'x'), /isn’t running/, 'a cat can’t come to it');
+    await assert.rejects(async () => X.r.handlers.get('summon')({}), /Windows, macOS và Linux/, 'summon says why');
+    await assert.rejects(async () => X.r.handlers.get('zoomies')({}), /Windows, macOS và Linux/, 'zoomies too');
+    await assert.rejects(async () => X.r.peerOn.get('cat')({ entry: { x: 0, y: 0, side: 'left' } }, 'x'), /chưa chạy/, 'a cat can’t come to it');
     X.r.stop();
     assert.strictEqual(X.r.timers.size, 0, 'no timer left');
   }
@@ -505,7 +505,7 @@ const lookOf = (node) => node.r.state().skin;
     W.on = true;
     plugin._setSpawn(() => { throw new Error('powershell.exe not found'); });
     await plugin.activate(W.ctx);
-    const row = W.r.pages()[0].rows.find((r) => r.label === 'Here on Office');
+    const row = W.r.pages()[0].rows.find((r) => r.label === 'Trên Office');
     assert.ok(/powershell\.exe not found/.test(row.value) && row.kind === 'bad', 'the error is on the page');
     W.r.stop();
   }

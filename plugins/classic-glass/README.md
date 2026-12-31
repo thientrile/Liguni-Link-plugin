@@ -1,12 +1,11 @@
-# Classic Glass
+# Kính cổ điển
 
-TwinDesk's look before Aether: frosted panes with a lit edge, over a soft gradient of your accent colour, in light and dark.
+Giao diện TwinDesk trước Aether, với các ô kính mờ viền sáng trên nền chuyển sắc nhẹ theo màu nhấn, có cả chế độ sáng và tối.
 
-Install it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.
-Aether and Simple stay in Style, and nothing restarts.
+Sau khi cài, bấm **Sử dụng** hoặc chọn giao diện trong **Chung › Giao diện › Kiểu**. Bạn vẫn có thể đổi màu nhấn và chọn Aether hoặc Đơn giản mà không cần khởi động lại.
 
-It needs TwinDesk 3.5.0. Before that, this look is the default, called Glass.
+Yêu cầu TwinDesk 3.5.0. Trên các bản trước đó, giao diện mặc định mang tên Kính.
 
-![Classic Glass, dark](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-glass/dark.png)
+![Kính cổ điển ở chế độ tối](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-glass/dark.png)
 
-![Classic Glass, light](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-glass/light.png)
+![Kính cổ điển ở chế độ sáng](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-glass/light.png)

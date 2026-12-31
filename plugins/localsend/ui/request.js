@@ -13,8 +13,8 @@ let early = true;
 
 function sum() {
   const on = ask.files.filter((f) => !no.has(f.id));
-  const more = ask.more ? ` and ${ask.more} more` : '';
-  $('sum').textContent = `${on.length} of ${ask.files.length}${more}, ${human(ask.total - ask.files.filter((f) => no.has(f.id)).reduce((n, f) => n + f.size, 0))}`;
+  const more = ask.more ? `  và ${ask.more} tệp khác` : '';
+  $('sum').textContent = `${on.length}/${ask.files.length} tệp${more}, ${human(ask.total - ask.files.filter((f) => no.has(f.id)).reduce((n, f) => n + f.size, 0))}`;
   $('yes').disabled = early || (!on.length && !ask.more);
 }
 
@@ -26,12 +26,12 @@ TwinDesk.onState((s) => {
   if (ask || !s) return; // one window, one question
   ask = s;
   const n = s.files.length + s.more;
-  $('title').textContent = `${s.who} wants to send ${n === 1 ? '1 file' : `${n} files`}`;
+  $('title').textContent = `${s.who} muốn gửi ${n} tệp`;
   $('from').textContent = [s.model, s.ip].filter(Boolean).join(', ');
   $('proof').textContent = s.proof;
   $('proof').hidden = !s.proof;
   $('proof').className = s.bad ? 'bad' : '';
-  $('where').textContent = `Saved in ${s.folder}`;
+  $('where').textContent = `Lưu vào ${s.folder}`;
   $('files').append(...s.files.map((f) => {
     const li = document.createElement('li'), label = document.createElement('label'), box = document.createElement('input'), name = document.createElement('span'), size = document.createElement('small');
     if (!f.on) no.add(f.id);

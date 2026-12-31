@@ -15,51 +15,51 @@ const MAX_FILE = 256 * 1024;
 const MAX_CONTROLS = 120; // in each orientation
 const MAX_STEPS = 100;
 const WAYS = ['landscape', 'portrait'];
-const STICKS = [['', 'None'], ['left', 'Left stick'], ['right', 'Right stick']];
+const STICKS = [['', 'Không dùng'], ['left', 'Cần trái'], ['right', 'Cần phải']];
 
 const num = (k, label, def, min, max, step, o) => ({ k, label, t: 'num', def, min, max, step, ...o });
 const pick = (k, label, options, o) => ({ k, label, t: 'pick', def: options[0][0], options, ...o });
 const yes = (k, label, o) => ({ k, label, t: 'yes', def: false, ...o });
-const R = (def) => num('r', 'Size', def, 0.02, 1, 0.01);
-const ANGLE = num('angle', 'Direction (degrees: 0 right, 90 down)', 0, -180, 180, 5);
-const SENS = [num('sensX', 'Sensitivity, sideways', 1, 0.05, 10, 0.05), num('sensY', 'Sensitivity, up and down', 1, 0.05, 10, 0.05)];
+const R = (def) => num('r', 'Kích thước', def, 0.02, 1, 0.01);
+const ANGLE = num('angle', 'Hướng (độ, 0 sang phải, 90 xuống dưới)', 0, -180, 180, 5);
+const SENS = [num('sensX', 'Độ nhạy ngang', 1, 0.05, 10, 0.05), num('sensY', 'Độ nhạy dọc', 1, 0.05, 10, 0.05)];
 const RECENTRE = [
-  num('range', 'How far the finger goes before it starts again', 0.35, 0.05, 1, 0.01),
-  num('gap', 'Pause before it starts again (ms)', 0, 0, 200, 5),
-  num('rest', 'Lift when the mouse rests (ms, 0 never)', 0, 0, 5000, 50),
+  num('range', 'Quãng kéo trước khi đặt lại điểm chạm', 0.35, 0.05, 1, 0.01),
+  num('gap', 'Thời gian dừng trước khi đặt lại (ms)', 0, 0, 200, 5),
+  num('rest', 'Nhấc ngón khi chuột đứng yên (ms, 0 để tắt)', 0, 0, 5000, 50),
 ];
-const HERO = { k: 'hero', label: 'Your character', def: [0.5, 0.5] };
-const REACH = num('reach', 'Mouse distance for the full throw', 0.35, 0.05, 1.5, 0.05);
+const HERO = { k: 'hero', label: 'Nhân vật của bạn', def: [0.5, 0.5] };
+const REACH = num('reach', 'Quãng di chuột để đạt biên độ tối đa', 0.35, 0.05, 1.5, 0.05);
 
 // keys: [name, label, where its chip sits: {to: a point} | {r: a length, at: degrees or the name of an angle}, default key]
 // points: other places it has. fields: what else can be set; when: shown only while another field has that value.
 const KINDS = {
-  tap: { label: 'Tap spot', hint: 'A finger there while you hold the key', keys: [['key', 'Key']], fields: [
-    pick('mode', 'How', [['hold', 'While the key is held'], ['toggle', 'Press to hold, press again to let go'], ['tap', 'One short tap']]), num('time', 'Tap length (ms)', 60, 20, 2000, 10, { when: ['mode', 'tap'] })] },
-  repeat: { label: 'Repeated tap', hint: 'Taps again and again', keys: [['key', 'Key']], fields: [
-    num('rate', 'Taps a second', 10, 1, 25, 1), pick('mode', 'How', [['hold', 'While the key is held'], ['toggle', 'Press to start, press again to stop'], ['count', 'A number of taps']]), num('count', 'Taps', 3, 1, 100, 1, { when: ['mode', 'count'] })] },
-  dpad: { label: 'D-pad', hint: 'A movement stick', keys: [['up', 'Up', { r: 'r', at: -90 }, 'KeyW'], ['left', 'Left', { r: 'r', at: 180 }, 'KeyA'], ['down', 'Down', { r: 'r', at: 90 }, 'KeyS'], ['right', 'Right', { r: 'r', at: 0 }, 'KeyD'], ['fast', 'Go the longer distance', { r: 'far', at: -45 }]], fields: [
-    R(0.18), num('far', 'Longer distance (run)', 0.26, 0.02, 1, 0.01), yes('double', 'Press a direction twice to go the longer distance'), pick('stick', 'Controller', STICKS)] },
-  aim: { label: 'Aim, pan and shoot', hint: 'The mouse looks around, a click fires', keys: [['key', 'Start and stop aiming', null, 'F1'], ['fire', 'Fire', { to: 'fireAt' }, 'Mouse0'], ['pause', 'Free the mouse', { r: 'range', at: 90 }]], points: [{ k: 'fireAt', label: 'Fire', def: [0.86, 0.6] }], fields: [
-    ...SENS, ...RECENTRE, pick('pauseMode', 'Free the mouse', [['hold', 'While its key is held'], ['toggle', 'Press, and press again']]), pick('stick', 'Controller', STICKS)] },
-  look: { label: 'Free look', hint: 'Look around with the mouse or keys', keys: [['key', 'Look with the mouse'], ['up', 'Up', { r: 'range', at: -90 }], ['left', 'Left', { r: 'range', at: 180 }], ['down', 'Down', { r: 'range', at: 90 }], ['right', 'Right', { r: 'range', at: 0 }]], fields: [
-    pick('mode', 'How', [['hold', 'While the key is held'], ['toggle', 'Press, and press again']]), ...SENS, num('speed', 'Speed with keys', 0.8, 0.05, 5, 0.05), ...RECENTRE, pick('stick', 'Controller', STICKS)] },
-  swipe: { label: 'Swipe', hint: 'One quick drag, in any direction', keys: [['key', 'Key', { r: 'r', at: 'angle' }], ['back', 'The other way', { r: 'r', at: 'angle', turn: 180 }]], fields: [
-    R(0.2), ANGLE, num('time', 'Time (ms)', 120, 20, 3000, 10), yes('stay', 'Keep the finger down until the key is let go')] },
-  zoom: { label: 'Zoom', hint: 'Two fingers apart or together', keys: [['in', 'Zoom in', { r: 'r', at: 'angle' }], ['out', 'Zoom out', { r: 'r', at: 'angle', turn: 180 }]], fields: [
-    R(0.25), ANGLE, num('speed', 'Speed while held', 1, 0.1, 5, 0.1), num('step', 'Each press or wheel notch', 0.15, 0.02, 1, 0.01)] },
-  rotate: { label: 'Rotate', hint: 'Two fingers turning', keys: [['left', 'Turn left', { r: 'r', at: 180 }], ['right', 'Turn right', { r: 'r', at: 0 }]], fields: [
-    R(0.2), num('speed', 'Speed while held (degrees a second)', 120, 10, 720, 10), num('step', 'Each press or wheel notch (degrees)', 15, 1, 180, 1)] },
-  walk: { label: 'MOBA movement', hint: 'Walk to where you click', keys: [['key', 'Walk to the pointer', null, 'Mouse2'], ['stop', 'Stop', { r: 'r', at: 90 }]], points: [HERO], fields: [
-    R(0.16), pick('mode', 'How', [['click', 'Click, and it walks there'], ['hold', 'While held']]), num('pace', 'Time to walk the picture’s shorter side (ms)', 2500, 200, 20000, 100, { when: ['mode', 'click'] })] },
-  skill: { label: 'MOBA skill pad', hint: 'Hold, aim with the mouse, let go', keys: [['key', 'Skill'], ['cancel', 'Cancel', { to: 'cancelAt' }]], points: [HERO, { k: 'cancelAt', label: 'Cancel', def: [0.85, 0.2] }], fields: [
-    R(0.14), REACH, pick('mode', 'How', [['aim', 'Hold to aim, let go to cast'], ['quick', 'Cast at the pointer at once']])] },
-  edge: { label: 'Edge scroll', hint: 'The pointer at the edge moves the map', keys: [['key', 'On and off (none: always on)']], fields: [
-    num('margin', 'Width of the edge', 0.04, 0.01, 0.3, 0.01), num('speed', 'Speed', 0.8, 0.05, 5, 0.05), num('range', 'How far the finger goes before it starts again', 0.35, 0.05, 1, 0.01)] },
-  scroll: { label: 'Scroll', hint: 'Scrolls a list', keys: [['up', 'Up', { r: 0.08, at: -90 }], ['down', 'Down', { r: 0.08, at: 90 }]], fields: [
-    num('amount', 'Wheel notches each time', 1, 0.1, 10, 0.1), num('rate', 'Times a second while held', 10, 1, 30, 1)] },
-  script: { label: 'Script', hint: 'Touches one after another', keys: [['key', 'Key']], fields: [
-    pick('mode', 'How', [['once', 'Once'], ['hold', 'Again and again while held'], ['toggle', 'Again and again until pressed again']])], steps: true },
+  tap: { label: 'Chạm một điểm', hint: 'Giữ phím để giữ điểm chạm', keys: [['key', 'Phím']], fields: [
+    pick('mode', 'Chế độ', [['hold', 'Khi giữ phím'], ['toggle', 'Bấm để giữ, bấm lại để thả'], ['tap', 'Chạm nhanh một lần']]), num('time', 'Thời gian chạm (ms)', 60, 20, 2000, 10, { when: ['mode', 'tap'] })] },
+  repeat: { label: 'Chạm lặp lại', hint: 'Chạm liên tục', keys: [['key', 'Phím']], fields: [
+    num('rate', 'Số lần chạm mỗi giây', 10, 1, 25, 1), pick('mode', 'Chế độ', [['hold', 'Khi giữ phím'], ['toggle', 'Bấm để bắt đầu, bấm lại để dừng'], ['count', 'Chạm đủ số lần']]), num('count', 'Số lần chạm', 3, 1, 100, 1, { when: ['mode', 'count'] })] },
+  dpad: { label: 'D-pad', hint: 'Cần di chuyển', keys: [['up', 'Lên', { r: 'r', at: -90 }, 'KeyW'], ['left', 'Trái', { r: 'r', at: 180 }, 'KeyA'], ['down', 'Xuống', { r: 'r', at: 90 }, 'KeyS'], ['right', 'Phải', { r: 'r', at: 0 }, 'KeyD'], ['fast', 'Di chuyển xa hơn', { r: 'far', at: -45 }]], fields: [
+    R(0.18), num('far', 'Quãng xa hơn (chạy)', 0.26, 0.02, 1, 0.01), yes('double', 'Bấm phím hướng hai lần để chạy'), pick('stick', 'Tay cầm', STICKS)] },
+  aim: { label: 'Ngắm, xoay và bắn', hint: 'Di chuột để nhìn, bấm để bắn', keys: [['key', 'Bắt đầu hoặc dừng ngắm', null, 'F1'], ['fire', 'Bắn', { to: 'fireAt' }, 'Mouse0'], ['pause', 'Thả chuột', { r: 'range', at: 90 }]], points: [{ k: 'fireAt', label: 'Bắn', def: [0.86, 0.6] }], fields: [
+    ...SENS, ...RECENTRE, pick('pauseMode', 'Thả chuột', [['hold', 'Khi giữ phím tương ứng'], ['toggle', 'Bấm để bật, bấm lại để tắt']]), pick('stick', 'Tay cầm', STICKS)] },
+  look: { label: 'Nhìn tự do', hint: 'Dùng chuột hoặc phím để nhìn quanh', keys: [['key', 'Nhìn bằng chuột'], ['up', 'Lên', { r: 'range', at: -90 }], ['left', 'Trái', { r: 'range', at: 180 }], ['down', 'Xuống', { r: 'range', at: 90 }], ['right', 'Phải', { r: 'range', at: 0 }]], fields: [
+    pick('mode', 'Chế độ', [['hold', 'Khi giữ phím'], ['toggle', 'Bấm để bật, bấm lại để tắt']]), ...SENS, num('speed', 'Tốc độ khi dùng phím', 0.8, 0.05, 5, 0.05), ...RECENTRE, pick('stick', 'Tay cầm', STICKS)] },
+  swipe: { label: 'Vuốt', hint: 'Kéo nhanh một lần theo hướng bất kỳ', keys: [['key', 'Phím', { r: 'r', at: 'angle' }], ['back', 'Hướng ngược lại', { r: 'r', at: 'angle', turn: 180 }]], fields: [
+    R(0.2), ANGLE, num('time', 'Thời gian (ms)', 120, 20, 3000, 10), yes('stay', 'Giữ điểm chạm đến khi nhả phím')] },
+  zoom: { label: 'Thu phóng', hint: 'Chụm hoặc tách hai ngón', keys: [['in', 'Phóng to', { r: 'r', at: 'angle' }], ['out', 'Thu nhỏ', { r: 'r', at: 'angle', turn: 180 }]], fields: [
+    R(0.25), ANGLE, num('speed', 'Tốc độ khi giữ', 1, 0.1, 5, 0.1), num('step', 'Mỗi lần bấm hoặc nấc cuộn', 0.15, 0.02, 1, 0.01)] },
+  rotate: { label: 'Xoay', hint: 'Xoay bằng hai ngón', keys: [['left', 'Xoay trái', { r: 'r', at: 180 }], ['right', 'Xoay phải', { r: 'r', at: 0 }]], fields: [
+    R(0.2), num('speed', 'Tốc độ khi giữ (độ/giây)', 120, 10, 720, 10), num('step', 'Mỗi lần bấm hoặc nấc cuộn (độ)', 15, 1, 180, 1)] },
+  walk: { label: 'Di chuyển trong MOBA', hint: 'Đi đến vị trí bấm chuột', keys: [['key', 'Đi về phía con trỏ', null, 'Mouse2'], ['stop', 'Dừng', { r: 'r', at: 90 }]], points: [HERO], fields: [
+    R(0.16), pick('mode', 'Chế độ', [['click', 'Bấm để đi tới vị trí đó'], ['hold', 'Khi giữ']]), num('pace', 'Thời gian đi hết cạnh ngắn của màn hình (ms)', 2500, 200, 20000, 100, { when: ['mode', 'click'] })] },
+  skill: { label: 'Nút kỹ năng MOBA', hint: 'Giữ, ngắm bằng chuột rồi thả', keys: [['key', 'Kỹ năng'], ['cancel', 'Hủy', { to: 'cancelAt' }]], points: [HERO, { k: 'cancelAt', label: 'Hủy', def: [0.85, 0.2] }], fields: [
+    R(0.14), REACH, pick('mode', 'Chế độ', [['aim', 'Giữ để ngắm, thả để tung chiêu'], ['quick', 'Tung chiêu ngay tại con trỏ']])] },
+  edge: { label: 'Cuộn ở mép', hint: 'Đưa con trỏ ra mép để di chuyển bản đồ', keys: [['key', 'Bật và tắt (bỏ trống để luôn bật)']], fields: [
+    num('margin', 'Độ rộng vùng mép', 0.04, 0.01, 0.3, 0.01), num('speed', 'Tốc độ', 0.8, 0.05, 5, 0.05), num('range', 'Quãng kéo trước khi đặt lại điểm chạm', 0.35, 0.05, 1, 0.01)] },
+  scroll: { label: 'Cuộn', hint: 'Cuộn danh sách', keys: [['up', 'Lên', { r: 0.08, at: -90 }], ['down', 'Xuống', { r: 0.08, at: 90 }]], fields: [
+    num('amount', 'Số nấc cuộn mỗi lần', 1, 0.1, 10, 0.1), num('rate', 'Số lần mỗi giây khi giữ', 10, 1, 30, 1)] },
+  script: { label: 'Chuỗi thao tác', hint: 'Thực hiện nhiều thao tác chạm liên tiếp', keys: [['key', 'Phím']], fields: [
+    pick('mode', 'Chế độ', [['once', 'Một lần'], ['hold', 'Lặp lại khi giữ'], ['toggle', 'Lặp lại đến khi bấm lần nữa']])], steps: true },
 };
 const STEPS = { down: ['finger', 'at'], move: ['finger', 'at', 'ms'], up: ['finger'], tap: ['at', 'ms'], wait: ['ms'], key: ['key', 'ms'] };
 

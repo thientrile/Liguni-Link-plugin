@@ -75,8 +75,8 @@ async function films() {
   const many = []; for (let i = 0; i < 5; i++) { many.push(await a.call('conv', { do: 'open', from: 'a', id: O, at: 0, audio: 0, can: {} })); await wait(5); } await assert.rejects(a.call('conv', { do: 'read', from: 'a', s: many[0].s }), /over/); assert.ok(await a.call('conv', { do: 'read', from: 'a', s: many[4].s }));
   // What can't be: refused, with a reason.
   const bad = list.filter((x) => x.z).map((x) => x.i); for (const id of bad) await assert.rejects(b.call('film', { id, can: {} }).then((x) => { if (!x.direct) return b.call('conv', { do: 'open', from: x.from, id, at: 0 }); throw new Error('no'); }), /./);
-  for (const id of ['x', '../../etc/passwd', '0'.repeat(20), null]) await assert.rejects(b.call('film', { id }), /no computer/); for (const k of ['f9', 's9', 'x', '../x', 'f-1']) assert.ok(!(await b.call('sub', { from: 'a', id: D, k }).catch(() => '')).length, k);
-  await assert.rejects(b.call('conv', { do: 'open', from: 'z', id: E }), /isn’t connected/);
+  for (const id of ['x', '../../etc/passwd', '0'.repeat(20), null]) await assert.rejects(b.call('film', { id }), /Chưa kết nối/); for (const k of ['f9', 's9', 'x', '../x', 'f-1']) assert.ok(!(await b.call('sub', { from: 'a', id: D, k }).catch(() => '')).length, k);
+  await assert.rejects(b.call('conv', { do: 'open', from: 'z', id: E }), /chưa kết nối/);
 
   // ---- a phone, through the computer that hasn't got them ----
   const p = { id: 'p', os: 'android', on: new Map(), changes: [], off: false }; all.set('p', p); link('b', 'p');
@@ -87,7 +87,7 @@ async function films() {
   const sm = await ask('conv', { do: 'open', from: 'a', id: E, small: true }), few = []; assert.strictEqual(sm.copy, false, 'made again, smaller'); for (;;) { const x = await ask('conv', { do: 'read', from: 'a', s: sm.s }); if (x.end) break; few.push(Buffer.from(x.b, 'base64')); } assert.deepStrictEqual(length(Buffer.concat(few)), [40, 'h264,aac']);
   const c2 = await ask('conv', { do: 'open', from: 'a', id: O }); assert.strictEqual(await ask('conv', { do: 'close', from: 'a', s: c2.s }), null); await wait(50); await assert.rejects(ask('conv', { do: 'read', from: 'a', s: c2.s }), /over/);
   assert.ok(require('zlib').gunzipSync(Buffer.from((await ask('sub', { from: 'a', id: D, k: 'f0' })).z, 'base64')).toString().includes('¿Qué tal?'));
-  await assert.rejects(ask('film', { id: '../x' }), /no computer/); await assert.rejects(ask('conv', { do: 'open', from: 'z', id: E }), /isn’t connected/);
+  await assert.rejects(ask('film', { id: '../x' }), /Chưa kết nối/); await assert.rejects(ask('conv', { do: 'open', from: 'z', id: E }), /chưa kết nối/);
   await ask('watched', { id: E, at: 21, len: 40 }); await until('kept', async () => (await ask('film', { id: E })).at === 21); await b.lib('seen', E, false); await until('not begun', async () => (await ask('film', { id: E })).at === 0 && (await a.call('film', { id: E, can: {} })).at === 0);
 
   // ---- played: a window of its own, from where it was left on any computer ----

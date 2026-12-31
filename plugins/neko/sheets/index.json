@@ -6,7 +6,7 @@
     {
       "id": "neko",
       "label": "Neko",
-      "group": "Classic",
+      "group": "Cổ điển",
       "w": 263,
       "h": 197,
       "license": "Public domain"
@@ -14,7 +14,7 @@
     {
       "id": "tabby",
       "label": "Tabby",
-      "group": "Classic",
+      "group": "Cổ điển",
       "w": 263,
       "h": 197,
       "license": "Public domain"
@@ -22,7 +22,7 @@
     {
       "id": "dog",
       "label": "Dog",
-      "group": "Classic",
+      "group": "Cổ điển",
       "w": 263,
       "h": 197,
       "license": "Public domain"

@@ -88,10 +88,10 @@ exports.open = (ctx, { refresh, list, sharing, mayHave }) => {
   const alive = (t, u) => { if (u.timer) u.timer(); u.timer = ctx.after(UPLOAD_MS, () => drop(t)); };
 
   function up(a) {
-    if (!can) throw new Error('Pictures and files need a newer TwinDesk.');
-    if (!Number.isSafeInteger(a.size) || a.size < 0) throw new Error('That can’t be added.');
-    if (a.size > MAX_FILE) throw new Error('That file is too big: 100 MB at most.');
-    if (ups.size >= 4) throw new Error('Wait for the files being added.');
+    if (!can) throw new Error('Hãy cập nhật TwinDesk để dùng ảnh và tệp.');
+    if (!Number.isSafeInteger(a.size) || a.size < 0) throw new Error('Không thể thêm mục này.');
+    if (a.size > MAX_FILE) throw new Error('Tệp quá lớn. Giới hạn là 100 MB.');
+    if (ups.size >= 4) throw new Error('Hãy chờ các tệp đang được thêm.');
     const t = crypto.randomBytes(8).toString('hex');
     const file = path.join(dir, `up-${t}`);
     const u = { fd: fs.openSync(file, 'wx', 0o600), file, name: cleanName(a.name), size: a.size, got: 0, hash: crypto.createHash('sha256'), timer: null };
@@ -101,9 +101,9 @@ exports.open = (ctx, { refresh, list, sharing, mayHave }) => {
   }
   function part(a) {
     const u = ups.get(a.t);
-    if (!u) throw new Error('That file isn’t being added any more.');
+    if (!u) throw new Error('Quá trình thêm tệp đã dừng.');
     const b = a.b instanceof Uint8Array ? Buffer.from(a.b.buffer, a.b.byteOffset, a.b.byteLength) : null;
-    if (!b || !b.length || b.length > PIECE || a.at !== u.got || u.got + b.length > u.size) { drop(a.t); throw new Error('That file couldn’t be read.'); }
+    if (!b || !b.length || b.length > PIECE || a.at !== u.got || u.got + b.length > u.size) { drop(a.t); throw new Error('Không đọc được tệp.'); }
     try { fs.writeSync(u.fd, b); } catch (e) { drop(a.t); throw e; }
     u.hash.update(b);
     u.got += b.length;
@@ -113,8 +113,8 @@ exports.open = (ctx, { refresh, list, sharing, mayHave }) => {
   // → its entry for a note. The file is there already: kept once.
   function done(a) {
     const u = ups.get(a.t);
-    if (!u) throw new Error('That file isn’t being added any more.');
-    if (u.got !== u.size) { drop(a.t); throw new Error('That file couldn’t be read.'); }
+    if (!u) throw new Error('Quá trình thêm tệp đã dừng.');
+    if (u.got !== u.size) { drop(a.t); throw new Error('Không đọc được tệp.'); }
     const sha = u.hash.digest('hex');
     if (!have.has(sha)) {
       ups.delete(a.t);
@@ -128,7 +128,7 @@ exports.open = (ctx, { refresh, list, sharing, mayHave }) => {
   }
 
   function read(a, piece = PIECE) {
-    if (typeof a.sha !== 'string' || !have.has(a.sha)) throw new Error('That file isn’t on this computer yet.');
+    if (typeof a.sha !== 'string' || !have.has(a.sha)) throw new Error('Tệp chưa có trên máy tính này.');
     const from = Number.isSafeInteger(a.at) && a.at >= 0 ? a.at : 0;
     const fd = fs.openSync(at(a.sha), 'r');
     try {

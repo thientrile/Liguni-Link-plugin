@@ -34,7 +34,7 @@ const talk = (address, say) => new Promise((resolve) => {
     assert.ok(s.running && s.cards[0].rows[0].buttons[0].confirm, 'asks before it adds');
     const r = await T.run(p, ['status']);
     assert.deepStrictEqual([r.code, r.out], [3, '']);
-    assert.match(r.err, /Press Add/);
+    assert.match(r.err, /bấm Thêm/);
     a.host.stop('twindesk-cli');
   }
 
@@ -52,23 +52,23 @@ const talk = (address, say) => new Promise((resolve) => {
 
   const st = await js('status');
   assert.deepStrictEqual([st.running, st.multi, st.name, st.devices.map((d) => d.name), st.kvm.mode, st.layout], [true, false, 'My PC', ['Work PC'], 'home', { side: 'right', along: null }]);
-  assert.match(await ok('status'), /is running\nConnected: Work PC\nPaired devices: 2\nThe keyboard and mouse are here\n$/);
+  assert.match(await ok('status'), /đang chạy\nĐã kết nối với Work PC\nSố thiết bị đã ghép đôi: 2\nBàn phím và chuột đang ở máy này\n$/);
   const dev = await ok('devices');
   assert.ok(!/\u001b|SECRETTOKEN/.test(dev + JSON.stringify(st)), 'no escape codes of a device’s name, no token');
 
   assert.strictEqual(await ok('mouse', 'speed', '1.5'), 'kvm.speed = 1.5\n');
   assert.strictEqual(a.settings.kvm.speed, 1.5);
   assert.deepStrictEqual(await js('settings', 'set', 'keys.hotkey', 'controlright'), { path: 'keys.hotkey', value: 'ControlRight', applies: 'now' });
-  for (const [x, code, why] of [[['mouse', 'speed', '9'], 2, /0.25 to 3/], [['settings', 'set', 'clipboard.receive', 'on'], 1, /Only you/], [['settings', 'get', 'ui.token'], 1, /No setting/], [['mouse', 'acceleration'], 1, /no setting for acceleration/], [['mouse', 'corners', 'on'], 1, /no setting for corners/],
-    [['nope'], 2, /No command/], [['status', 'x'], 2, /Too many/], [['connect', 'zz'], 1, /No device/], [['kvm', 'to', 'Work PC'], 1, /Multi-device/], [['layout', 'reset'], 1, /Multi-device/], [['layout', 'set', 'Work PC', '--cell', '1,0'], 1, /no grid/], [['pair', 'new'], 1, /person/]]) {
+  for (const [x, code, why] of [[['mouse', 'speed', '9'], 2, /0.25 to 3/], [['settings', 'set', 'clipboard.receive', 'on'], 1, /Only you/], [['settings', 'get', 'ui.token'], 1, /Không có cài đặt/], [['mouse', 'acceleration'], 1, /no setting for acceleration/], [['mouse', 'corners', 'on'], 1, /no setting for corners/],
+    [['nope'], 2, /Không có lệnh/], [['status', 'x'], 2, /Thừa đối số/], [['connect', 'zz'], 1, /Không có thiết bị/], [['kvm', 'to', 'Work PC'], 1, /nhiều thiết bị/], [['layout', 'reset'], 1, /nhiều thiết bị/], [['layout', 'set', 'Work PC', '--cell', '1,0'], 1, /no grid/], [['pair', 'new'], 1, /cửa sổ TwinDesk/]]) {
     const r = await cli(...x);
     assert.strictEqual(r.code, code, `${x.join(' ')}: ${r.err}`);
     assert.match(r.err, why); assert.strictEqual(r.out, '', 'errors on stderr only');
   }
   assert.deepStrictEqual(JSON.parse((await cli('mouse', 'speed', '9', '--json')).err), { error: 'kvm.speed: 0.25 to 3', exit: 2 });
 
-  assert.match(await ok('layout', 'set', 'left'), /on the left/);
-  assert.match(await ok('layout', 'set', 'this', 'left', 'of', 'Work PC'), /on the right/);
+  assert.match(await ok('layout', 'set', 'left'), /bên trái/);
+  assert.match(await ok('layout', 'set', 'this', 'left', 'of', 'Work PC'), /bên phải/);
   await ok('layout', 'save', 'desk'); await ok('layout', 'set', 'above');
   assert.strictEqual((await js('layout', 'load', 'desk')).side, 'right');
 
@@ -88,15 +88,15 @@ const talk = (address, say) => new Promise((resolve) => {
   fs.writeFileSync(file, 'x');
   await ok('send', file, '--to', 'Work PC');
   assert.deepStrictEqual(a.calls.filter((c) => c[0] === 'send').pop(), ['send', [file]]);
-  assert.match((await cli('send', path.join(p.user, 'none'))).err, /There is no/);
+  assert.match((await cli('send', path.join(p.user, 'none'))).err, /Không tìm thấy/);
   await ok('notify', 'Hi', 'there');
   assert.strictEqual(a.shown.length, 1);
   await ok('actions', 'run', 'volume.set', 'level=30');
   assert.ok(a.calls.some((c) => c[0] === 'volume'));
   assert.strictEqual((await cli('actions', 'run', 'volume.set', 'level=x')).code, 2);
   assert.strictEqual((await js('share', 'start')).on, true);
-  assert.match(await ok('share', 'list'), /Shared, mirror/);
-  assert.match((await cli('share', 'start', '--device', 'pi', '--wait', '1')).err, /in time/);
+  assert.match(await ok('share', 'list'), /Đang chia sẻ \(mirror\)/);
+  assert.match((await cli('share', 'start', '--device', 'pi', '--wait', '1')).err, /trong thời gian chờ/);
   await ok('share', 'stop');
 
   // ---- export and import ----
@@ -162,13 +162,13 @@ const talk = (address, say) => new Promise((resolve) => {
     fs.writeFileSync(path.join(q.dir, 'link.json'), JSON.stringify({ address: at, key: 'c'.repeat(64), pid: 1 }));
     const r = await T.run(q, ['clipboard', 'set', 'private']);
     assert.strictEqual(r.code, 1);
-    assert.match(r.err, /isn’t TwinDesk/);
+    assert.match(r.err, /không phải từ TwinDesk/);
     assert.ok(!heard.includes('private') && !heard.includes('cccc'));
     s.close();
   }
 
   // ---- it stops itself, and answers first ----
-  assert.match(await ok('plugins', 'off', 'twindesk-cli'), /is off/);
+  assert.match(await ok('plugins', 'off', 'twindesk-cli'), /đã tắt/);
   await T.wait(() => !fs.existsSync(path.join(p.dir, 'link.json')), 'the link gone');
   assert.strictEqual(await talk(address, () => {}), '', 'nobody listens');
   a.host.stop('twindesk-cli');

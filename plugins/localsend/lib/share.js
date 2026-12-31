@@ -17,8 +17,8 @@ const size = (n) => { let i = 0; while (n >= 1000 && i < 4) { n /= 1000; i++; } 
 $('ask').addEventListener('submit', async (e) => {
   e.preventDefault();
   let r;
-  try { r = await fetch(api + 'prepare-download?pin=' + encodeURIComponent($('pin').value.trim()), { method: 'POST' }); } catch (_) { $('say').textContent = 'The computer can’t be reached.'; return; }
-  if (!r.ok) { $('say').textContent = r.status === 401 ? 'That PIN is wrong.' : r.status === 429 ? 'Too many tries. Wait a few minutes.' : 'This link has ended.'; return; }
+  try { r = await fetch(api + 'prepare-download?pin=' + encodeURIComponent($('pin').value.trim()), { method: 'POST' }); } catch (_) { $('say').textContent = 'Không kết nối được với máy tính.'; return; }
+  if (!r.ok) { $('say').textContent = r.status === 401 ? 'Mã PIN không đúng.' : r.status === 429 ? 'Bạn đã thử quá nhiều lần. Hãy đợi vài phút.' : 'Liên kết này đã hết hạn.'; return; }
   const d = await r.json();
   $('ask').hidden = true;
   $('say').textContent = '';
@@ -35,8 +35,8 @@ $('ask').addEventListener('submit', async (e) => {
 const STYLE = `:root{color-scheme:light dark}body{font:16px/1.4 system-ui,sans-serif;max-width:560px;margin:auto;padding:24px 16px}h1{font-size:22px}
 a{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;margin:8px 0;border-radius:12px;background:#7f7f7f22;color:inherit;text-decoration:none}a span{overflow-wrap:anywhere}small{opacity:.65;white-space:nowrap}
 input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #7f7f7f66}button{background:#0b7a6b;color:#fff;border:0}`;
-const PAGE = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Shared files</title><style>${STYLE}</style>
-<h1>Shared files</h1><form id="ask"><label for="pin">PIN shown on the computer</label><p><input id="pin" autocomplete="off" autofocus> <button>Show files</button></p></form><p id="say" role="status"></p><div id="files"></div><script>${SCRIPT}</script></html>`;
+const PAGE = `<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Tệp được chia sẻ</title><style>${STYLE}</style>
+<h1>Tệp được chia sẻ</h1><form id="ask"><label for="pin">Mã PIN hiển thị trên máy tính</label><p><input id="pin" autocomplete="off" autofocus> <button>Hiện danh sách tệp</button></p></form><p id="say" role="status"></p><div id="files"></div><script>${SCRIPT}</script></html>`;
 const sum = (s) => `'sha256-${crypto.createHash('sha256').update(s).digest('base64')}'`;
 const CSP = `default-src 'none'; connect-src 'self'; style-src ${sum(STYLE)}; script-src ${sum(SCRIPT)}; form-action 'none'; frame-ancestors 'none'; base-uri 'none'`;
 

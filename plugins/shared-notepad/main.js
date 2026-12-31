@@ -157,7 +157,7 @@ exports.activate = (ctx) => {
   // A change made here: stamped, kept, sent to every computer that has it on.
   function commit(next) {
     const v = valid(next);
-    if (!v) throw new Error('This note is too long to share (about 240 KB at most). Move part of it to another note.');
+    if (!v) throw new Error('Ghi chú quá dài để chia sẻ (giới hạn khoảng 240 KB). Hãy chuyển một phần sang ghi chú khác.');
     docs[v.id] = v;
     persist();
     broadcast(v);
@@ -168,7 +168,7 @@ exports.activate = (ctx) => {
   function stamp(cur, who) { return { updatedAt: Math.max(Date.now(), cur ? cur.updatedAt + 1 : 0), ...me(who) }; }
 
   function create(title, text, list, who) {
-    if (text != null && typeof text !== 'string') throw new Error('A note’s text must be text.');
+    if (text != null && typeof text !== 'string') throw new Error('Nội dung ghi chú phải là văn bản.');
     const n = live().length + 1;
     let id;
     do { id = crypto.randomBytes(6).toString('hex'); } while (docs[id]);
@@ -176,7 +176,7 @@ exports.activate = (ctx) => {
   }
   function change(id, patch, who) {
     const cur = liveDoc(id);
-    if (patch.text != null && typeof patch.text !== 'string') throw new Error('A note’s text must be text.');
+    if (patch.text != null && typeof patch.text !== 'string') throw new Error('Nội dung ghi chú phải là văn bản.');
     const next = { ...cur };
     if (typeof patch.text === 'string') next.text = patch.text;
     if (patch.title != null) next.title = cleanTitle(patch.title);
@@ -186,7 +186,7 @@ exports.activate = (ctx) => {
     const had = cur.files || [];
     const list = had.filter((f) => !gone.includes(f.sha));
     for (const f of back) if (!list.some((x) => x.sha === f.sha)) list.push(f);
-    if (list.length > Files.MAX_FILES) throw new Error(`A note holds ${Files.MAX_FILES} files at most.`);
+    if (list.length > Files.MAX_FILES) throw new Error(`Mỗi ghi chú chứa tối đa ${Files.MAX_FILES} tệp.`);
     const moved = list.length !== had.length || list.some((f, i) => f.sha !== had[i].sha);
     if (moved) next.files = list;
     if (next.text === cur.text && next.title === cur.title && !moved) return cur;
@@ -350,7 +350,7 @@ exports.activate = (ctx) => {
   }
   ctx.handle('copy', async (a) => {
     const d = liveDoc(arg(a).id);
-    if (!ctx.clipboard) throw new Error('Copying needs TwinDesk’s clipboard, which isn’t available here. Select the text and copy it.');
+    if (!ctx.clipboard) throw new Error('Bảng tạm của TwinDesk không có sẵn ở đây. Hãy chọn văn bản và sao chép.');
     const text = Files.readable(d.text);
     await ctx.clipboard.write(text);
     return { copied: text.length };
@@ -389,9 +389,9 @@ exports.activate = (ctx) => {
   both('attach', (a, who) => {
     const cur = liveDoc(a.id);
     const f = a.t ? files.done(a) : (Files.cleanList([a.file]) || [])[0]; // a file: one just taken off, back again
-    if (!f) throw new Error('That can’t be added.');
+    if (!f) throw new Error('Không thể thêm mục này.');
     if ((cur.files || []).some((x) => x.sha === f.sha)) return { ...meta(cur), added: f.sha, already: true };
-    if ((cur.files || []).length >= Files.MAX_FILES) throw new Error(`A note holds ${Files.MAX_FILES} files at most.`);
+    if ((cur.files || []).length >= Files.MAX_FILES) throw new Error(`Mỗi ghi chú chứa tối đa ${Files.MAX_FILES} tệp.`);
     const m = meta(setFiles(a.id, (l) => [...l, f], who));
     files.fetch();
     return { ...m, added: f.sha };
@@ -399,7 +399,7 @@ exports.activate = (ctx) => {
   both('detach', (a, who) => meta(setFiles(a.id, (l) => l.filter((f) => f.sha !== a.sha), who)));
   ctx.handle('saveFile', async (a) => {
     const f = (liveDoc(arg(a).id).files || []).find((x) => x.sha === arg(a).sha);
-    if (!f || !files.has(f.sha)) throw new Error('That file isn’t on this computer yet.');
+    if (!f || !files.has(f.sha)) throw new Error('Tệp chưa có trên máy tính này.');
     const folder = path.join(dir, 'exports');
     fs.mkdirSync(folder, { recursive: true });
     const out = copyInto(folder, f);

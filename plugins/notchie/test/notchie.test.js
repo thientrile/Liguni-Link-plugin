@@ -137,9 +137,9 @@ test('music: the device that is picked, another computer asked only while it is 
   m.start();
   await say('', 'Here', true);
   const names = () => m.places().map((p) => p.name).join(), soon = () => new Promise((r) => { setTimeout(r, 10); });
-  assert.deepStrictEqual([names(), m.on(), asked.length], ['This computer', 'here', 0], 'closed: nobody is asked');
+  assert.deepStrictEqual([names(), m.on(), asked.length], ['Máy tính này', 'here', 0], 'closed: nobody is asked');
   m.setOpen(true); await soon();
-  assert.deepStrictEqual([names(), m.view().title, asked.length, polls], ['This computer,p,c', 'Here', 1, 0], 'where there is music: not the iPhone, nor a computer without Notchie');
+  assert.deepStrictEqual([names(), m.view().title, asked.length, polls], ['Máy tính này,p,c', 'Here', 1, 0], 'where there is music: not the iPhone, nor a computer without Notchie');
   await m.choose('p');
   assert.deepStrictEqual([m.view().title, m.view().duration, m.level(), polls], ['There', 60, 0.4, 0], 'paused, but picked');
   await m.choose('c'); await soon();
@@ -147,16 +147,16 @@ test('music: the device that is picked, another computer asked only while it is 
   await m.act('next');
   assert.deepStrictEqual(asked.at(-1).slice(0, 3), ['c', 'act', { a: 'next' }]);
   m.setOpen(false);
-  assert.deepStrictEqual([m.view().title, polls, names()], ['Here', 0, 'This computer,p'], 'closed: what plays shows');
+  assert.deepStrictEqual([m.view().title, polls, names()], ['Here', 0, 'Máy tính này,p'], 'closed: what plays shows');
   await m.choose('p');
   await say('', 'Next one', true);
   assert.strictEqual(m.view().title, 'There', 'it played already: the pick stays');
   await say('', 'Next one', false); await say('', 'Next one', true);
   assert.deepStrictEqual([m.view().title, m.picked], ['Next one', ''], 'started here while the phone is still');
   await m.choose('p'); await say('p', '', false);
-  assert.deepStrictEqual([names(), m.on(), m.view().title], ['This computer', 'here', 'Next one'], 'nothing on the phone any more');
+  assert.deepStrictEqual([names(), m.on(), m.view().title], ['Máy tính này', 'here', 'Next one'], 'nothing on the phone any more');
   await say('p', 'There', false); await m.choose('p'); hear['device.disconnected']({ device: 'p' });
-  assert.deepStrictEqual([names(), m.view().title], ['This computer', 'Next one'], 'gone');
+  assert.deepStrictEqual([names(), m.view().title], ['Máy tính này', 'Next one'], 'gone');
   m.dismiss();
   assert.deepStrictEqual([names(), m.view()], ['', null]);
   m.stop();
@@ -229,8 +229,8 @@ test('ask: the talk, the web, a translation, what went wrong, stopped', async ()
   answer = ok('Hallo'); await a.ask('Hello', { translate: 'German' });
   assert.deepStrictEqual([sent.contents.length, /into German/.test(sent.systemInstruction.parts[0].text), sent.tools], [1, true, undefined]);
   answer = async () => new Response(JSON.stringify({ error: { message: 'API key not valid.' } }), { status: 400 });
-  await a.ask('Again'); assert.ok(/key/.test(a.error) && a.back === 'Again' && a.talk.length === 4);
-  answer = async () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } })); await a.ask('Bad'); assert.strictEqual(a.error, 'Gemini won’t answer that');
+  await a.ask('Again'); assert.ok(/khóa API/.test(a.error) && a.back === 'Again' && a.talk.length === 4);
+  answer = async () => new Response(JSON.stringify({ promptFeedback: { blockReason: 'SAFETY' } })); await a.ask('Bad'); assert.strictEqual(a.error, 'Gemini từ chối trả lời câu hỏi này');
   answer = (o) => new Promise((_r, no) => { o.signal.addEventListener('abort', () => no(new Error('aborted'))); });
   const p = a.ask('Long'); a.stop(); await p; assert.deepStrictEqual([a.view().busy, a.error, a.talk.length], [false, '', 4]);
 });
@@ -469,7 +469,7 @@ test('the pages: their order, names and parts, and a page of one’s own, kept a
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'td-notchie-lay-')), file = path.join(dir, 'layout.json'), OWN = ['music', 'devices', 'today', 'note'];
   try {
     const l = new Layout(file, OWN);
-    assert.deepStrictEqual([l.pages.length, new Layout(file, OWN, true).pages.map((p) => [p.name, p.items.length]), new Layout(file, OWN, true).order.at(-1)], [0, [['Widgets', 6]], 'p-widgets'], 'the widgets are there from the start');
+    assert.deepStrictEqual([l.pages.length, new Layout(file, OWN, true).pages.map((p) => [p.name, p.items.length]), new Layout(file, OWN, true).order.at(-1)], [0, [['Tiện ích', 6]], 'p-widgets'], 'the widgets are there from the start');
     assert.deepStrictEqual([l.sort(['today', 'music']), l.act({ a: 'move', id: 'today', by: -1 }), l.order], [['music', 'today'], true, ['music', 'today', 'devices', 'note']]);
     { // dragged; an icon of one's own; and the widgets of 2.2.0 go along, unless somebody changed them
       const f2 = path.join(dir, 'drag.json'), d = new Layout(f2, OWN, true), its = () => d.find('p-widgets').items, first = its()[0].id;
@@ -538,7 +538,7 @@ test('notes: with the real Shared notepad, a change is told once, here and from 
     on.put({ id: 'far1', title: 'Far', text: 'from there', createdAt: 1, updatedAt: Date.now(), by: 'b', byName: 'B' });
     assert.strictEqual(told, 1);
     // One that is too long: the others are kept, and their ids are told.
-    assert.throws(() => n.keep([{ id: n1, text: '\u0d85'.repeat(150000) }, { id: 'n2', text: 'Short' }, { id: 'far1', text: 'from there' }]), (e) => /too long/.test(e.message) && !!e.made.n2);
+    assert.throws(() => n.keep([{ id: n1, text: '\u0d85'.repeat(150000) }, { id: 'n2', text: 'Short' }, { id: 'far1', text: 'from there' }]), (e) => /quá dài/.test(e.message) && !!e.made.n2);
     assert.deepStrictEqual(n.list().map((x) => x.text).sort(), ['Buy film', 'Short', 'from there'], 'nothing lost');
     for (const f of stops) f();
     assert.strictEqual(n.stop, null, 'and off with it');

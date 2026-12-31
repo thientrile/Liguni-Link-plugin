@@ -19,7 +19,7 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   assert.strictEqual((await prepare(seen, [file('a', 'a.txt', 'x')])).status, 403);
   const hi = await raw(seen, 'POST', '/api/localsend/v2/register', info({ alias: 'Phone \u202e<b>', fingerprint: 'AA:bb' }));
   assert.ok(hi.status === 200 && hi.json.alias === 'Desk' && /^[0-9A-F]{64}$/.test(hi.json.fingerprint) && hi.json.version === '2.2');
-  assert.ok(pc.row('Devices nearby', 'Phone <b>'), 'listed, without the hidden mark');
+  assert.ok(pc.row('Thiết bị ở gần', 'Phone <b>'), 'listed, without the hidden mark');
 
   pc.set('receive', true);
   const port = await pc.port();
@@ -59,7 +59,7 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   assert.strictEqual((await upload(port, s, 'nil', '')).status, 200);
   assert.deepStrictEqual(pc.files(), ['empty', 'note.txt', 'trip', 'trip/day 1', 'trip/day 1/ä 🎉.jpg']);
   assert.strictEqual(fs.statSync(path.join(pc.inbox, 'note.txt')).mtime.toISOString(), '2021-01-01T12:34:56.000Z');
-  assert.match(pc.history()[0], /^From Hand \| 3 files, 15 B \| Received$/);
+  assert.match(pc.history()[0], /^Từ Hand \| 3 tệp, 15 B \| Đã nhận$/);
 
   // ---- never over a file, and hostile names stay inside ----
   const hostile = ['../../up.txt', '/abs.txt', 'C:\\Windows\\win.ini', 'CON', 'aux.txt', 'LPT¹.log', 'a:stream', 'trailing. . ', '.hidden', 'x'.repeat(3000) + '.jpg', '🎉'.repeat(200), 'note.txt', 'NOTE.txt', '..', '\u0000\u202egpj.exe', 'trip/../../../y', '\ud800lone', 'trip/new'];
@@ -96,7 +96,7 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   // Only a failed file is left: the same device may start again.
   asking = prepare(port, [file('m', 'm.bin', 'four')]);
   q = await pc.asked();
-  assert.match(pc.history()[0], /Not complete, 1 of 2 saved/);
+  assert.match(pc.history()[0], /Chưa hoàn tất, đã lưu 1\/2 tệp/);
   await pc.call('decline', { id: q.id });
   assert.strictEqual((await asking).status, 403);
 
@@ -113,13 +113,13 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
     await pc.call('accept', { id: q.id });
     s = (await asking).json;
     await upload(port, s, 'b', big, { hold: 1000 });
-    await until(() => pc.row('Transfers', 'From Hand'), 'it shows');
+    await until(() => pc.row('Lượt truyền', 'Từ Hand'), 'it shows');
     if (side === 'sender') {
       assert.strictEqual((await raw(port, 'POST', '/api/localsend/v2/cancel?sessionId=nope')).status, 403);
       assert.strictEqual((await raw(port, 'POST', `/api/localsend/v2/cancel?sessionId=${s.sessionId}`)).status, 200);
     } else await pc.call('stopIn');
     await until(() => !pc.files().some((f) => /part$|^b/.test(f)), `${side}: nothing stays`);
-    assert.match(pc.history()[0], side === 'sender' ? /Stopped by the sender/ : /\| Stopped, 0 of 1/);
+    assert.match(pc.history()[0], side === 'sender' ? /Người gửi đã dừng/ : /\| Đã dừng, đã lưu 0\/1/);
     assert.strictEqual((await upload(port, s, 'b', big).catch(() => ({ status: 403 }))).status, 403);
   }
 
@@ -128,7 +128,7 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   const p2 = await pc2.port();
   const huge = await prepare(p2, [file('a', 'a', '', { size: Number.MAX_SAFE_INTEGER })]);
   assert.ok(huge.status === 500 && huge.json.message === 'Not enough space' && !pc2.windows.length, 'refused without a question');
-  assert.match(pc2.history()[0], /Not enough space for 8.0 PB/);
+  assert.match(pc2.history()[0], /Không đủ dung lượng \(8.0 PB\)/);
   for (const [f, why] of [[file('a', 'a', '', { size: -1 }), 'size'], [file('a', 'a', '', { size: 1.5 }), 'size'], [file('a', 'a', '', { size: '1' }), 'size'], [file('a', '', 'x'), 'name'], [file('a', 'a', 'x', { sha256: 'zz' }), 'sha256']]) {
     const r = await prepare(p2, [f]);
     assert.ok(r.status === 400 && r.json.message.includes(why), why);
@@ -145,7 +145,7 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   // ---- a PIN, with a limit ----
   const pc3 = await computer('Three', { settings: { receive: true } });
   const p3 = await pc3.port();
-  await assert.rejects(pc3.call('setPin', { value: 'a b' }), /4 to 20/);
+  await assert.rejects(pc3.call('setPin', { value: 'a b' }), /4 đến 20/);
   await pc3.call('setPin', { value: '123456' });
   for (let i = 0; i < 2; i++) assert.strictEqual((await prepare(p3, [file('a', 'a', 'x')])).json.message, 'PIN required');
   asking = prepare(p3, [file('a', 'a', 'x')], { q: '?pin=123456' });
@@ -160,10 +160,10 @@ const { computer, file, info, prepare, raw, sha, tick, until, upload } = K;
   const p4 = await pc4.port();
   const text = 'see https://example.org/a?b=1. <script>';
   assert.strictEqual((await prepare(p4, [file('t', 't.txt', text, { fileType: 'text/plain', preview: text })])).status, 204);
-  const row = pc4.row('Texts received', 'Hand');
+  const row = pc4.row('Văn bản đã nhận', 'Hand');
   assert.strictEqual(row.hint, text);
-  await pc4.call('copy', row.buttons.find((b) => b.label === 'Copy').args);
-  await pc4.call('link', row.buttons.find((b) => b.label === 'Open link').args);
+  await pc4.call('copy', row.buttons.find((b) => b.label === 'Sao chép').args);
+  await pc4.call('link', row.buttons.find((b) => b.label === 'Mở liên kết').args);
   assert.deepStrictEqual([pc4.clip, pc4.opened], [text, ['https://example.org/a?b=1']]);
   // A text file that isn't all in its preview is a file, asked about.
   asking = prepare(p4, [file('t', 't.txt', text, { fileType: 'text/plain', preview: 'see' })]);

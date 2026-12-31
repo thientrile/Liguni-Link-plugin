@@ -81,7 +81,7 @@ class Gate {
       const always = d.always ? `\n\n“Always allow” lets it ${o.always || 'do this'} without asking, until you change that in AI agents.` : '';
       const a = await this.confirm({
         title: `${call.agent.name} wants to ${plain(o.title)}`, body: `${plain(o.body || '')}${o.change === false ? '' : `\n${CAREFUL}`}${always}`.trim(),
-        detail: o.detail, allow: 'Allow once', deny: 'Deny', always: !!d.always, timeout: left, signal: call.signal,
+        detail: o.detail, allow: 'Cho phép một lần', deny: 'Từ chối', always: !!d.always, timeout: left, signal: call.signal,
       });
       return a === 'once' || a === 'always' ? a : this.now() >= until - 250 ? 'silence' : 'deny';
     });

@@ -20,7 +20,7 @@ exports.activate = (ctx) => {
         last.set(d.id, { ms: Date.now() - t0, at: Date.now(), error: '' });
       } catch (e) {
         last.set(d.id, { ms: null, at: Date.now(), error: e.message });
-        if (ctx.notify && ctx.settings().alert && was && !was.error) ctx.notify('Ping', `${d.name || d.id} stopped answering`);
+        if (ctx.notify && ctx.settings().alert && was && !was.error) ctx.notify('Ping', `${d.name || d.id} đã ngừng phản hồi`);
       }
     }));
     ctx.refresh();
@@ -41,15 +41,15 @@ exports.activate = (ctx) => {
     const devices = ctx.peer.devices();
     return [
       {
-        title: 'Devices',
-        note: devices.length ? null : { kind: 'info', text: 'Nothing connected.' },
+        title: 'Thiết bị',
+        note: devices.length ? null : { kind: 'info', text: 'Chưa có thiết bị nào kết nối.' },
         rows: devices.map((d) => {
           const r = last.get(d.id);
-          const text = !d.has ? 'Ping isn’t on there' : !r ? '—' : r.error ? r.error : `${r.ms} ms`;
+          const text = !d.has ? 'Thiết bị này chưa bật Ping' : !r ? '—' : r.error ? 'Không nhận được phản hồi' : `${r.ms} ms`;
           return { label: d.name || d.id, hint: d.os, value: text, kind: !d.has ? '' : r && r.error ? 'bad' : r ? 'good' : '' };
         }),
       },
-      { rows: [{ label: 'Ping every connected device', button: { label: 'Ping now', op: 'now', primary: true } }, { setting: 'every' }, { setting: 'alert' }] },
+      { rows: [{ label: 'Ping tất cả thiết bị đang kết nối', button: { label: 'Ping ngay', op: 'now', primary: true } }, { setting: 'every' }, { setting: 'alert' }] },
     ];
   };
   ctx.ui.page('main', draw); // its place in the sidebar

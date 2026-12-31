@@ -1,8 +1,8 @@
 {
   "id": "mesh-library",
-  "name": "Media Library",
-  "version": "3.1.0",
-  "description": "The music and videos of all your computers in one library. Search it, make playlists, and play it here or on another computer.",
+  "name": "Thư viện đa phương tiện",
+  "version": "3.1.1",
+  "description": "Nhạc và video từ mọi máy tính của bạn trong cùng một thư viện. Tìm kiếm, tạo danh sách phát và phát trên máy này hoặc máy khác.",
   "author": "icariantk",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/mesh-library",
@@ -11,13 +11,13 @@
   "main": "main.js",
   "needs": ["peer", "window", "files"],
   "wants": ["net", "exec"],
-  "phone": { "title": "Media Library", "desc": "Browse your music and videos, and play them on your computers", "html": "phone/index.html" },
+  "phone": { "title": "Thư viện đa phương tiện", "desc": "Duyệt nhạc và video rồi phát trên máy tính của bạn", "html": "phone/index.html" },
   "contributes": {
     "pages": [
       {
         "id": "main",
-        "title": "Media Library",
-        "desc": "The music and videos of all your computers",
+        "title": "Thư viện đa phương tiện",
+        "desc": "Nhạc và video từ mọi máy tính của bạn",
         "icon": { "line": "M24 46V16l26-5v30M24 46a7 6 0 1 1-14 0a7 6 0 1 1 14 0zM50 41a7 6 0 1 1-14 0a7 6 0 1 1 14 0zM24 25l26-5" },
         "color": "#e0457b",
         "html": "ui/index.html"

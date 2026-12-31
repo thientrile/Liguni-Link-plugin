@@ -33,13 +33,13 @@ app.whenReady().then(async () => {
     await key('r'); await drag([[320, 300], [400, 340], [500, 400]]); await key('o'); await drag([[560, 300], [650, 340], [720, 400]]); await key('d'); await drag([[780, 290], [850, 340], [920, 410]]);
     await key('a'); await drag([[505, 350], [530, 350], [555, 350]]); await key('l'); await drag([[725, 350], [750, 350], [775, 350]]);
     l = await els(); assert.deepStrictEqual(l.map((e) => e.type), ['freedraw', 'rectangle', 'ellipse', 'diamond', 'arrow', 'line']);
-    assert.strictEqual(await js("document.querySelector('#tools [aria-pressed=true]').getAttribute('aria-label')"), 'Select', 'back to choosing after a shape');
+    assert.strictEqual(await js("document.querySelector('#tools [aria-pressed=true]').getAttribute('aria-label')"), 'Chọn', 'back to choosing after a shape');
     // text
     await key('t'); m('mouseDown', 340, 460); m('mouseUp', 340, 460); await wait(80); for (const c of 'Hello') await key(c); await key('Escape');
     l = await els(); const t = l.find((e) => e.type === 'text'); assert.ok(t && t.text.toLowerCase() === 'hello' && t.width > 20, JSON.stringify(t)); await shot('shapes');
     // move, fill, size, turn, undo
     await drag([[320, 350], [350, 380], [360, 390]]); l = await els(); const r = l.find((e) => e.type === 'rectangle'); assert.strictEqual(Math.round(r.width), 180); assert.ok(Math.abs(r.x - l.find((e) => e.type === 'ellipse').x + 200) < 4, `moved by 40: ${r.x}`);
-    await js("[...document.querySelectorAll('#style .k')].find((k) => k.textContent === 'Fill').nextSibling.children[3].click()"); await js("document.querySelector('[aria-label=\"Lines\"]').click()"); l = await els(); assert.strictEqual(l.find((e) => e.id === r.id).fillStyle, 'hachure'); await shot('chosen');
+    await js("[...document.querySelectorAll('#style .k')].find((k) => k.textContent === 'Màu tô').nextSibling.children[3].click()"); await js("document.querySelector('[aria-label=\"Kẻ sọc\"]').click()"); l = await els(); assert.strictEqual(l.find((e) => e.id === r.id).fillStyle, 'hachure'); await shot('chosen');
     await drag([[546, 446], [580, 470], [600, 480]]); const big = (await els()).find((e) => e.id === r.id); assert.ok(big.width > r.width + 40 && big.x === r.x, 'from its corner');
     await key('z', ['control']); assert.strictEqual((await els()).find((e) => e.id === r.id).width, r.width, 'undone'); await key('z', ['control', 'shift']); assert.strictEqual((await els()).find((e) => e.id === r.id).width, big.width, 'and again');
     await key('z', ['control']);
@@ -54,13 +54,13 @@ app.whenReady().then(async () => {
     const n = (await els()).find((e) => e.id === im.id), file = path.join(root, 'd', 'images', n.fileId), px = require('electron').nativeImage.createFromPath(file).toBitmap(); let red = 0; for (let y = 105; y < 170; y++) for (let x = 140; x < 470; x++) { const i = (y * 600 + x) * 4; if (px[i + 2] > 180 && px[i] < 40 && px[i + 1] < 40) red++; } assert.strictEqual(red, 0, 'nothing of it is left'); await shot('image');
     // out: a picture copied, files saved, and a file read back
     const more = async (what) => { await js("document.getElementById('more').click()"); await shot('menu'); await js(`[...document.querySelectorAll('#menu .m')].find((b) => b.textContent.startsWith(${JSON.stringify(what)})).click()`); };
-    await key('Escape'); for (const [what, ext] of [['Save as PNG', 'png'], ['Save as SVG', 'svg'], ['Save as an Excalidraw', 'excalidraw']]) { await more(what); await until(() => fs.existsSync(path.join(root, 'd', 'exports', `Board 1.${ext}`)), ext); } assert.ok(opened.endsWith('exports'));
+    await key('Escape'); for (const [what, ext] of [['Lưu dạng PNG', 'png'], ['Lưu dạng SVG', 'svg'], ['Lưu dưới dạng tệp Excalidraw', 'excalidraw']]) { await more(what); await until(() => fs.existsSync(path.join(root, 'd', 'exports', `Board 1.${ext}`)), ext); } assert.ok(opened.endsWith('exports'));
     const j = JSON.parse(fs.readFileSync(path.join(root, 'd', 'exports', 'Board 1.excalidraw'), 'utf8')); assert.strictEqual(j.type, 'excalidraw'); assert.ok(Object.keys(j.files).length === 1 && j.elements.every((e) => !e.isDeleted));
     if (shots) for (const x of ['png', 'svg']) fs.copyFileSync(path.join(root, 'd', 'exports', `Board 1.${x}`), path.join(shots, `out.${x}`));
     const count = (await els()).length; await js(`(() => { const d = new DataTransfer(); d.items.add(new File([${JSON.stringify(JSON.stringify(j))}], 'Mine.excalidraw')); const e = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(e, 'dataTransfer', { value: d }); document.body.dispatchEvent(e); })()`);
     await until(() => state().boards.length === 2, 'a board from the file'); await wait(500); assert.strictEqual(state().boards[0].title, 'Mine'); assert.strictEqual((await els()).length, count); await shot('opened');
     // in the dark, and on a small screen
-    nativeTheme.themeSource = 'dark'; await wait(600); await shot('dark'); win.setContentSize(390, 760); await wait(300); await js("document.getElementById('zoom').click()"); await shot('small'); await js("document.querySelector('#tools [aria-label=Pen]').click()"); await js("document.querySelector('#tools [aria-label=Pen]').click()"); await shot('small-style');
+    nativeTheme.themeSource = 'dark'; await wait(600); await shot('dark'); win.setContentSize(390, 760); await wait(300); await js("document.getElementById('zoom').click()"); await shot('small'); await js("document.querySelector('#tools [aria-label=Bút]').click()"); await js("document.querySelector('#tools [aria-label=Bút]').click()"); await shot('small-style');
     assert.strictEqual(await js('document.documentElement.scrollWidth'), 390);
     assert.deepStrictEqual(bad, []); console.log('window: ok');
   } catch (e) { await shot('failed'); console.error(e, bad); process.exitCode = 1; }

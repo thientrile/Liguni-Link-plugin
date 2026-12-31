@@ -203,7 +203,7 @@ const KINDS = {
     return {
       wants: (k) => k === 'key' || (k === 'fire' ? active() : on),
       down(k) {
-        if (k === 'key') { on = !on; paused = false; set(); say(on ? 'Aiming' : ''); }
+        if (k === 'key') { on = !on; paused = false; set(); say(on ? 'Đang ngắm' : ''); }
         else if (k === 'pause') { paused = c.pauseMode === 'toggle' ? !paused : true; set(); } else { drop(fire); fire = press(c.fireAt.x, c.fireAt.y); }
       },
       up(k) { if (k === 'pause' && c.pauseMode === 'hold' && paused) { paused = false; set(); } else if (k === 'fire') { lift(fire); fire = null; } },

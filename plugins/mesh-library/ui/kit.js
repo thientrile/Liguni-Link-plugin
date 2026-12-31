@@ -22,7 +22,7 @@ const ML = (() => {
   const time = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
   const long = (s) => { const h = s / 3600; return h >= 48 ? `${Math.round(h / 24).toLocaleString()} days` : h >= 1 ? `${Math.floor(h)} h ${Math.floor((s % 3600) / 60)} min` : `${Math.max(1, Math.round(s / 60))} min`; };
   const size = (b) => (b >= 1e9 ? `${(b / 1e9).toFixed(1)} GB` : `${Math.round(b / 1e6)} MB`);
-  const many = (n, one, more = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : more}`;
+  const many = (n, unit) => `${n.toLocaleString('vi-VN')} ${unit}`;
   const cover = (id) => `td-stream://mesh-library/cover/${id}`;
   // name: for one without a picture, its first letters on a colour of its own
   const art = (id, d = I.note, cls = '', name = '') => {
@@ -68,10 +68,10 @@ const ML = (() => {
 
   // ---- questions ----
   function dialog(title, kids, foot) { const d = $('dlg'); $('form').replaceChildren(el('h3', { text: title }), ...kids, el('div', { cls: 'foot' }, ...foot)); if (!d.open) d.showModal(); return d; }
-  const no = (t = 'Cancel') => el('button', { cls: 'btn', type: 'button', text: t, onclick: () => $('dlg').close() });
+  const no = (t = 'Hủy') => el('button', { cls: 'btn', type: 'button', text: t, onclick: () => $('dlg').close() });
   const yes = (t, fn, bad) => el('button', { cls: `btn ${bad ? 'danger' : 'primary'}`, type: 'submit', text: t, onclick: (e) => { e.preventDefault(); $('dlg').close(); run(Promise.resolve(fn())); } });
   const sure = (title, text, t, fn) => dialog(title, [el('p', { text })], [no(), yes(t, fn, true)]);
-  function ask(title, value, t, fn) { const i = el('input', { type: 'text', value, maxLength: 100, 'aria-label': 'Name' }); i.style.width = '100%'; dialog(title, [i], [no(), yes(t, () => { if (i.value.trim()) return fn(i.value.trim()); return null; })]); i.select(); }
+  function ask(title, value, t, fn) { const i = el('input', { type: 'text', value, maxLength: 100, 'aria-label': 'Tên' }); i.style.width = '100%'; dialog(title, [i], [no(), yes(t, () => { if (i.value.trim()) return fn(i.value.trim()); return null; })]); i.select(); }
 
   const btn = (t, fn, cls = '', icon) => el('button', { cls: `btn ${cls}`, type: 'button', onclick: (e) => run(Promise.resolve(fn(e))) }, icon ? svg(icon, `ico${icon === I.play ? ' fill' : ''}`) : null, el('span', { text: t }));
   const icon = (d, label, fn, cls = 'small') => el('button', { cls: `icon-btn ${cls}`, type: 'button', 'aria-label': label, title: label, onclick: (e) => { e.stopPropagation(); run(Promise.resolve(fn(e))); } }, svg(d, `ico${d === I.dots || d === I.grip ? ' dots' : d === I.play || d === I.pause ? ' fill' : ''}`));
@@ -82,7 +82,7 @@ const ML = (() => {
   let drag = null;
   function carry(e, o) {
     drag = o; ML.drag = o; e.dataTransfer.effectAllowed = 'copyMove'; e.dataTransfer.setData('application/x-mesh-library', '1');
-    const g = $('ghost'); g.replaceChildren(svg(I.note), el('span', { cls: 'one', text: o.n > 1 ? `${many(o.n, 'song')}` : o.title })); e.dataTransfer.setDragImage(g, -12, 10);
+    const g = $('ghost'); g.replaceChildren(svg(I.note), el('span', { cls: 'one', text: o.n > 1 ? `${many(o.n, 'bài hát')}` : o.title })); e.dataTransfer.setDragImage(g, -12, 10);
     setTimeout(() => { if (drag === o) { document.body.classList.add('carrying'); ML.carrying(true); } }, 0);
   }
   function dropped() { if (!drag) return; drag = null; ML.drag = null; document.body.classList.remove('carrying'); ML.carrying(false); }

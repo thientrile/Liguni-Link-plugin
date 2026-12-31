@@ -66,8 +66,8 @@ const all = async (c, id) => { const m = new Map(); let rev = 0, r; do { r = awa
   let r;
   for (let i = 0; i < pic.length; i += n) r = await a.call('addFile', { key: 'k', from: i, size: pic.length, data: pic.subarray(i, i + n).toString('base64') });
   assert.strictEqual(r.id, crypto.createHash('sha1').update(pic).digest('hex'));
-  await assert.rejects(a.call('addFile', { key: 'z', from: 0, size: 20, data: Buffer.alloc(20, 65).toString('base64') }), /isn’t an image/);
-  await assert.rejects(a.call('addFile', { key: 'y', from: 50, size: 90, data: 'AAAA' }), /whole/);
+  await assert.rejects(a.call('addFile', { key: 'z', from: 0, size: 20, data: Buffer.alloc(20, 65).toString('base64') }), /Không thể thêm ảnh/);
+  await assert.rejects(a.call('addFile', { key: 'y', from: 50, size: 90, data: 'AAAA' }), /không đầy đủ/);
   await a.call('put', { id: m.id, els: [rect('pic', { type: 'image', fileId: r.id })] });
   await until(() => fs.existsSync(path.join(b.dir, 'images', r.id)), 'the image is there too');
   assert.ok(fs.readFileSync(path.join(b.dir, 'images', r.id)).equals(pic));

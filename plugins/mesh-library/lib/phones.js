@@ -65,7 +65,7 @@ class Phones {
     x.used = Date.now();
     const mine = x.last.then(async () => {
       const s = await x.p;
-      if (!s) throw new Error('No computer that has it is connected.');
+      if (!s) throw new Error('Chưa kết nối với máy tính nào có tệp.');
       if (at >= s.size) return { size: s.size, type: s.type, b: '' };
       return { size: s.size, type: s.type, b: Buffer.from(await s.read(at, most)).toString('base64') };
     });
@@ -98,7 +98,7 @@ class Phones {
       }
       case 'play': {
         const r = await this.lib('ids', { ...obj(a.q), from: a.from, pos: a.pos, mix: a.mix === true });
-        if (!r.ids.length) throw new Error('Nothing that can be played now.');
+        if (!r.ids.length) throw new Error('Hiện chưa có nội dung phát được.');
         await this.ctl(String(a.dev), { do: 'play', ids: r.ids, at: r.at, mix: a.mix === true, order: r.order });
         return { n: r.ids.length };
       }

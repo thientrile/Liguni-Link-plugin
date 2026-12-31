@@ -61,11 +61,11 @@ class Blue {
 async function join(api, id, on, wait) {
   const is = async () => { const d = (await api.get()).devices.find((x) => x.id === id); return !!d && d.connected === on; };
   const seen = async (times) => { for (let i = 0; i < times; i++) { await wait(900); try { if (await is()) return true; } catch (_) { /* not told now */ } } return false; };
-  const ask = async (v) => { try { await api.connect(id, v); return ''; } catch (e) { return e.message || 'It didn’t work'; } };
+  const ask = async (v) => { try { await api.connect(id, v); return ''; } catch (e) { return e.message || 'Thao tác thất bại'; } };
   let why = await ask(on);
   if (await seen(why ? 2 : 6)) return '';
   if (on) { await ask(false); await wait(1200); why = await ask(true); if (await seen(why ? 3 : 9)) return ''; }
-  return why || (on ? 'It didn’t connect. Is it on and nearby?' : 'It didn’t disconnect');
+  return why || (on ? 'Kết nối thất bại. Hãy kiểm tra xem thiết bị đã bật và ở gần chưa.' : 'Không thể ngắt kết nối');
 }
 
 module.exports = { Blue, WM_DEVICECHANGE, join };

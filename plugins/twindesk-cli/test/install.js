@@ -25,7 +25,7 @@ assert.strictEqual(I.withoutEntry(`${D};C:\\a`, D, env), 'C:\\a');
 assert.strictEqual(I.withoutEntry(`C:\\a;"${D.toUpperCase()}\\";C:\\b`, D, env), 'C:\\a;C:\\b');
 assert.strictEqual(I.withoutEntry(`C:\\a;${D}2;C:\\b`, D, env), `C:\\a;${D}2;C:\\b`, 'a longer name is another folder');
 assert.ok(I.holds('%APPDATA%\\MacShare\\plugin-data\\twindesk-cli\\bin', D, env));
-assert.throws(() => I.withEntry('x'.repeat(32760), D, env), /full/);
+assert.throws(() => I.withEntry('x'.repeat(32760), D, env), /PATH đã đầy/);
 for (const bad of ['C:\\a;b', 'C:\\%X%', 'C:\\"', 'C:\\a\nb']) assert.throws(() => I.withEntry('', bad, env));
 
 // ---- the change, on a registry of our own ----
@@ -63,14 +63,14 @@ const make = (r, name = 'd') => new I.Install({ system: 'win', dir: path.join(tm
     await i.add();
     assert.strictEqual(r.value, `C:\\a;C:\\new;${i.bin}`);
   }
-  for (const [v, k] of [['a', 'MultiString'], [7, 'DWord']]) { const r = reg(v, k); await assert.rejects(make(r, k).add(), /left alone/); assert.strictEqual(r.writes, 0); }
+  for (const [v, k] of [['a', 'MultiString'], [7, 'DWord']]) { const r = reg(v, k); await assert.rejects(make(r, k).add(), /được giữ nguyên/); assert.strictEqual(r.writes, 0); }
   { // two presses at once, and someone else's twindesk
     const r = reg('', 'String'), i = make(r, 'twice');
     const [a, b] = await Promise.allSettled([i.add(), i.add()]);
     assert.ok(a.status === 'fulfilled' && b.status === 'rejected');
     fs.writeFileSync(i.shim, '@echo mine');
     assert.strictEqual(i.on, false);
-    await assert.rejects(i.add(), /another/);
+    await assert.rejects(i.add(), /Đã có/);
     await i.remove();
     assert.strictEqual(fs.readFileSync(i.shim, 'utf8'), '@echo mine');
   }
@@ -104,7 +104,7 @@ const make = (r, name = 'd') => new I.Install({ system: 'win', dir: path.join(tm
   const t = I.shimText({ system: 'win', exe: 'C:\\Users\\Jörg\\AppData\\Local\\Programs\\TwinDesk\\TwinDesk.exe', script: js, dir, env: { LOCALAPPDATA: 'C:\\Users\\Jörg\\AppData\\Local' } });
   assert.ok(t.includes('"%LOCALAPPDATA%\\Programs\\TwinDesk\\TwinDesk.exe" "%~dp0..\\..\\..\\plugins\\twindesk-cli\\cli\\twindesk.js" %*') && !/[^\x00-\x7f]/.test(t));
   assert.strictEqual(I.cmdPath('D:\\100% mine\\T.exe', {}), 'D:\\100%% mine\\T.exe');
-  assert.throws(() => I.shimText({ system: 'win', exe: 'D:\\日本\\T.exe', script: js, dir, env: {} }), /letters/);
+  assert.throws(() => I.shimText({ system: 'win', exe: 'D:\\日本\\T.exe', script: js, dir, env: {} }), /ký tự/);
 
   // ---- the PowerShell part, in the real Windows PowerShell, on a made-up key: no registry ----
   if (process.platform === 'win32') {

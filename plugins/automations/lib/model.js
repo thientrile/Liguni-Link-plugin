@@ -32,10 +32,10 @@ function address(v) {
   if (!s) return '';
   if (!/^[a-z][a-z0-9+.-]*:/i.test(s) || /^[\w.-]+:\d+(\/|$)/.test(s)) s = `https://${s}`;
   let u;
-  try { u = new URL(s.replace(/\{\w+\}/g, 'x')); } catch (_) { throw new Error('Not a web address'); }
-  if (!/^https?:$/.test(u.protocol) || !u.hostname) throw new Error('Only http and https addresses');
-  if (u.username || u.password) throw new Error('No name or password in the address');
-  if (/\{\w+\}/.test(s.split('?')[0])) throw new Error('Values can be used only after the ? of an address');
+  try { u = new URL(s.replace(/\{\w+\}/g, 'x')); } catch (_) { throw new Error('Địa chỉ web không hợp lệ'); }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname) throw new Error('Chỉ hỗ trợ địa chỉ HTTP hoặc HTTPS');
+  if (u.username || u.password) throw new Error('Không đặt tên người dùng hoặc mật khẩu trong địa chỉ');
+  if (/\{\w+\}/.test(s.split('?')[0])) throw new Error('Chỉ dùng giá trị sau dấu ? trong địa chỉ');
   return s;
 }
 
@@ -77,15 +77,15 @@ function args(raw) {
 }
 
 function steps(raw, what, box, depth = 0) {
-  if (depth > MAX.depth) throw new Error('Steps inside steps: too deep');
+  if (depth > MAX.depth) throw new Error('Các bước lồng nhau quá sâu');
   return list(raw, MAX.steps, what).map((r) => {
-    if (++box.n > MAX.steps) throw new Error(`More than ${MAX.steps} steps`);
+    if (++box.n > MAX.steps) throw new Error(`Có hơn ${MAX.steps} bước`);
     const s = item(D.S, r, 'A step');
     if (s.type === 'action') {
       s.id = typeof r.id === 'string' && /^[a-z][\w.]{0,40}$/i.test(r.id) ? r.id : '';
-      if (s.id === 'macro') throw new Error('A step this version doesn’t know: macro');
+      if (s.id === 'macro') throw new Error('Phiên bản này không hỗ trợ bước macro');
       s.args = args(r.args);
-    } else if (s.type === 'if') Object.assign(s, { match: r.match === 'any' ? 'any' : 'all', if: conditions(r.if), then: steps(r.then, 'Then', box, depth + 1), else: steps(r.else, 'Otherwise', box, depth + 1) });
+    } else if (s.type === 'if') Object.assign(s, { match: r.match === 'any' ? 'any' : 'all', if: conditions(r.if), then: steps(r.then, 'Thì', box, depth + 1), else: steps(r.else, 'Nếu không', box, depth + 1) });
     else if (s.type === 'repeat') Object.assign(s, { times: Math.round(s.times), steps: steps(r.steps, 'Repeat', box, depth + 1) });
     else if (s.type === 'setting') s.value = scalar(r.value) === undefined ? '' : scalar(r.value);
     else if (s.type === 'set') s.name = varName(s.name);
@@ -98,15 +98,15 @@ const conditions = (raw) => list(raw, MAX.if, 'Conditions').map((c) => item(D.C,
 // Anything → a well-formed automation, or an error in a sentence. Nothing unknown is dropped in silence: an automation
 // that lost a condition would do more than it says.
 function clean(raw) {
-  if (!isObj(raw)) throw new Error('Not an automation');
+  if (!isObj(raw)) throw new Error('Mục này không phải là tự động hóa');
   return {
     id: typeof raw.id === 'string' && ID.test(raw.id) ? raw.id : newId(),
     name: line(raw.name, 80).trim() || 'Automation',
     on: raw.on === true,
-    when: list(raw.when, MAX.when, 'Triggers').map((t) => item(D.T, t, 'A trigger')),
+    when: list(raw.when, MAX.when, 'Sự kiện kích hoạt').map((t) => item(D.T, t, 'Sự kiện kích hoạt')),
     match: raw.match === 'any' ? 'any' : 'all',
     if: conditions(raw.if),
-    do: steps(raw.do, 'Steps', { n: 0 }),
+    do: steps(raw.do, 'Các bước', { n: 0 }),
     busy: ['skip', 'queue', 'restart'].includes(raw.busy) ? raw.busy : 'skip',
     cooldown: whole(raw.cooldown, 0, 86400, 0),
     perMinute: whole(raw.perMinute, 1, 60, 20),
@@ -126,9 +126,9 @@ const everyCondition = (a) => [...a.if, ...[...walk(a.do)].flatMap((s) => (s.typ
 // names: {device(id), action(id), automation(id)} → a name
 function value(d, v, names) {
   if (d.type === 'select') return (d.options.find((o) => o.value === v) || {}).label || '';
-  if (d.type === 'days') return v.length ? v.map((x) => DAYS[x]).join(', ') : 'every day';
-  if (d.type === 'device') return v === '' ? d.none : v === CHOOSE ? 'to be chosen' : names.device(v) || 'a device that isn’t here';
-  if (d.type === 'automation') return names.automation(v) || (v ? 'one that is gone' : '');
+  if (d.type === 'days') return v.length ? v.map((x) => DAYS[x]).join(', ') : 'mỗi ngày';
+  if (d.type === 'device') return v === '' ? d.none : v === CHOOSE ? 'cần chọn' : names.device(v) || 'thiết bị không có sẵn';
+  if (d.type === 'automation') return names.automation(v) || (v ? 'mục không còn' : '');
   if (d.type === 'bool') return v ? 'yes' : 'no';
   if (d.type === 'paths') return v.join(', ');
   return String(v);
@@ -139,8 +139,8 @@ const flat = (s) => String(s).replace(/\n/g, ' ⏎ ');
 function say(defs, x, names, brief) {
   const def = defs.get(x.type);
   if (x.type === 'action') {
-    const more = Object.entries(x.args).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${k === 'device' ? names.device(v) || 'a device that isn’t here' : Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'yes' : 'no') : v}`);
-    return flat([names.action(x.id) || x.id || 'No action chosen', ...more].join(', '));
+    const more = Object.entries(x.args).filter(([, v]) => v !== '').map(([k, v]) => `${k}: ${k === 'device' ? names.device(v) || 'thiết bị không có sẵn' : Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? 'yes' : 'no') : v}`);
+    return flat([names.action(x.id) || x.id || 'Chưa chọn hành động', ...more].join(', '));
   }
   if (brief) {
     const some = def.fields.filter((d) => shown(d, x) && !(d.type === 'device' && x[d.key] === '') && !(d.type === 'select' && ['any', 'skip'].includes(x[d.key])) && !(Array.isArray(x[d.key]) && !x[d.key].length));
@@ -156,14 +156,14 @@ function describe(a, names) {
   const out = [];
   const put = (depth, text) => out.push({ in: depth, text });
   const conds = (l, match, depth) => l.forEach((c, i) => put(depth, `${i ? (match === 'any' ? 'or ' : 'and ') : ''}${say(D.C, c, names)}`));
-  put(0, 'When');
-  if (a.when.length) a.when.forEach((t) => put(1, say(D.T, t, names))); else put(1, 'You or another automation runs it');
-  if (a.if.length) { put(0, 'Only if'); conds(a.if, a.match, 1); }
-  put(0, 'Do');
+  put(0, 'Khi');
+  if (a.when.length) a.when.forEach((t) => put(1, say(D.T, t, names))); else put(1, 'Khi bạn hoặc một tự động hóa khác khởi chạy');
+  if (a.if.length) { put(0, 'Chỉ khi'); conds(a.if, a.match, 1); }
+  put(0, 'Thực hiện');
   const go = (l, depth) => {
     for (const s of l) {
       put(depth, say(D.S, s, names));
-      if (s.type === 'if') { conds(s.if, s.match, depth + 1); put(depth, 'Then'); go(s.then, depth + 1); if (s.else.length) { put(depth, 'Otherwise'); go(s.else, depth + 1); } }
+      if (s.type === 'if') { conds(s.if, s.match, depth + 1); put(depth, 'Thì'); go(s.then, depth + 1); if (s.else.length) { put(depth, 'Nếu không'); go(s.else, depth + 1); } }
       if (s.type === 'repeat') go(s.steps, depth + 1);
     }
   };
@@ -179,19 +179,19 @@ function problems(a, ids) {
       const def = defs.get(x.type);
       for (const d of def.fields) {
         if (!shown(d, x)) continue;
-        if (d.type === 'device' && x[d.key] === CHOOSE) out.add(`${def.label}: choose the device`);
-        else if (d.need && (x[d.key] === '' || (Array.isArray(x[d.key]) && !x[d.key].length))) out.add(`${def.label}: ${d.label || 'something'} is missing`);
-        else if (d.type === 'automation' && !ids.includes(x[d.key])) out.add('Run another automation: that one is gone');
+        if (d.type === 'device' && x[d.key] === CHOOSE) out.add(`${def.label} · Hãy chọn thiết bị`);
+        else if (d.need && (x[d.key] === '' || (Array.isArray(x[d.key]) && !x[d.key].length))) out.add(`${def.label} · Thiếu ${d.label || 'thông tin'}`);
+        else if (d.type === 'automation' && !ids.includes(x[d.key])) out.add('Tự động hóa cần chạy không còn');
       }
-      if (x.type === 'action' && !x.id) out.add('A step has no action chosen');
-      if (x.type === 'action' && x.args.device === CHOOSE) out.add('An action: choose the device');
-      if (x.type === 'if' && !x.if.length) out.add('If: nothing to check');
+      if (x.type === 'action' && !x.id) out.add('Có bước chưa chọn hành động');
+      if (x.type === 'action' && x.args.device === CHOOSE) out.add('Có hành động chưa chọn thiết bị');
+      if (x.type === 'if' && !x.if.length) out.add('Bước Nếu chưa có điều kiện');
     }
   };
   look(D.T, a.when);
   look(D.C, everyCondition(a));
   look(D.S, [...walk(a.do)]);
-  if (!a.do.length) out.add('Nothing to do');
+  if (!a.do.length) out.add('Chưa có bước nào');
   return [...out];
 }
 
@@ -200,10 +200,10 @@ function problems(a, ids) {
 // The actions that only change how this computer or a phone sounds, looks or is arranged. Any other, one unknown here
 // too, counts as one that can do harm: programs, files, addresses, keys and typing.
 const HARMLESS = /^(media\.\w+|volume\.\w+|mic\.mute|output|mix\.\w+|bright\.\w+|bt\.\w+|win\.(?!close)\w+|sys\.(lock|sleep|screenoff|darkmode|desktop|overview|switcher|screenshot|shotarea|dnd)|phone\.(ring|ringstop|lock|dnd|torch|volume|notify))$/;
-const WHY = [[/^script$/, 'Runs a script'], [/^(app|open)$/, 'Opens a program or file'], [/^(keys|text|clip\.\w+)$/, 'Presses keys or types, which can run commands'], [/^phone\.send/, 'Sends something'], [/^obs\./, 'Records or streams']];
+const WHY = [[/^script$/, 'Chạy tập lệnh'], [/^(app|open)$/, 'Mở chương trình hoặc tệp'], [/^(keys|text|clip\.\w+)$/, 'Bấm phím hoặc nhập văn bản, có thể chạy lệnh'], [/^phone\.send/, 'Gửi dữ liệu'], [/^obs\./, 'Ghi hoặc phát trực tiếp']];
 function riskOf(s) {
   if (s.type !== 'action') return D.S.get(s.type).risk || '';
-  return !s.id || HARMLESS.test(s.id) ? '' : (WHY.find(([re]) => re.test(s.id)) || [0, 'Does something on this computer'])[1];
+  return !s.id || HARMLESS.test(s.id) ? '' : (WHY.find(([re]) => re.test(s.id)) || [0, 'Thực hiện thao tác trên máy tính này'])[1];
 }
 const risks = (a, names) => [...walk(a.do)].map((s) => ({ why: riskOf(s), text: say(D.S, s, names) })).filter((r) => r.why);
 
@@ -230,18 +230,18 @@ function toFile(all) {
 }
 // A file's text → [automation], with ids of their own, off, and not allowed. They can only run each other.
 function fromFile(text) {
-  if (typeof text !== 'string' || Buffer.byteLength(text) > MAX.file) throw new Error('The file is too large');
+  if (typeof text !== 'string' || Buffer.byteLength(text) > MAX.file) throw new Error('Tệp quá lớn');
   let raw;
-  try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) { throw new Error('Not an automations file'); }
-  if (!isObj(raw) || raw.format !== FORMAT || !Array.isArray(raw.automations)) throw new Error('Not an automations file');
-  if (raw.version !== 1) throw new Error('Made by a newer version of Automations');
-  if (!raw.automations.length || raw.automations.length > 100) throw new Error('1 to 100 automations in a file');
+  try { raw = JSON.parse(text.replace(/^\uFEFF/, '')); } catch (_) { throw new Error('Tệp không chứa tự động hóa hợp lệ'); }
+  if (!isObj(raw) || raw.format !== FORMAT || !Array.isArray(raw.automations)) throw new Error('Tệp không chứa tự động hóa hợp lệ');
+  if (raw.version !== 1) throw new Error('Tệp được tạo bằng phiên bản Tự động hóa mới hơn');
+  if (!raw.automations.length || raw.automations.length > 100) throw new Error('Mỗi tệp chứa từ 1 đến 100 mục tự động hóa');
   const ids = new Map();
   const out = raw.automations.map((r, i) => {
     let a;
     try { a = clean(strip(r)); } catch (e) { throw new Error(`${line(isObj(r) ? r.name : '', 80) || `Number ${i + 1}`}: ${e.message}`); }
     const id = newId();
-    if (isObj(r) && typeof r.id === 'string') { if (ids.has(r.id)) throw new Error('Two automations with the same id'); ids.set(r.id, id); }
+    if (isObj(r) && typeof r.id === 'string') { if (ids.has(r.id)) throw new Error('Hai mục tự động hóa có cùng mã định danh'); ids.set(r.id, id); }
     return Object.assign(a, { id, on: false, from: 'import', allowed: false });
   });
   for (const a of out) for (const s of walk(a.do)) if (s.type === 'run') s.automation = ids.get(s.automation) || '';

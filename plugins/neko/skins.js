@@ -62,13 +62,13 @@ function find(id) {
 }
 
 function archivePng(id) {
-  if (!find(id) || !/^[a-z0-9-]+$/.test(id)) throw new Error('No sheet named ' + id);
+  if (!find(id) || !/^[a-z0-9-]+$/.test(id)) throw new Error('Không có ảnh khung hình tên ' + id);
   return fs.readFileSync(path.join(DIR, id + '.png'));
 }
 
 // ---- PNG ----
 function decodePng(b) {
-  if (!Buffer.isBuffer(b) || b.length < 33 || b.toString('ascii', 1, 4) !== 'PNG') throw new Error('Not a PNG picture');
+  if (!Buffer.isBuffer(b) || b.length < 33 || b.toString('ascii', 1, 4) !== 'PNG') throw new Error('Đây không phải ảnh PNG');
   let p = 8; let w = 0; let h = 0; let bit = 8; let type = 6; let interlace = 0;
   const pal = []; let trns = null; const idat = [];
   while (p + 8 <= b.length) {
@@ -82,15 +82,15 @@ function decodePng(b) {
     else if (t === 'IEND') break;
     p += 12 + len;
   }
-  if (!w || !h || w * h > 16e6) throw new Error('A picture of an odd size');
-  if (interlace) throw new Error('Interlaced PNGs aren’t read: save it again without interlacing');
+  if (!w || !h || w * h > 16e6) throw new Error('Kích thước ảnh không hợp lệ');
+  if (interlace) throw new Error('Hãy lưu lại ảnh PNG ở chế độ không xen kẽ');
   const chans = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type];
-  if (!chans || (type !== 3 && type !== 0 && bit !== 8)) throw new Error('This PNG’s colour format isn’t read: save it as 8-bit RGBA');
+  if (!chans || (type !== 3 && type !== 0 && bit !== 8)) throw new Error('Hãy lưu ảnh PNG ở định dạng RGBA 8 bit');
   const bitsPP = chans * bit;
   const stride = Math.ceil(w * bitsPP / 8);
   const pb = Math.max(1, bitsPP >> 3);
   const raw = zlib.inflateSync(Buffer.concat(idat));
-  if (raw.length < h * (stride + 1)) throw new Error('The PNG is cut short');
+  if (raw.length < h * (stride + 1)) throw new Error('Dữ liệu ảnh PNG bị thiếu');
   const out = Buffer.alloc(w * h * 4);
   let prev = Buffer.alloc(stride);
   for (let y = 0; y < h; y++) {
@@ -155,7 +155,7 @@ function isArchiveLayout(img) {
 // Any sheet → the cat windows' layout (8 x 4 frames, transparent background).
 function toCatLayout(img) {
   if (!isArchiveLayout(img)) {
-    if (img.w % 8 || img.h % 4 || img.w < 8) throw new Error('The sheet isn’t laid out in 8 × 4 frames');
+    if (img.w % 8 || img.h % 4 || img.w < 8) throw new Error('Ảnh cần có bố cục 8 × 4 khung hình');
     return img;
   }
   const T = 32;

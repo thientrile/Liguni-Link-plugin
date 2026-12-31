@@ -1,33 +1,26 @@
-# Crossing animations
+# Hiệu ứng chuyển máy
 
-**Eight more animations for when your pointer crosses to another computer.**
+**Tám hiệu ứng khi con trỏ chuyển sang máy tính khác.**
 
-![The eight animations: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/crossing-animations/styles.png)
+![Thủy triều, cực quang, cánh hoa, chòm sao, hoa giấy, cột âm thanh, sương giá và đom đóm](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/crossing-animations/styles.png)
 
-## What you get
+- Chọn nhiều màu, màu nhấn của hệ thống, một trong sáu màu có sẵn hoặc màu tùy chỉnh. Bạn có thể chọn thêm màu phụ và chỉnh kích thước, tốc độ.
+- Khi con trỏ rời máy, đến máy hoặc chuyển qua phím tắt, mỗi thao tác có chuyển động riêng.
+- TwinDesk nhận dữ liệu hiệu ứng một lần rồi tự phát. Plugin không chạy tác vụ nền giữa hai lần chuyển.
 
-- **Eight styles**: Tide, Aurora, Petals, Constellation, Confetti, Sound bars, Frost and Fireflies.
-- **Your colour, size and speed.** Multicolour at first, or the system's accent colour, one of six, or any colour you like, and a second one with it.
-- **Leaving and arriving** each have their own movement, and so has a jump by shortcut.
-- **Nothing running between crossings.** TwinDesk gets the drawing once and plays it itself.
+## Cài đặt và sử dụng
 
-## Install
+Trong TwinDesk 3.4 trở lên, vào **Plugin › Duyệt**, bấm **Cài đặt** rồi khởi động lại. Cài trên từng máy bạn muốn dùng.
 
-In TwinDesk 3.4 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer you want it on.
+Vào **Chuột › Cảm giác › Hiệu ứng chuyển máy**, chọn hiệu ứng và bấm **Rời máy** hoặc **Đến máy** để xem thử ở mép màn hình gần con trỏ. Ô màu cuối cùng trong hai bảng màu cho phép chọn màu tùy chỉnh. Chọn **Mặc định của TwinDesk** để quay lại hiệu ứng phát sáng, hoặc tắt công tắc hiệu ứng trên cùng trang.
 
-## Use it
+## Giới hạn
 
-Mouse › Feel › Crossing animations: pick one, then press *Leaving* or *Arriving* to see it at the nearest edge of the screen.
-The last swatch under Colour and Second colour takes any colour.
-*TwinDesk's own* brings the usual glow back. To have none at all, turn off *Crossing animation* on the same page.
+- Trên Linux cần X11 có trình tổng hợp hình ảnh. Wayland không cho ứng dụng vẽ ở mép màn hình.
+- Khi Windows hoặc macOS tắt hiệu ứng động, plugin không hiển thị hiệu ứng.
 
-## Limits
+## Kiểm tra
 
-- On Linux it needs X11 with compositing: Wayland lets no app draw at the edge of the screen.
-- With animations turned off in Windows or macOS, none is shown.
+`TWINDESK_APP=<thư mục mã nguồn TwinDesk> node plugins/crossing-animations/test/test.js`
 
-## Tests
-
-`TWINDESK_APP=<a checkout of TwinDesk> node plugins/crossing-animations/test/test.js`
-
-Inspired by [Beamer](https://github.com/kalkman-code/beamer). The animations and their code are this plugin's own.
+Lấy cảm hứng từ [Beamer](https://github.com/kalkman-code/beamer). Mã và hiệu ứng được viết riêng cho plugin.

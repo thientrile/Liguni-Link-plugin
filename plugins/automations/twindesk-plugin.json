@@ -1,8 +1,8 @@
 {
   "id": "automations",
-  "name": "Automations",
-  "version": "1.0.1",
-  "description": "Automate your computers and phones with triggers, conditions and actions. Includes twelve ready-made automations. The internet is used only for web addresses you enter in a step.",
+  "name": "Tự động hóa",
+  "version": "1.0.2",
+  "description": "Tự động hóa máy tính và điện thoại bằng sự kiện kích hoạt, điều kiện và hành động. Có sẵn mười hai mẫu. Chỉ dùng Internet để truy cập các địa chỉ web bạn nhập trong từng bước.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/automations",
@@ -11,8 +11,8 @@
   "main": "main.js",
   "needs": ["actions", "events", "confirm"],
   "wants": ["phone", "control", "shortcuts", "window", "notify", "clipboard", "files", "devices", "net"],
-  "page": { "title": "Automations" },
+  "page": { "title": "Tự động hóa" },
   "contributes": {
-    "pages": [{ "id": "main", "title": "Automations", "desc": "When this happens, do this", "icon": {"line": "M35 10 17 36h13l-2 18 19-27H33z", "fill": "M35 10 17 36h13l-2 18 19-27H33z"}, "color": "#ff9500", "html": "ui/index.html" }]
+    "pages": [{ "id": "main", "title": "Tự động hóa", "desc": "Thực hiện hành động khi có sự kiện", "icon": {"line": "M35 10 17 36h13l-2 18 19-27H33z", "fill": "M35 10 17 36h13l-2 18 19-27H33z"}, "color": "#ff9500", "html": "ui/index.html" }]
   }
 }

@@ -26,20 +26,20 @@ function recipes({ url, token, cmd, args, env, name, win = process.platform === 
   const head = { Authorization: `Bearer ${token}` };
   if (!token) {
     return [
-      { id: 'claude-code', label: 'Claude Code', hint: 'Run it in a terminal', text: `claude mcp add --scope user twindesk ${Object.entries(own).map(([k, v]) => `-e ${k}=${v}`).join(' ')} -- ${line}` },
-      { id: 'codex', label: 'Codex', hint: 'Add it to ~/.codex/config.toml', text: codex(stdio) },
-      { id: 'stdio', label: 'Claude Desktop, Cursor and others', hint: 'Add it to the agent’s MCP settings (mcpServers)', text: json({ mcpServers: { twindesk: stdio } }) },
+      { id: 'claude-code', label: 'Claude Code', hint: 'Chạy trong thiết bị đầu cuối', text: `claude mcp add --scope user twindesk ${Object.entries(own).map(([k, v]) => `-e ${k}=${v}`).join(' ')} -- ${line}` },
+      { id: 'codex', label: 'Codex', hint: 'Thêm vào ~/.codex/config.toml', text: codex(stdio) },
+      { id: 'stdio', label: 'Claude Desktop, Cursor và các ứng dụng khác', hint: 'Thêm vào cài đặt MCP của tác nhân (mcpServers)', text: json({ mcpServers: { twindesk: stdio } }) },
     ];
   }
   return [
-    { id: 'claude-code', label: 'Claude Code', hint: 'Run it in a terminal', text: `claude mcp add --scope user --transport http twindesk ${url} --header "Authorization: Bearer ${token}"` },
-    { id: 'claude-desktop', label: 'Claude Desktop', hint: 'Settings, Developer, Edit Config: claude_desktop_config.json. Then restart it', text: json({ mcpServers: { twindesk: stdio } }) },
-    { id: 'cursor', label: 'Cursor', hint: 'Add it to ~/.cursor/mcp.json', text: json({ mcpServers: { twindesk: { url, headers: head } } }) },
-    { id: 'codex', label: 'Codex', hint: 'Add it to ~/.codex/config.toml', text: `[mcp_servers.twindesk]\nurl = ${toml(url)}\nhttp_headers = { Authorization = ${toml(`Bearer ${token}`)} }\ntool_timeout_sec = 330\n` },
-    { id: 'vscode', label: 'VS Code (Copilot)', hint: 'Add it to ~/.copilot/mcp-config.json', text: json({ mcpServers: { twindesk: { type: 'http', url, headers: head, tools: ['*'] } } }) },
-    { id: 'vscode-old', label: 'VS Code, its own mcp.json', hint: 'MCP: Open User Configuration', text: json({ servers: { twindesk: { type: 'http', url, headers: head } } }) },
-    { id: 'http', label: 'Another agent, by address', hint: 'MCP over Streamable HTTP', text: `${url}\nAuthorization: Bearer ${token}\n` },
-    { id: 'stdio', label: 'Another agent, by command', hint: 'MCP over stdio', text: json({ mcpServers: { twindesk: stdio } }) },
+    { id: 'claude-code', label: 'Claude Code', hint: 'Chạy trong thiết bị đầu cuối', text: `claude mcp add --scope user --transport http twindesk ${url} --header "Authorization: Bearer ${token}"` },
+    { id: 'claude-desktop', label: 'Claude Desktop', hint: 'Vào Settings › Developer › Edit Config để sửa claude_desktop_config.json, rồi khởi động lại ứng dụng', text: json({ mcpServers: { twindesk: stdio } }) },
+    { id: 'cursor', label: 'Cursor', hint: 'Thêm vào ~/.cursor/mcp.json', text: json({ mcpServers: { twindesk: { url, headers: head } } }) },
+    { id: 'codex', label: 'Codex', hint: 'Thêm vào ~/.codex/config.toml', text: `[mcp_servers.twindesk]\nurl = ${toml(url)}\nhttp_headers = { Authorization = ${toml(`Bearer ${token}`)} }\ntool_timeout_sec = 330\n` },
+    { id: 'vscode', label: 'VS Code (Copilot)', hint: 'Thêm vào ~/.copilot/mcp-config.json', text: json({ mcpServers: { twindesk: { type: 'http', url, headers: head, tools: ['*'] } } }) },
+    { id: 'vscode-old', label: 'VS Code, tệp mcp.json riêng', hint: 'MCP: Open User Configuration', text: json({ servers: { twindesk: { type: 'http', url, headers: head } } }) },
+    { id: 'http', label: 'Tác nhân khác qua địa chỉ', hint: 'MCP qua Streamable HTTP', text: `${url}\nAuthorization: Bearer ${token}\n` },
+    { id: 'stdio', label: 'Tác nhân khác qua lệnh', hint: 'MCP qua stdio', text: json({ mcpServers: { twindesk: stdio } }) },
   ];
 }
 const codex = (s) => `[mcp_servers.twindesk]\ncommand = ${toml(s.command)}\nargs = [${s.args.map(toml).join(', ')}]\ntool_timeout_sec = 330\n\n[mcp_servers.twindesk.env]\n${Object.entries(s.env).map(([k, v]) => `${k} = ${toml(v)}\n`).join('')}`;

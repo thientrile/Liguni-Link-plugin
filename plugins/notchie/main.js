@@ -29,14 +29,14 @@ const { Board } = require('./lib/board.js');
 const { Notes } = require('./lib/notes.js');
 
 const TABS = ['home', 'music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
-const PAGES = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
+const PAGES = { home: 'Trang chủ', music: 'Nhạc', shelf: 'Khay tệp', windows: 'Cửa sổ', devices: 'Thiết bị', notifs: 'Thông báo', today: 'Hôm nay', ask: 'Hỏi Gemini', clips: 'Bảng tạm', note: 'Ghi chú', rezume: 'ReZume', focus: 'Hẹn giờ tập trung', power: 'Pin', notchie: 'Notchie' };
 // What a shortcut can do, by group.
 const nth = (n, id, label) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${id}${i + 1}`, `${label} ${i + 1}`]));
 const ACTIONS = {
-  Notchie: { open: 'Open or close the menu', card: 'Open or close the small card', tuck: 'Show or hide Notchie', private: 'Toggle privacy mode' },
-  Media: { play: 'Play or pause', next: 'Next', prev: 'Previous', louder: 'Volume up', quieter: 'Volume down', mute: 'Mute or unmute', lyrics: 'Lyrics on or off' },
-  Devices: { list: 'Open Devices', sound: 'Open Sound', bluetooth: 'Open Bluetooth', ...nth(4, 'device', 'Open connected device'), ...nth(3, 'mirror', 'Mirror connected device'), ...nth(3, 'buds', 'Connect or disconnect Bluetooth device') },
-  Tools: { newnote: 'New note', newtask: 'New task', timer: 'Start, pause or continue the focus timer', stoptimer: 'Stop the focus timer', clearalerts: 'Clear all notifications' },
+  Notchie: { open: 'Mở hoặc đóng menu', card: 'Mở hoặc đóng thẻ nhỏ', tuck: 'Hiện hoặc ẩn Notchie', private: 'Bật hoặc tắt chế độ riêng tư' },
+  Media: { play: 'Phát hoặc tạm dừng', next: 'Bài tiếp theo', prev: 'Bài trước', louder: 'Tăng âm lượng', quieter: 'Giảm âm lượng', mute: 'Bật hoặc tắt tiếng', lyrics: 'Bật hoặc tắt lời bài hát' },
+  Devices: { list: 'Mở trang Thiết bị', sound: 'Mở trang Âm thanh', bluetooth: 'Mở trang Bluetooth', ...nth(4, 'device', 'Mở thiết bị đã kết nối'), ...nth(3, 'mirror', 'Chiếu màn hình thiết bị đã kết nối'), ...nth(3, 'buds', 'Kết nối hoặc ngắt kết nối thiết bị Bluetooth') },
+  Tools: { newnote: 'Ghi chú mới', newtask: 'Việc mới', timer: 'Bắt đầu, tạm dừng hoặc tiếp tục hẹn giờ tập trung', stoptimer: 'Dừng hẹn giờ tập trung', clearalerts: 'Xóa tất cả thông báo' },
 };
 const LOW = 15; // percent
 const CATCH_MS = 160; // a window is held this long at Notchie before it opens for it
@@ -109,14 +109,14 @@ exports.activate = (ctx) => {
     const info = {}, quiet2 = (fn) => { try { return fn(); } catch (_) { return null; } };
     if (wants('device')) {
       const all = ctx.control.devices.list().filter((d) => d.connected), d = all.find((x) => x.id === s.wDevice) || (!s.wDevice && all.sort((a, b) => b.phone - a.phone)[0]) || null, known = s.wDevice && ctx.control.devices.list().find((x) => x.id === s.wDevice);
-      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', charging' : ''}` : 'Battery unknown', state: 'Connected', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Not connected', state: 'Not connected', title: known ? known.name : 'TwinDesk', text: known ? 'Not connected' : 'No device connected', icon: known && !known.phone ? 'computer' : 'phone' };
+      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', đang sạc' : ''}` : 'Không rõ mức pin', state: 'Đã kết nối', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'Đang sạc' : 'Đã kết nối'].filter(Boolean).join(', '), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Chưa kết nối', state: 'Chưa kết nối', title: known ? known.name : 'TwinDesk', text: known ? 'Chưa kết nối' : 'Chưa kết nối thiết bị', icon: known && !known.phone ? 'computer' : 'phone' };
     }
-    if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Charging' : 'On battery', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'No battery', text: 'On mains power', icon: 'bolt' };
-    if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Memory ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Memory ${l.memory}%`, icon: 'chip' }; }
-    if (wants('shelf')) info.shelf = { on: shelf.size > 0, title: shelf.size === 1 ? '1 file' : `${shelf.size} files`, text: 'On the shelf', icon: 'shelf' };
+    if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Đang sạc' : 'Đang dùng pin', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'Không có pin', text: 'Đang dùng nguồn điện', icon: 'bolt' };
+    if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Bộ nhớ ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Bộ nhớ ${l.memory}%`, icon: 'chip' }; }
+    if (wants('shelf')) info.shelf = { on: shelf.size > 0, title: `${shelf.size} tệp`, text: 'Trong khay tệp', icon: 'shelf' };
     if (wants('notif')) {
       const all = s.private ? [] : ctx.phone.devices().flatMap((p) => quiet2(() => ctx.phone.notifications.list(p.id)) || []).concat(s.sysNotify ? system.list() : []), n = all.sort((a, b) => b.at - a.at)[0];
-      info.notif = n ? { on: true, title: String(n.title || n.appName || '').slice(0, 80), text: String(n.text || n.appName || '').slice(0, 120).replace(/\s+/g, ' '), icon: 'bell' } : { on: false, title: 'Notifications', text: s.private ? 'Hidden' : 'Nothing new', icon: 'bell' };
+      info.notif = n ? { on: true, title: String(n.title || n.appName || '').slice(0, 80), text: String(n.text || n.appName || '').slice(0, 120).replace(/\s+/g, ' '), icon: 'bell' } : { on: false, title: 'Thông báo', text: s.private ? 'Ẩn' : 'Không có mục mới', icon: 'bell' };
     }
     say({ t: 'info', info });
   }
@@ -368,7 +368,7 @@ exports.activate = (ctx) => {
     let off = 0;
     const list = [], phones = ctx.phone.devices();
     if (!s.private) for (const p of phones) { try { for (const x of ctx.phone.notifications.list(p.id)) list.push({ ...x, device: p.id, from: phones.length > 1 ? p.name : '', text: String(x.text || '').slice(0, 1000), actions: (x.actions || []).filter((a) => a.label).slice(0, 3) }); } catch (_) { off++; } }
-    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'This computer', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, picture: !!x.picture, actions: [] });
+    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'Máy tính này', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, picture: !!x.picture, actions: [] });
     const news = list.sort((a, b) => b.at - a.at).slice(0, 40), icons = {};
     for (const x of news) if (x.app && x.device && !(x.app in icons)) icons[x.app] = iconOf(x);
     if (!s.private && s.sysNotify) for (const x of system.list()) if (x.icon) icons[x.id] = x.icon;
@@ -426,15 +426,15 @@ exports.activate = (ctx) => {
     list: () => say({ t: 'toggle', tab: 'devices', part: 'list' }), sound: () => say({ t: 'toggle', tab: 'devices', part: 'sound' }), bluetooth: () => say({ t: 'toggle', tab: 'devices', part: 'bluetooth' }),
     newnote: () => say({ t: 'toggle', tab: 'note', part: 'new' }), newtask: () => say({ t: 'toggle', tab: 'today', part: 'new' }), timer: () => timer(!focus ? 'start' : focusView().running ? 'pause' : 'go'), stoptimer: () => timer('stop'), clearalerts: () => alert({ a: 'clear', id: '', device: '' }),
   };
-  for (let i = 0; i < 4; i++) DO[`device${i + 1}`] = () => { const d = linked()[i]; if (d) say({ t: 'toggle', tab: 'devices', part: 'one', id: d.id }); else throw new Error(`Connected device ${i + 1}: there is none`); };
-  for (let i = 0; i < 3; i++) DO[`mirror${i + 1}`] = async () => { const d = linked()[i]; if (!d) throw new Error(`Connected device ${i + 1}: there is none`); await devices.act(d.id, 'screen'); };
-  for (let i = 0; i < 3; i++) DO[`buds${i + 1}`] = async () => { const d = await budsOf(i); if (!d) throw new Error(`Bluetooth device ${i + 1}: there is none`); await connectBlue(d.id, !d.connected, d.name); };
+  for (let i = 0; i < 4; i++) DO[`device${i + 1}`] = () => { const d = linked()[i]; if (d) say({ t: 'toggle', tab: 'devices', part: 'one', id: d.id }); else throw new Error(`Thiết bị đã kết nối số ${i + 1} không tồn tại`); };
+  for (let i = 0; i < 3; i++) DO[`mirror${i + 1}`] = async () => { const d = linked()[i]; if (!d) throw new Error(`Thiết bị đã kết nối số ${i + 1} không tồn tại`); await devices.act(d.id, 'screen'); };
+  for (let i = 0; i < 3; i++) DO[`buds${i + 1}`] = async () => { const d = await budsOf(i); if (!d) throw new Error(`Thiết bị Bluetooth số ${i + 1} không tồn tại`); await connectBlue(d.id, !d.connected, d.name); };
   const openTab = (id) => () => { if (tabs().includes(id)) say({ t: 'toggle', tab: id }); };
   // Every key there is now, by group: the pages of one's own come and go.
   const KEYS = () => ({ ...ACTIONS, Pages: Object.fromEntries([...Object.keys(PAGES).filter((x) => x !== 'windows' || canWindows()), ...layout.pages.map((p) => p.id)].map((x) => [x, titleOf(x)])) });
   const doOf = (id) => { const fn = DO[id] || openTab(id); return () => { Promise.resolve().then(fn).catch(tell); }; };
   const whyKeys = {};
-  const setKey = (id) => { const r = ctx.shortcuts.set(id, typeof keys[id] === 'string' ? keys[id] : '', doOf(id)); whyKeys[id] = r && r.ok === false && keys[id] ? r.why || 'Something else has it' : ''; };
+  const setKey = (id) => { const r = ctx.shortcuts.set(id, typeof keys[id] === 'string' ? keys[id] : '', doOf(id)); whyKeys[id] = r && r.ok === false && keys[id] ? r.why || 'Phím tắt đã được sử dụng' : ''; };
   ctx.handle('key', ({ id, value }) => { if (!Object.values(KEYS()).some((g) => Object.hasOwn(g, id))) return; if (value) keys[id] = String(value); else delete keys[id]; fs.writeFileSync(keysFile, JSON.stringify(keys)); setKey(id); ctx.refresh(); });
 
   ctx.handle('layout', (m) => {
@@ -496,7 +496,7 @@ exports.activate = (ctx) => {
   }
   ctx.handle('calendar', ({ value }) => {
     const link = value ? Calendar.link(value) : '';
-    calendarSays = value && !link ? 'That isn’t a link' : '';
+    calendarSays = value && !link ? 'Đây không phải là liên kết' : '';
     if (value && !link) { ctx.refresh(); return; }
     ctx.secret.set('calendar', link);
     useCalendar(link);
@@ -599,7 +599,7 @@ exports.activate = (ctx) => {
       case 'media': return music.act(m.a, { pos: Number(m.pos) || 0 });
       case 'sound': return m.level === undefined ? readSound() : volume({ level: Math.min(1, Math.max(0, Number(m.level) || 0)), ...(m.muted === undefined ? {} : { muted: m.muted === true }) });
       case 'to': dropTo = typeof m.id === 'string' ? m.id : ''; return undefined;
-      case 'targets': return say({ t: 'targets', share: !ctx.computer.can().share ? '' : ctx.system.os === 'mac' ? 'AirDrop' : 'Share', devices: ctx.control.devices.list().filter((d) => d.connected).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone, os: d.os })) });
+      case 'targets': return say({ t: 'targets', share: !ctx.computer.can().share ? '' : ctx.system.os === 'mac' ? 'AirDrop' : 'Chia sẻ', devices: ctx.control.devices.list().filter((d) => d.connected).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone, os: d.os })) });
       case 'drag': return win.drag(shelf.paths(m.ids));
       case 'send': return m.to === 'share' ? ctx.computer.share(shelf.paths(m.ids)) : send(shelf.paths(m.ids), String(m.to));
       case 'open': { const [p] = shelf.paths([m.id]); return p ? ctx.open(p) : undefined; }
@@ -699,7 +699,7 @@ exports.activate = (ctx) => {
     if (s.clips && !tucked) ends.push(ctx.events.on('clipboard', (x) => { if (!x.device) clips.add(x.text); })); else if (!s.clips) clips.clear();
     const named = (x) => x.name || ctx.deviceName(x.device);
     if (s.popCall) {
-      ends.push(pop('popCall', 'call.ringing', (x) => (x.dir === 'in' ? { kind: 'call', id: x.device, title: x.name || x.number || 'Unknown number', text: ctx.deviceName(x.device) } : null)));
+      ends.push(pop('popCall', 'call.ringing', (x) => (x.dir === 'in' ? { kind: 'call', id: x.device, title: x.name || x.number || 'Số không xác định', text: ctx.deviceName(x.device) } : null)));
       for (const n of ['call.started', 'call.ended']) ends.push(ctx.events.on(n, () => say({ t: 'unpop', kind: 'call' })));
     }
     if (stopAsking) { stopAsking(); stopAsking = null; }

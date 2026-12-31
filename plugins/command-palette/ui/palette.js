@@ -90,21 +90,21 @@
       const set = /^(?:set )?(vol|volume|brightness)(?: to)? (\d{1,3}) ?%?$/i.exec(typed.trim());
       const to = set && Number(set[2]) <= 100 && list.find((e) => e.level === (set[1].toLowerCase() === 'brightness' ? 'brightness' : 'volume'));
       if (to) found.unshift({ ...to, e: to, t: `${to.t}: ${Number(set[2])}%`, fn: () => run(to, 0, { level: String(Number(set[2])), ...(to.level === 'brightness' ? { display: '' } : {}) }) });
-      if (sum) found.unshift({ t: sum, s: 'Enter copies it', g: 'Sum', ic: 'sum', fn: () => ask('copy', { text: sum }) });
+      if (sum) found.unshift({ t: sum, s: 'Bấm Enter để sao chép', g: 'Kết quả tính', ic: 'sum', fn: () => ask('copy', { text: sum }) });
       return [{ items: found }];
     }
     if (view.is === 'more') {
       const { e } = view;
       const items = e.ops.map((o, i) => ({ t: o.label, ic: i ? 'more' : e.ic, danger: o.danger, fn: () => run(e, i) }));
-      if (e.keep) items.push({ t: e.fav ? 'Unpin' : 'Pin to the top', ic: 'pin', fn: () => change(e, 'pin', { on: !e.fav }, e.fav ? 'Not pinned any more' : 'Pinned') });
-      if (e.n) items.push({ t: 'Forget that it was used', ic: 'more', fn: () => change(e, 'forget', {}, 'Forgotten') });
+      if (e.keep) items.push({ t: e.fav ? 'Bỏ ghim' : 'Ghim lên đầu', ic: 'pin', fn: () => change(e, 'pin', { on: !e.fav }, e.fav ? 'Đã bỏ ghim' : 'Đã ghim') });
+      if (e.n) items.push({ t: 'Xóa khỏi lịch sử', ic: 'more', fn: () => change(e, 'forget', {}, 'Đã xóa khỏi lịch sử') });
       return [{ items: narrow(items, typed) }];
     }
     const { step } = view;
-    const files = { t: 'Choose files…', ic: 'file', fn: pick };
+    const files = { t: 'Chọn tệp…', ic: 'file', fn: pick };
     if (step.type === 'choice') return [{ items: narrow(step.options.map((o) => ({ t: o.label, ic: 'more', fn: () => answer(o.value) })), typed) }];
     if (step.type === 'paths') return [{ items: [files] }];
-    if (step.type === 'path') return [{ items: [...(typed.trim() ? [{ t: 'Use this path', s: typed, ic: 'more', fn: () => answer(typed) }] : []), { ...files, t: 'Choose a file…' }] }];
+    if (step.type === 'path') return [{ items: [...(typed.trim() ? [{ t: 'Dùng đường dẫn này', s: typed, ic: 'more', fn: () => answer(typed) }] : []), { ...files, t: 'Chọn một tệp…' }] }];
     return [];
   }
   const narrow = (items, q) => { const toks = S.fold(q).split(' ').filter(Boolean); return toks.length ? items.filter((x) => { const a = ` ${S.fold(x.t)}`; return toks.every((t) => a.includes(t)); }) : items; };
@@ -127,9 +127,9 @@
     const missing = view.is === 'find' ? failed.filter((f) => !kinds || f.kinds.some((k) => kinds.includes(k))).map((f) => `${f.label}: ${f.why}`) : [];
     let empty = '';
     if (!rows.length && !asking) {
-      if (view.is === 'find') empty = !typed ? 'Type to find something.\nWhat you use shows here next time.' : [q || !missing.length ? 'Nothing found' : '', ...missing].filter(Boolean).join('\n');
-      else if (view.step && ['text', 'number', 'keys'].includes(view.step.type)) empty = [view.step.type === 'keys' ? 'Press the keys now' : view.step.hint, view.step.multiline ? 'Shift+Enter for a new line' : ''].filter(Boolean).join('\n');
-      else empty = 'Nothing found';
+      if (view.is === 'find') empty = !typed ? 'Nhập để tìm.\nCác mục đã dùng sẽ hiện ở đây lần sau.' : [q || !missing.length ? 'Không tìm thấy kết quả' : '', ...missing].filter(Boolean).join('\n');
+      else if (view.step && ['text', 'number', 'keys'].includes(view.step.type)) empty = [view.step.type === 'keys' ? 'Bấm tổ hợp phím' : view.step.hint, view.step.multiline ? 'Bấm Shift+Enter để xuống dòng' : ''].filter(Boolean).join('\n');
+      else empty = 'Không tìm thấy kết quả';
     }
     $('empty').hidden = !!rows.length || asking;
     $('empty').textContent = empty;
@@ -137,7 +137,7 @@
     $('note').hidden = !says;
     $('note').className = says && says.bad ? 'bad' : '';
     $('note').textContent = says ? says.text : '';
-    $('count').textContent = view.is === 'find' && typed ? (rows.length === 1 ? '1 result' : `${rows.length} results`) : '';
+    $('count').textContent = view.is === 'find' && typed ? (rows.length === 1 ? '1 kết quả' : `${rows.length} kết quả`) : '';
     mark();
     foot();
   }
@@ -145,8 +145,8 @@
   function foot() {
     const keys = (parts) => parts.flatMap(([k, what]) => [el('kbd', '', k), document.createTextNode(what)]);
     const find = view.is === 'find';
-    $('hint').replaceChildren(...(find ? keys([['>', 'actions'], ['@', 'people'], ['#', 'settings'], ['/', 'apps'], ['?', 'files'], [';', 'copies'], ['!', 'notifications']]) : []));
-    $('keys').replaceChildren(...keys(view.is === 'ask' ? [['Esc', 'back']] : [['Enter', find ? 'run' : 'go on'], ...(find && rows[at] && rows[at].e ? [['Tab', 'more']] : []), ['Esc', back.length ? 'back' : 'close']]));
+    $('hint').replaceChildren(...(find ? keys([['>', 'hành động'], ['@', 'liên hệ'], ['#', 'cài đặt'], ['/', 'ứng dụng'], ['?', 'tệp'], [';', 'bảng tạm'], ['!', 'thông báo']]) : []));
+    $('keys').replaceChildren(...keys(view.is === 'ask' ? [['Esc', 'quay lại']] : [['Enter', find ? 'chạy' : 'tiếp tục'], ...(find && rows[at] && rows[at].e ? [['Tab', 'thêm thao tác']] : []), ['Esc', back.length ? 'quay lại' : 'đóng']]));
   }
 
   // What the header says, and which field has the focus.
@@ -159,7 +159,7 @@
     const long = view.is === 'step' && view.step.multiline;
     $('q').hidden = view.is === 'ask' || long;
     $('long').hidden = !long;
-    const label = find ? 'Find an app, file, action, contact or setting' : view.is === 'more' ? 'What to do' : view.is === 'step' ? view.step.label : '';
+    const label = find ? 'Tìm ứng dụng, tệp, hành động, liên hệ hoặc cài đặt' : view.is === 'more' ? 'Thao tác' : view.is === 'step' ? view.step.label : '';
     for (const x of [$('q'), $('long')]) { x.placeholder = label; x.setAttribute('aria-label', label); x.value = ''; }
     $('q').readOnly = view.is === 'step' && ['keys', 'paths'].includes(view.step.type);
     if (view.is === 'ask') {

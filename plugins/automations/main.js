@@ -14,7 +14,7 @@ const { Store } = require('./lib/store.js');
 
 exports.activate = (ctx) => {
   const store = new Store({ dir: ctx.dataDir(), after: ctx.after, log: ctx.log });
-  const find = (id) => store.list.find((a) => a.id === id) || (() => { throw new Error('That automation is gone'); })();
+  const find = (id) => store.list.find((a) => a.id === id) || (() => { throw new Error('Mục tự động hóa này không còn'); })();
 
   // ---- what the app gives ----
 
@@ -57,7 +57,7 @@ exports.activate = (ctx) => {
       w.send(o);
     }),
     fetch: (...a) => fetch(...a),
-    shortcut: (id, keys, fn) => (ctx.shortcuts ? ctx.shortcuts.set(id, keys, fn) : { ok: false, why: 'Not in this TwinDesk' }),
+    shortcut: (id, keys, fn) => (ctx.shortcuts ? ctx.shortcuts.set(id, keys, fn) : { ok: false, why: 'Tính năng này không có trong TwinDesk hiện tại' }),
     get paused() { return store.paused; }, vars: store.vars, history: store.history, list: () => store.list, save: () => store.save(), changed,
     off: (a, why) => { const x = store.list.find((y) => y.id === a.id); if (!x) return; x.on = false; touched(); if (ctx.notify) ctx.notify(`${x.name} was switched off`, `Because ${why}`); },
     allow: (a) => { const x = store.list.find((y) => y.id === a.id); if (x) { x.allowed = true; touched(); } },
@@ -105,7 +105,7 @@ exports.activate = (ctx) => {
     const a = M.clean(raw);
     return Object.assign(a, { from: was ? was.from : 'me', allowed: was ? was.allowed : false });
   };
-  const room = (n) => { if (store.list.length + n > M.MAX.automations) throw new Error(`${M.MAX.automations} automations is the most`); };
+  const room = (n) => { if (store.list.length + n > M.MAX.automations) throw new Error(`Tối đa ${M.MAX.automations} mục tự động hóa`); };
   const ready = (a) => { const p = M.problems(a, [...ids(), a.id]); if (p.length) throw new Error(p.join('. ')); };
   ctx.handle('save', ({ automation }) => {
     const a = own(automation), i = store.list.findIndex((x) => x.id === a.id);
@@ -119,7 +119,7 @@ exports.activate = (ctx) => {
   ctx.handle('remove', ({ id }) => { find(id); engine.stop(id); store.list = store.list.filter((a) => a.id !== id); touched(); });
   ctx.handle('copy', ({ id }) => { room(1); const a = find(id); store.list.push({ ...structuredClone(a), id: M.newId(), name: M.line(`${a.name} (copy)`, 80), on: false }); touched(); });
   ctx.handle('move', ({ id, by }) => { const i = store.list.indexOf(find(id)), j = i + (by < 0 ? -1 : 1); if (!store.list[j]) return; [store.list[i], store.list[j]] = [store.list[j], store.list[i]]; touched(); });
-  ctx.handle('example', ({ n }) => { const x = require('./lib/examples.js')[n]; if (!x) throw new Error('No such example'); room(1); const a = M.clean(x); store.list.push(a); touched(); return a.id; });
+  ctx.handle('example', ({ n }) => { const x = require('./lib/examples.js')[n]; if (!x) throw new Error('Không tìm thấy mẫu này'); room(1); const a = M.clean(x); store.list.push(a); touched(); return a.id; });
 
   ctx.handle('run', ({ id }) => { const a = find(id); ready(a); return engine.start(a, { by: 'you' }); });
   // The one in the editor as it is there, with made-up values of its first trigger.

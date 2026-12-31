@@ -69,19 +69,19 @@ const ruler = document.createElement('canvas').getContext('2d');
 const wide2 = (t, weight) => { ruler.font = `${weight} ${W().wFont}px "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif`; return ruler.measureText(t).width; };
 // What it says: the song, what goes on, and else what the person picked. symbol: it has a picture of its own; tab: its page.
 let info = {}, says2 = null, turnAt2 = 0;
-const longDay = () => ({ title: new Date().toLocaleDateString([], { weekday: 'long' }), text: new Date().toLocaleDateString([], { day: 'numeric', month: 'long' }), tab: 'today', icon: 'today' });
+const longDay = () => ({ title: new Date().toLocaleDateString('vi-VN', { weekday: 'long' }), text: new Date().toLocaleDateString('vi-VN', { day: 'numeric', month: 'long' }), tab: 'today', icon: 'today' });
 // Each line on its own: [what it says, its icon and page]
 const OF = (i, tab2) => ({ icon: i, tab: tab2, symbol: true }), dev = () => info.device || {}, ev = () => glance && glance[0], day2 = OF('today', 'today');
 const LINE = {
   deviceName: [() => dev().title, OF('phone', 'devices')], deviceBattery: [() => dev().battery, OF('phone', 'devices')], deviceState: [() => dev().state, OF('phone', 'devices')],
-  event: [() => (ev() ? (L.private ? 'An event' : ev().title) : 'Nothing planned'), day2], eventTime: [() => (ev() ? nextIn(ev()) : ''), day2],
+  event: [() => (ev() ? (L.private ? 'Sự kiện' : ev().title) : 'Chưa có lịch'), day2], eventTime: [() => (ev() ? nextIn(ev()) : ''), day2],
   weekday: [() => longDay().title, day2], date: [() => longDay().text, day2], time: [() => hm(Date.now()), OF('focus', 'today')],
   battery: [() => (info.battery ? (info.battery.on ? `${info.battery.title}, ${info.battery.text.toLowerCase()}` : info.battery.text) : ''), OF('bolt', 'power')], cpu: [() => info.system && info.system.cpu, OF('chip')], memory: [() => info.system && info.system.memory, OF('chip')],
   notifTitle: [() => info.notif && info.notif.title, OF('bell', 'notifs')], notifText: [() => info.notif && info.notif.text, OF('bell', 'notifs')], files: [() => info.shelf && info.shelf.title, OF('shelf', 'shelf')],
   text1: [() => W().wTitle, null], text2: [() => W().wText, null], none: [() => '', null],
 };
 const SAYS = {
-  next: () => { const n = glance && glance[0]; return n && (!n.at || n.at - Date.now() < 43200000) ? { on: true, title: L.private ? 'An event' : n.title, text: nextIn(n), tab: 'today', icon: 'today', symbol: true, timed: true } : null; },
+  next: () => { const n = glance && glance[0]; return n && (!n.at || n.at - Date.now() < 43200000) ? { on: true, title: L.private ? 'Sự kiện' : n.title, text: nextIn(n), tab: 'today', icon: 'today', symbol: true, timed: true } : null; },
   date: longDay,
   time: () => ({ title: hm(Date.now()), text: dateOf(Date.now()), tab: 'today', icon: 'focus', timed: true }),
   lines: () => { const [a, b] = [W().wLine1, W().wLine2], src = [a, b].map((k) => LINE[k][1]).find((x) => x), [t, u] = [a, b].map((k) => LINE[k][0]() || ''); return { title: t || u, text: t ? u : '', timed: [a, b].some((k) => ['time', 'eventTime'].includes(k)), ...(src || { icon: 'notchie' }) }; },
@@ -91,12 +91,12 @@ const TABOF = { device: 'devices', battery: 'power', notif: 'notifs', shelf: 'sh
 const told2 = (k) => (SAYS[k] ? SAYS[k]() : info[k] ? { ...info[k], tab: TABOF[k], symbol: true } : null);
 function content() {
   const m = holds(), g = going[0], show2 = W().wShow;
-  if (m) return { title: L.private ? (m.playing ? 'Playing' : 'Paused') : m.title, text: L.private ? '' : m.artist || m.app || '', icon: 'music', tab: 'music', symbol: true };
-  if (g) return { title: `${Math.round(g.part * 100)}%`, text: g.out ? 'Sending' : 'Receiving', icon: g.out ? 'share' : 'keep', tab: 'shelf', symbol: true };
-  if (focus) return { title: `${minutesOf(leftNow())} min`, text: { focus: 'Focus', watch: 'Stopwatch' }[focus.kind] || 'Break', icon: 'focus', tab: 'focus', symbol: true, timed: true };
+  if (m) return { title: L.private ? (m.playing ? 'Đang phát' : 'Đã tạm dừng') : m.title, text: L.private ? '' : m.artist || m.app || '', icon: 'music', tab: 'music', symbol: true };
+  if (g) return { title: `${Math.round(g.part * 100)}%`, text: g.out ? 'Đang gửi' : 'Đang nhận', icon: g.out ? 'share' : 'keep', tab: 'shelf', symbol: true };
+  if (focus) return { title: `${minutesOf(leftNow())} min`, text: { focus: 'Tập trung', watch: 'Bấm giờ' }[focus.kind] || 'Nghỉ', icon: 'focus', tab: 'focus', symbol: true, timed: true };
   if (show2 === 'auto') { const n = told2('next'), d = told2('device'); return n || (d && d.on ? d : longDay()); }
   if (show2 === 'turns') { const all = ['next', 'device', 'notif', 'shelf'].map(told2).filter((x) => x && x.on).concat(longDay()); return all[turnAt2 % all.length]; }
-  return told2(show2) || (show2 === 'next' ? { title: 'Nothing planned', text: dateOf(Date.now()), icon: 'today', tab: 'today', symbol: true } : longDay());
+  return told2(show2) || (show2 === 'next' ? { title: 'Chưa có lịch', text: dateOf(Date.now()), icon: 'today', tab: 'today', symbol: true } : longDay());
 }
 // On the left at rest, he stays there in what opens.
 const lefty = () => widget() && iconOf() === 'face' && !(tab === 'music' && music);
@@ -117,7 +117,7 @@ function fillWidget() {
 }
 // Something else to say there: as wide as that is.
 function drawWidget() { if (!L || !widget()) return; const was = JSON.stringify(shapeOf()); fillWidget(); if (mode === 'rest' && was !== JSON.stringify(shapeOf())) go('rest'); }
-const nextIn = (n) => { const now = Date.now(), mins = Math.round((n.at - now) / 60000); return !n.at ? 'To do' : mins > 0 ? (mins < 60 ? `In ${mins} min` : `At ${hm(n.at)}`) : n.end > now ? `Now, until ${hm(n.end)}` : `Since ${hm(n.at)}`; };
+const nextIn = (n) => { const now = Date.now(), mins = Math.round((n.at - now) / 60000); return !n.at ? 'Việc cần làm' : mins > 0 ? (mins < 60 ? `Sau ${mins} min` : `Lúc ${hm(n.at)}`) : n.end > now ? `Đang diễn ra đến ${hm(n.end)}` : `Từ ${hm(n.at)}`; };
 // Where the shape is from its corner: in the bar, or beyond it.
 function shift(m) {
   if (!widget()) return [0, 0];
@@ -781,7 +781,7 @@ function setSound(level, muted) {
 }
 
 // ---- the tray ----
-const TABS = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
+const TABS = { home: 'Trang chủ', music: 'Nhạc', shelf: 'Khay tệp', windows: 'Cửa sổ', devices: 'Thiết bị', notifs: 'Thông báo', today: 'Hôm nay', ask: 'Hỏi Gemini', clips: 'Bảng tạm', note: 'Ghi chú', rezume: 'ReZume', focus: 'Hẹn giờ tập trung', power: 'Pin', notchie: 'Notchie' };
 let last = '';
 function openPop() { const { tab: to, id } = pop; if (to === 'notifs') told = id || ''; open(to); if (to === 'notifs') saw(); }
 function open(id) {
@@ -882,7 +882,7 @@ addEventListener('blur', () => { if (!typing) return; if (mode === 'pop') { type
 let noteLater = 0;
 // The notes, each named by its first line. null until they are read: nothing is written over what isn't here yet.
 let shared = false, notes = null, noteAt = 0, noteDrawn = '', binned = null;
-const noteName = (x) => (x.title && !/^Note \d+$|^Untitled$/.test(x.title) ? x.title : x.text.trim().split('\n')[0]).slice(0, 40) || 'New note';
+const noteName = (x) => (x.title && !/^Note \d+$|^Untitled$/.test(x.title) ? x.title : x.text.trim().split('\n')[0]).slice(0, 40) || 'Ghi chú mới';
 function saveNote() { if (!noteLater) return; clearTimeout(noteLater); noteLater = 0; send('note', { notes: notes.filter((x) => x.text.trim()) }); }
 const newNote = (text = '') => ({ id: `n${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, text });
 function noteSoon() { clearTimeout(noteLater); noteLater = setTimeout(saveNote, 600); }
@@ -899,10 +899,10 @@ function drawNotes() {
   noteDrawn = notes[noteAt].id;
   const one = (text, label, fn) => { const b = el('button', '', text); b.title = label; b.setAttribute('aria-label', label); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
   const list = el('div', '', ...notes.map((x, i) => { const b = one(noteName(x), noteName(x), () => pickNote(i)); b.setAttribute('aria-pressed', String(i === noteAt)); return b; }));
-  const bin = binned ? one('Undo', 'Bring the note back', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].text.trim()) notes = []; notes.splice(x.i, 0, shared ? newNote(x.note.text) : x.note); noteSoon(); pickNote(x.i); saveNote(); })
-    : one(icon('bin'), 'Delete this note', () => { const note = notes[noteAt]; if (note.text.trim()) binned = { i: noteAt, note }; notes.splice(noteAt, 1); if (!notes.length) notes.push(newNote()); noteSoon(); pickNote(noteAt); saveNote(); });
+  const bin = binned ? one('Hoàn tác', 'Khôi phục ghi chú', () => { const x = binned; binned = null; if (notes.length === 1 && !notes[0].text.trim()) notes = []; notes.splice(x.i, 0, shared ? newNote(x.note.text) : x.note); noteSoon(); pickNote(x.i); saveNote(); })
+    : one(icon('bin'), 'Xóa ghi chú này', () => { const note = notes[noteAt]; if (note.text.trim()) binned = { i: noteAt, note }; notes.splice(noteAt, 1); if (!notes.length) notes.push(newNote()); noteSoon(); pickNote(noteAt); saveNote(); });
   bin.classList.add('bin'); bin.classList.toggle('back', !!binned);
-  $('notes').replaceChildren(list, one('+', 'New note', freshNote), bin);
+  $('notes').replaceChildren(list, one('+', 'Ghi chú mới', freshNote), bin);
   const on = list.children[noteAt];
   list.scrollLeft = on.offsetLeft - list.offsetLeft - 40;
 }
@@ -992,14 +992,14 @@ function waving() {
   clearInterval(wavingBy); wavingBy = on ? setInterval(() => { const b = $('right').querySelector('.bars'); if (b) b.classList.toggle('two'); }, 1000) : 0;
 }
 function drawMusic() {
-  const m = !music ? { title: '', artist: '' } : L.private ? { ...music, title: 'Music', artist: '', from: '', app: '' } : music;
+  const m = !music ? { title: '', artist: '' } : L.private ? { ...music, title: 'Nhạc', artist: '', from: '', app: '' } : music;
   if (m.art && $('art').src !== m.art) $('art').src = m.art;
   body.classList.toggle('song', !!(m.art && !L.private));
   const by = [m.artist, m.from && `on ${m.from}`].filter(Boolean).join(', ') || m.app || '';
   for (const [id, text] of [['peek-title', m.title], ['m-title', m.title], ['peek-artist', by], ['m-artist', picks() ? m.artist || m.app || '' : by]]) if ($(id).textContent !== text) $(id).textContent = text;
   for (const b of [$('peek-play'), document.querySelector('[data-media="toggle"]')]) put(b, m.playing ? 'pause' : 'play');
   $('t-music').classList.toggle('empty', !music);
-  { const b = $('m-devs'), on = L.devicesMedia; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = `Media from connected devices: ${on ? 'on' : 'off'}`; $('m-none').textContent = on ? 'Nothing is playing' : 'Nothing is playing on this computer'; }
+  { const b = $('m-devs'), on = L.devicesMedia; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = `Nội dung phát trên thiết bị kết nối: ${on ? 'bật' : 'tắt'}`; $('m-none').textContent = on ? 'Không có nội dung đang phát' : 'Không có nội dung đang phát trên máy tính này'; }
   askWords();
   drawRight(); drawTime(); sing();
 }
@@ -1157,11 +1157,11 @@ const lineRoom = () => (L.notch ? size('rest')[0] - 30 : L.lineWide - 48);
 const clocked = () => !!(timed() && !widget() && L.style !== 'spot' && !song() && !focus && !going.length);
 const dated = () => !L.aside && clocked() && L.clock === 'date' && !real();
 const HOURS = { 24: { hourCycle: 'h23' }, 12: { hour12: true } };
-const hm = (t) => new Date(t).toLocaleTimeString([], { hour: L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[L.hours] });
+const hm = (t) => new Date(t).toLocaleTimeString('vi-VN', { hour: L.hours === '12' ? 'numeric' : '2-digit', minute: '2-digit', ...HOURS[L.hours] });
 // The time in e, its AM or PM small beside it.
-const timeIn = (e, t) => { const s = hm(t); if (e.textContent !== s) { const p = new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit', ...HOURS[L.hours] }).formatToParts(t).find((x) => x.type === 'dayPeriod'), at = p ? s.indexOf(p.value) : -1; if (at < 0) e.replaceChildren(s); else { const a = s.slice(0, at), z = s.slice(at + p.value.length), l = a.trimEnd(), r = z.trimStart(); e.replaceChildren(l, el('small', 'ap', a.slice(l.length) + p.value + z.slice(0, z.length - r.length)), r); } } return e; };
+const timeIn = (e, t) => { const s = hm(t); if (e.textContent !== s) { const p = new Intl.DateTimeFormat('vi-VN', { hour: 'numeric', minute: '2-digit', ...HOURS[L.hours] }).formatToParts(t).find((x) => x.type === 'dayPeriod'), at = p ? s.indexOf(p.value) : -1; if (at < 0) e.replaceChildren(s); else { const a = s.slice(0, at), z = s.slice(at + p.value.length), l = a.trimEnd(), r = z.trimStart(); e.replaceChildren(l, el('small', 'ap', a.slice(l.length) + p.value + z.slice(0, z.length - r.length)), r); } } return e; };
 const short = (t) => (L.aside ? t.replace(/[^\d:.]+/g, '') : t); // upright there is no room for AM and PM
-const dateOf = (t, year) => new Date(t).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
+const dateOf = (t, year) => new Date(t).toLocaleDateString('vi-VN', { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}) });
 const nextMinute = () => 60050 - (Date.now() % 60000);
 
 // ---- nothing plays: the small card is the time, the date and what comes next. Asked for as the pointer comes ----
@@ -1173,10 +1173,10 @@ const GP = ['home', 'music', 'focus', 'live', 'shelf'];
 let gp = 'home', came = [];
 const row = (id, x) => ({ id, ...x });
 const newsRow = (p) => row('notif', { news: p.id, part: 'notif', app: p, title: p.title, text: `${p.text || p.app || ''}`.replace(/\s+/g, ' '), go: () => openNews(p) });
-const offerRow = () => row('rezume', { part: 'rezume', icon: 'rezume', title: L.private ? 'Go on here' : offer.title, text: offer.app ? `Go on here, from ${offer.app}` : 'Go on here', go: () => open('rezume') });
-const deviceRow = (d) => row(`d-${d.id}`, { part: 'devices', icon: d.phone ? 'phone' : 'computer', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), go: () => { want = 'one'; wantId = d.id; open('devices'); } });
-function nextRow() { const n = glance && glance[0], more = glance ? glance.length - 1 : 0; return n && row('next', { part: 'clock', icon: 'today', title: L.private ? (n.task ? 'A task' : 'An event') : n.title, text: [nextIn(n), more > 0 && `${more} more today`].filter(Boolean).join(', '), go: () => open('today') }); }
-const goingRow = (g) => row(`g-${g.id}`, { part: 'going', icon: g.out ? 'share' : 'keep', title: `${L.private ? (g.out ? 'Sending' : 'Receiving') : g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`, text: [g.to && `${g.out ? 'To' : 'From'} ${g.to}`, g.left && (g.left < 60 ? `${g.left} s left` : `${Math.round(g.left / 60)} min left`)].filter(Boolean).join(', ') || (g.out ? 'Sending' : 'Receiving'), go: () => open('shelf') });
+const offerRow = () => row('rezume', { part: 'rezume', icon: 'rezume', title: L.private ? 'Tiếp tục tại đây' : offer.title, text: offer.app ? `Tiếp tục tại đây từ ${offer.app}` : 'Tiếp tục tại đây', go: () => open('rezume') });
+const deviceRow = (d) => row(`d-${d.id}`, { part: 'devices', icon: d.phone ? 'phone' : 'computer', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'Đang sạc' : 'Đã kết nối'].filter(Boolean).join(', '), go: () => { want = 'one'; wantId = d.id; open('devices'); } });
+function nextRow() { const n = glance && glance[0], more = glance ? glance.length - 1 : 0; return n && row('next', { part: 'clock', icon: 'today', title: L.private ? (n.task ? 'Việc cần làm' : 'Sự kiện') : n.title, text: [nextIn(n), more > 0 && `${more} mục nữa hôm nay`].filter(Boolean).join(', '), go: () => open('today') }); }
+const goingRow = (g) => row(`g-${g.id}`, { part: 'going', icon: g.out ? 'share' : 'keep', title: `${L.private ? (g.out ? 'Đang gửi' : 'Đang nhận') : g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`, text: [g.to && `${g.out ? 'Đến' : 'Từ'} ${g.to}`, g.left && (g.left < 60 ? `${g.left} giây nữa` : `${Math.round(g.left / 60)} phút nữa`)].filter(Boolean).join(', ') || (g.out ? 'Đang gửi' : 'Đang nhận'), go: () => open('shelf') });
 const unread = () => (L.cardNews && !L.private ? [...unseen.values()].reverse() : []);
 const homeRows2 = () => { const l = unread().slice(0, 2).map(newsRow), n = nextRow(); return l.length ? l : n ? [n] : []; };
 const liveRows = () => (L.cardLive ? [...going.map(goingRow), ...(offer ? [offerRow()] : []), ...devs.filter((d) => d.connected && came.includes(d.id)).map(deviceRow)].slice(0, 3) : []);
@@ -1192,14 +1192,14 @@ function fill(box, l) {
 }
 // Everything read and nothing on: a greeting for a moment where Notchie comes after it.
 let greeting = 0;
-const greet = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Good morning' : h >= 12 && h < 17 ? 'Good afternoon' : h >= 17 && h < 22 ? 'Good evening' : 'Sweet dreams'; };
+const greet = () => { const h = new Date().getHours(); return h >= 5 && h < 12 ? 'Chào buổi sáng' : h >= 12 && h < 17 ? 'Chào buổi chiều' : h >= 17 && h < 22 ? 'Chào buổi tối' : 'Chúc ngủ ngon'; };
 function hush2() { clearTimeout(greeting); greeting = 0; body.classList.remove('hello'); }
 function sayHello() {
   hush2();
   if (!L.hello || gp !== 'home' || homeRows2().length) return;
   $('g-hello').textContent = greet();
   body.classList.add('hello');
-  greeting = setTimeout(() => { hush2(); if (mode !== 'peek') return; go('peek'); face.feel(greet() === 'Sweet dreams' ? 'sleepy' : 'happy', 1600); }, 1700);
+  greeting = setTimeout(() => { hush2(); if (mode !== 'peek') return; go('peek'); face.feel(greet() === 'Chúc ngủ ngon' ? 'sleepy' : 'happy', 1600); }, 1700);
 }
 const wide3 = (t, font) => { ruler.font = `${font} "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif`; return ruler.measureText(t).width; };
 function cardSize() {
@@ -1222,8 +1222,8 @@ function drawGlance() {
   if (gp === 'live') fill($('g-live'), liveRows());
   if (gp === 'focus') {
     const left = leftNow(), w = focus.kind === 'watch';
-    $('g-what').textContent = w ? 'Stopwatch' : focus.kind === 'focus' ? 'Focus timer' : 'Break'; $('g-left').textContent = clock(left / 1000);
-    $('g-ends').textContent = !focus.running ? 'Paused' : w ? `Since ${hm(now - left)}` : `Ends at ${hm(now + left)}`;
+    $('g-what').textContent = w ? 'Bấm giờ' : focus.kind === 'focus' ? 'Hẹn giờ tập trung' : 'Nghỉ'; $('g-left').textContent = clock(left / 1000);
+    $('g-ends').textContent = !focus.running ? 'Đã tạm dừng' : w ? `Từ ${hm(now - left)}` : `Kết thúc lúc ${hm(now + left)}`;
     $('gp-focus').querySelector('.on').style.strokeDashoffset = 1 - focusPart(left);
   }
   if (gp === 'shelf') drawCardFiles();
@@ -1233,7 +1233,7 @@ function drawCardFiles() {
   if (box.dataset.k === key) return;
   box.dataset.k = key;
   const shown = items.slice(0, items.length > 4 ? 3 : 4), one = (pic, name) => { const d = el('div', 'gfile', pic, el('span', '', name)); d.title = name; d.onclick = (e) => { e.stopPropagation(); inside = true; open('shelf'); }; return d; };
-  box.replaceChildren(...shown.map((f) => { const pic = el('div', 'pic', f.folder ? icon('folder') : f.ext || icon('file')), d = one(pic, f.name); if (f.picture) thumb(f, pic); d.draggable = true; d.ondragstart = (e) => { e.preventDefault(); dragOut = true; send('drag', { ids: [f.id] }); }; return d; }), ...(items.length > 4 ? [one(el('div', 'pic', `+${items.length - 3}`), 'More')] : []));
+  box.replaceChildren(...shown.map((f) => { const pic = el('div', 'pic', f.folder ? icon('folder') : f.ext || icon('file')), d = one(pic, f.name); if (f.picture) thumb(f, pic); d.draggable = true; d.ondragstart = (e) => { e.preventDefault(); dragOut = true; send('drag', { ids: [f.id] }); }; return d; }), ...(items.length > 4 ? [one(el('div', 'pic', `+${items.length - 3}`), 'Thêm')] : []));
 }
 // Something in it changed: drawn again, and another size only when it needs one.
 function reglance() { if (mode !== 'peek') return; drawGlance(); if (cardKey() !== go.card) go('peek'); else tick(); }
@@ -1300,14 +1300,14 @@ function drawFocus() {
   $('t-focus').classList.toggle('idle', !focus); $('t-focus').classList.toggle('watch', watch);
   $('f-time').textContent = clock(focus ? left / 1000 : watch ? 0 : L.minutes.focus * 60);
   $('ring-on').style.strokeDashoffset = focus ? 1 - focusPart(left) : 1;
-  $('f-what').textContent = watch ? 'Stopwatch' : !focus || focus.kind === 'focus' ? 'Focusing' : 'Break';
-  $('f-sub').textContent = !focus ? (watch ? 'Counts up until you stop it' : `${L.minutes.focus} minutes, then a ${L.minutes.rest} minute break`) : !focus.running ? 'Paused' : watch ? `Since ${hm(Date.now() - left)}` : 'Notchie tells you when it’s over';
+  $('f-what').textContent = watch ? 'Bấm giờ' : !focus || focus.kind === 'focus' ? 'Đang tập trung' : 'Nghỉ';
+  $('f-sub').textContent = !focus ? (watch ? 'Đếm thời gian cho đến khi bạn dừng' : `${L.minutes.focus} phút, rồi nghỉ ${L.minutes.rest} phút`) : !focus.running ? 'Đã tạm dừng' : watch ? `Từ ${hm(Date.now() - left)}` : 'Notchie sẽ báo khi hết giờ';
   const key = `${focus ? `on${focus.running}` : 'off'}${watch}`;
   if ($('f-foot').dataset.k === key) return;
   $('f-foot').dataset.k = key;
   const act = (a) => () => send('focus', { a });
-  $('f-kind').replaceChildren(...[['Timer', false], ['Stopwatch', true]].map(([name, v]) => { const b = el('button', v === watch ? 'on' : '', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(v === watch)); b.onclick = () => { counts = v; drawFocus(); }; return b; }));
-  $('f-foot').replaceChildren(...(focus ? [btn(focus.running ? 'Pause' : 'Go on', 'go', act(focus.running ? 'pause' : 'go')), !watch && btn('+5', '', act('more')), btn(watch ? 'Reset' : 'Stop', '', act('stop'))].filter(Boolean) : watch ? [btn('Start', 'go', act('watch'))] : [15, 25, 50].concat([15, 25, 50].includes(L.minutes.focus) ? [] : [L.minutes.focus]).map((n) => btn(`${n} min`, n === L.minutes.focus ? 'go' : '', () => send('focus', { a: 'start', minutes: n })))));
+  $('f-kind').replaceChildren(...[['Hẹn giờ', false], ['Bấm giờ', true]].map(([name, v]) => { const b = el('button', v === watch ? 'on' : '', name); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(v === watch)); b.onclick = () => { counts = v; drawFocus(); }; return b; }));
+  $('f-foot').replaceChildren(...(focus ? [btn(focus.running ? 'Tạm dừng' : 'Tiếp tục', 'go', act(focus.running ? 'pause' : 'go')), !watch && btn('+5', '', act('more')), btn(watch ? 'Đặt lại' : 'Dừng', '', act('stop'))].filter(Boolean) : watch ? [btn('Bắt đầu', 'go', act('watch'))] : [15, 25, 50].concat([15, 25, 50].includes(L.minutes.focus) ? [] : [L.minutes.focus]).map((n) => btn(`${n} min`, n === L.minutes.focus ? 'go' : '', () => send('focus', { a: 'start', minutes: n })))));
 }
 let counts = false; // the stopwatch is picked
 // A time of one's own → minutes: 40, 1h 20m, 90s, 1:30 (hours and minutes); NaN when it is none.
@@ -1354,7 +1354,7 @@ function drawShelf() {
     const pic = el('div', 'pic', f.folder ? icon('folder') : f.ext || icon('file'));
     if (f.picture) thumb(f, pic);
     const x = el('button', '', icon('x'));
-    x.setAttribute('aria-label', `Take ${f.name} off the shelf`);
+    x.setAttribute('aria-label', `Bỏ ${f.name} khỏi khay tệp`);
     x.onclick = (e) => { e.stopPropagation(); send('remove', { id: f.id }); };
     const d = el('div', `file${picked.has(f.id) ? ' on' : ''}`, pic, el('span', '', f.name), x);
     d.title = f.name;
@@ -1369,7 +1369,7 @@ function drawShelf() {
 function drawFoot() {
   const ids = picked.size ? [...picked] : items.map((f) => f.id);
   const deviceIcon = (d) => (d.phone ? 'phone' : 'computer');
-  $('shelf-foot').replaceChildren(el('span', 'sub', targets.length || share ? `Send ${picked.size || 'all'} to` : files(items.length)), ...targets.slice(0, share ? 2 : 3).map((d) => btn(d.name, 'go', () => send('send', { ids, to: d.id }), deviceIcon(d))), share && btn(share, '', () => send('send', { ids, to: 'share' }), share === 'AirDrop' ? 'airdrop' : 'share'), btn('Clear', 'end', () => send('clear')));
+  $('shelf-foot').replaceChildren(el('span', 'sub', targets.length || share ? `Gửi ${picked.size || 'all'} to` : files(items.length)), ...targets.slice(0, share ? 2 : 3).map((d) => btn(d.name, 'go', () => send('send', { ids, to: d.id }), deviceIcon(d))), share && btn(share, '', () => send('send', { ids, to: 'share' }), share === 'AirDrop' ? 'airdrop' : 'share'), btn('Xóa', 'end', () => send('clear')));
 }
 
 // Files on their way, both ways.
@@ -1379,7 +1379,7 @@ function drawGoing() {
   for (const [id, x] of goingRows) if (!list.some((g) => g.id === id)) { x.remove(); goingRows.delete(id); }
   for (const g of list) {
     let row = goingRows.get(g.id);
-    if (!row) { const x = g.stop && el('button', '', icon('x')); if (x) { x.title = 'Cancel'; x.setAttribute('aria-label', `Cancel ${g.name}`); x.onclick = () => send('transfer', { op: 'cancel', id: g.id }); } row = el('div', 'go-row', icon(g.out ? 'share' : 'keep'), el('span'), el('b'), el('i'), x); goingRows.set(g.id, row); $('going').append(row); }
+    if (!row) { const x = g.stop && el('button', '', icon('x')); if (x) { x.title = 'Hủy'; x.setAttribute('aria-label', `Hủy ${g.name}`); x.onclick = () => send('transfer', { op: 'cancel', id: g.id }); } row = el('div', 'go-row', icon(g.out ? 'share' : 'keep'), el('span'), el('b'), el('i'), x); goingRows.set(g.id, row); $('going').append(row); }
     row.children[1].textContent = `${g.name}${g.to ? ` ${g.out ? 'to' : 'from'} ${g.to}` : ''}`;
     row.children[2].textContent = `${Math.round(g.part * 100)}%${g.left ? `, ${g.left < 60 ? `${g.left} s` : `${Math.round(g.left / 60)} min`} left` : ''}`;
     row.children[3].style.transform = `scaleX(${g.part})`;
@@ -1388,15 +1388,15 @@ function drawGoing() {
   $('t-shelf').classList.toggle('empty', !items.length && !list.length);
   if (pop && pop.kind === 'going') { const g = going.find((x) => x.id === pop.id); if (g) { $('pop-level').firstChild.style.transform = `scaleX(${g.part})`; $('pop-title').textContent = goingTitle(g); } }
 }
-const goingTitle = (g) => `${g.out ? 'Sending' : 'Getting'} ${g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`;
+const goingTitle = (g) => `${g.out ? 'Đang gửi' : 'Đang nhận'} ${g.files > 1 ? files(g.files) : g.name}, ${Math.round(g.part * 100)}%`;
 
 // ---- files over it ----
 let targets = [], share = '', overAt = 0;
 function drawTargets() {
   const one = (id, name, i) => { const t = el('div', 'target', icon(i), el('span', '', name)); t.dataset.to = id; return t; };
-  $('targets').replaceChildren(one('', 'Keep here', 'keep'), ...targets.slice(0, share ? 3 : 4).map((d) => one(d.id, d.name, d.phone ? 'phone' : 'computer')), ...(share ? [one('share', share, share === 'AirDrop' ? 'airdrop' : 'share')] : []));
+  $('targets').replaceChildren(one('', 'Giữ ở đây', 'keep'), ...targets.slice(0, share ? 3 : 4).map((d) => one(d.id, d.name, d.phone ? 'phone' : 'computer')), ...(share ? [one('share', share, share === 'AirDrop' ? 'airdrop' : 'share')] : []));
 }
-const theirs = (e) => !dragOut && e.dataTransfer && [...e.dataTransfer.types].includes('Files');
+const theirs = (e) => !dragOut && e.dataTransfer && [...e.dataTransfer.types].includes('Tệp');
 const over = (t) => { for (const x of $('targets').children) x.classList.toggle('over', x === t); };
 document.addEventListener('dragenter', (e) => { if (!theirs(e)) return; e.preventDefault(); inside = true; clear(); if (mode !== 'drop') { pop = null; keepNotices(); send('targets'); drawTargets(); go('drop'); face.act('hungry'); } });
 document.addEventListener('dragover', (e) => { if (!theirs(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; clearTimeout(overAt); over(e.target.closest('.target')); });
@@ -1414,8 +1414,8 @@ document.addEventListener('drop', (e) => {
 });
 
 // ---- devices: the list, this computer's sound, its Bluetooth, and one device with all that can be done with it ----
-const PARTS = { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' };
-const QUICK = { wifi: 'Wi-Fi', bluetooth: 'Bluetooth', data: 'Mobile data', hotspot: 'Hotspot', torch: 'Torch', dnd: 'Do Not Disturb', rotate: 'Auto-rotate', saver: 'Battery saver' };
+const PARTS = { list: 'Thiết bị', sound: 'Âm thanh', bluetooth: 'Bluetooth' };
+const QUICK = { wifi: 'Wi-Fi', bluetooth: 'Bluetooth', data: 'Dữ liệu di động', hotspot: 'Điểm phát sóng', torch: 'Đèn pin', dnd: 'Không làm phiền', rotate: 'Tự động xoay', saver: 'Tiết kiệm pin' };
 let sect = 'list', want = '', wantId = '', joining = '', oneId = '', one = null, mixer = null, blue = null;
 const partsNow = () => partOf('devices').order.filter((k) => !offs('devices', k));
 function toPart(p, id = '') {
@@ -1443,13 +1443,13 @@ function drawDevices() {
       const act = (what, i, label) => { const b = el('button', '', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${d.name}`); b.onclick = (e) => { e.stopPropagation(); send('device', { id: d.id, what }); }; return b; };
       const pic = el('div', 'pic', icon(d.phone ? 'phone' : 'computer'));
       if (d.media && d.media.art && !L.private) { pic.style.backgroundImage = `url(${d.media.art})`; pic.replaceChildren(); }
-      const sub = !d.connected ? 'Nearby' : d.media ? (L.private ? 'Media' : [d.media.title, d.media.artist].filter(Boolean).join(', ')) : 'Connected';
+      const sub = !d.connected ? 'Ở gần' : d.media ? (L.private ? 'Đang phát' : [d.media.title, d.media.artist].filter(Boolean).join(', ')) : 'Đã kết nối';
       const kids = [pic, el('div', 'text', el('span', 'name', el('b', '', d.name), d.battery !== null && cellOf(d.battery / 100, d.charging)), el('span', 'sub', sub))];
-      if (!d.connected) kids.push(btn('Connect', 'go', () => send('device', { id: d.id, what: 'connect' })));
+      if (!d.connected) kids.push(btn('Kết nối', 'go', () => send('device', { id: d.id, what: 'connect' })));
       else {
-        if (d.media) kids.push(act('toggle', d.media.playing ? 'pause' : 'play', 'Play or pause'), act('next', 'next', 'Next'));
-        const into = el('button', 'into', icon('on')); into.title = 'Controls'; into.setAttribute('aria-label', `Controls: ${d.name}`); into.onclick = (e) => { e.stopPropagation(); keep(() => toPart('one', d.id)); };
-        kids.push(act('screen', 'screen', 'Mirror its screen'), into);
+        if (d.media) kids.push(act('toggle', d.media.playing ? 'pause' : 'play', 'Phát hoặc tạm dừng'), act('next', 'next', 'Bài tiếp theo'));
+        const into = el('button', 'into', icon('on')); into.title = 'Điều khiển'; into.setAttribute('aria-label', `Điều khiển: ${d.name}`); into.onclick = (e) => { e.stopPropagation(); keep(() => toPart('one', d.id)); };
+        kids.push(act('screen', 'screen', 'Chiếu màn hình thiết bị'), into);
       }
       const fresh = el('div', `dev${d.connected ? ' opens' : ''}`, ...kids);
       if (d.connected) fresh.onclick = () => keep(() => toPart('one', d.id));
@@ -1475,18 +1475,18 @@ function drawOne() {
   const ringers = ['normal', 'vibrate', 'silent'], next = ringers[(ringers.indexOf(d.ringer) + 1) % 3];
   box.replaceChildren(...[
     group('', 'tiles',
-      tile('screen', 'Mirror screen', null, () => send('device', { id: d.id, what: 'screen' })),
-      tile('pointer', 'Control', null, () => use('control')),
-      tile('clip', 'Send clipboard', null, () => send('device', { id: d.id, what: 'clip' })),
-      d.does.includes('ring') && tile('ring', d.ringing ? 'Stop ringing' : 'Ring', d.ringing, () => use('ring', !d.ringing)),
-      d.does.includes('lock') && tile('lock', 'Lock', null, () => use('lock')),
-      d.does.includes('sleep') && tile('sleep', 'Sleep', null, () => use('sleep')),
-      tile('unlink', 'Disconnect', null, () => use('disconnect'))),
-    d.media && group('Media', 'line2', el('span', 'what', L.private ? 'Media' : [d.media.title, d.media.artist].filter(Boolean).join(', ')), ...[['toggle', d.media.playing ? 'pause' : 'play', 'Play or pause'], ['next', 'next', 'Next']].map(([a, i, label]) => { const b = el('button', '', icon(i)); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => send('device', { id: d.id, what: a }); return b; })),
-    d.level !== null && group('Volume', 'line2', icon('loud'), range(d.level, `Volume: ${d.name}`, (level) => send('device', { id: d.id, what: 'volume', level }))),
-    group('Device', 'tiles', ...d.quick.map((q) => tile(q.id, QUICK[q.id], q.on, () => use('quick', { id: q.id, on: !q.on }))), d.ringer && tile({ normal: 'bell', vibrate: 'vibrate', silent: 'mute' }[d.ringer] || 'bell', { normal: 'Ringer on', vibrate: 'Vibrate', silent: 'Silent' }[d.ringer] || 'Ringer', null, () => use('ringer', next))),
-    d.share !== null && group('This screen on it', 'tiles', tile('screen', 'Mirror', d.share === 'mirror', () => use('share', d.share === 'mirror' ? 'off' : 'mirror')), tile('extend', 'Extend', d.share === 'extend', () => use('share', d.share === 'extend' ? 'off' : 'extend'))),
-    group('TwinDesk', 'switches', ...d.sharing.map((x) => { const b = el('button', `sw${x.on ? ' on' : ''}`, el('span', '', x.label), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(x.on)); b.disabled = x.fixed; if (x.fixed) b.title = 'Turn this on in TwinDesk'; b.onclick = () => { b.classList.toggle('on'); use('sharing', { path: x.path, on: !x.on }); }; return b; })),
+      tile('screen', 'Chiếu màn hình', null, () => send('device', { id: d.id, what: 'screen' })),
+      tile('pointer', 'Điều khiển', null, () => use('control')),
+      tile('clip', 'Gửi nội dung bảng tạm', null, () => send('device', { id: d.id, what: 'clip' })),
+      d.does.includes('ring') && tile('ring', d.ringing ? 'Ngừng đổ chuông' : 'Đổ chuông', d.ringing, () => use('ring', !d.ringing)),
+      d.does.includes('lock') && tile('lock', 'Khóa', null, () => use('lock')),
+      d.does.includes('sleep') && tile('sleep', 'Ngủ', null, () => use('sleep')),
+      tile('unlink', 'Ngắt kết nối', null, () => use('disconnect'))),
+    d.media && group('Đang phát', 'line2', el('span', 'what', L.private ? 'Đang phát' : [d.media.title, d.media.artist].filter(Boolean).join(', ')), ...[['toggle', d.media.playing ? 'pause' : 'play', 'Phát hoặc tạm dừng'], ['next', 'next', 'Bài tiếp theo']].map(([a, i, label]) => { const b = el('button', '', icon(i)); b.title = label; b.setAttribute('aria-label', label); b.onclick = () => send('device', { id: d.id, what: a }); return b; })),
+    d.level !== null && group('Âm lượng', 'line2', icon('loud'), range(d.level, `Âm lượng: ${d.name}`, (level) => send('device', { id: d.id, what: 'volume', level }))),
+    group('Thiết bị', 'tiles', ...d.quick.map((q) => tile(q.id, QUICK[q.id], q.on, () => use('quick', { id: q.id, on: !q.on }))), d.ringer && tile({ normal: 'bell', vibrate: 'vibrate', silent: 'mute' }[d.ringer] || 'bell', { normal: 'Bật chuông', vibrate: 'Rung', silent: 'Im lặng' }[d.ringer] || 'Chuông', null, () => use('ringer', next))),
+    d.share !== null && group('Chiếu màn hình này lên thiết bị', 'tiles', tile('screen', 'Chiếu', d.share === 'mirror', () => use('share', d.share === 'mirror' ? 'off' : 'mirror')), tile('extend', 'Mở rộng', d.share === 'extend', () => use('share', d.share === 'extend' ? 'off' : 'extend'))),
+    group('TwinDesk', 'switches', ...d.sharing.map((x) => { const b = el('button', `sw${x.on ? ' on' : ''}`, el('span', '', x.label), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(x.on)); b.disabled = x.fixed; if (x.fixed) b.title = 'Bật tính năng này trong TwinDesk'; b.onclick = () => { b.classList.toggle('on'); use('sharing', { path: x.path, on: !x.on }); }; return b; })),
   ].filter(Boolean));
   box.scrollTop = at;
 }
@@ -1499,21 +1499,21 @@ $('one-back').onclick = () => keep(() => toPart('list'));
 function drawSoundPart() {
   const box = $('sound');
   if (sect !== 'sound' || inUse(box)) return;
-  const line = (i, name, level, muted, set, mute) => { const b = el('button', muted ? 'off' : '', icon(muted ? 'mute' : i)); b.title = muted ? 'Unmute' : 'Mute'; b.setAttribute('aria-label', `${b.title}: ${name}`); b.onclick = mute; return el('div', 'mix', b, el('span', '', name), range(level, `Volume: ${name}`, set)); };
+  const line = (i, name, level, muted, set, mute) => { const b = el('button', muted ? 'off' : '', icon(muted ? 'mute' : i)); b.title = muted ? 'Bật tiếng' : 'Tắt tiếng'; b.setAttribute('aria-label', `${b.title}: ${name}`); b.onclick = mute; return el('div', 'mix', b, el('span', '', name), range(level, `Âm lượng: ${name}`, set)); };
   box.replaceChildren(...[
-    sound && sound.level !== null && line('loud', 'System volume', sound.level, sound.muted, (v) => setSound(v), () => setSound(sound.level, !sound.muted)),
-    sound && sound.outputs.length > 0 && el('span', 'sub', 'Output device'),
+    sound && sound.level !== null && line('loud', 'Âm lượng hệ thống', sound.level, sound.muted, (v) => setSound(v), () => setSound(sound.level, !sound.muted)),
+    sound && sound.outputs.length > 0 && el('span', 'sub', 'Thiết bị đầu ra'),
     ...(sound ? sound.outputs : []).map((o) => { const b = el('button', `out${o.on ? ' on' : ''}`, icon(o.on ? 'check' : 'loud'), el('span', '', o.name)); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(o.on)); b.onclick = () => { if (!o.on) send('output', { id: o.id }); }; return b; }),
-    mixer && mixer.can && el('span', 'sub', mixer.apps.length ? 'Apps' : 'No app is playing sound'),
+    mixer && mixer.can && el('span', 'sub', mixer.apps.length ? 'Ứng dụng' : 'Không có ứng dụng đang phát âm thanh'),
     ...(mixer && mixer.can ? mixer.apps : []).map((a) => line('loud', a.name, a.level, a.muted, (level) => { a.level = level; send('mix', { name: a.name, level }); }, () => { a.muted = !a.muted; send('mix', { name: a.name, muted: a.muted }); drawSoundPart(); })),
   ].filter(Boolean));
 }
 
 function drawBlue() {
   if (sect !== 'bluetooth') return;
-  $('blues').replaceChildren(...(!blue ? [] : !blue.can ? [el('p', 'sub mid', 'Bluetooth isn’t available on this computer')] : [
+  $('blues').replaceChildren(...(!blue ? [] : !blue.can ? [el('p', 'sub mid', 'Máy tính này không có Bluetooth')] : [
     (() => { const b = el('button', `sw${blue.on ? ' on' : ''}`, el('span', '', 'Bluetooth'), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(blue.on)); b.onclick = () => { b.classList.toggle('on'); send('radio', { on: !blue.on }); }; return b; })(),
-    ...(blue.on ? blue.devices : []).map((d) => { const b = btn(d.connected ? 'Disconnect' : 'Connect', d.connected ? '' : 'go', () => { send('bluetooth', { id: d.id, name: d.name, on: !d.connected }); }); if (joining === d.id) { b.textContent = d.connected ? 'Disconnecting…' : 'Connecting…'; b.classList.remove('go'); } b.disabled = !!joining; return el('div', 'dev blue', el('div', 'pic', icon(d.audio ? 'loud' : 'bluetooth')), el('div', 'text', el('b', '', d.name), el('span', 'sub', d.connected ? 'Connected' : 'Paired')), d.audio && b); }),
+    ...(blue.on ? blue.devices : []).map((d) => { const b = btn(d.connected ? 'Ngắt kết nối' : 'Kết nối', d.connected ? '' : 'go', () => { send('bluetooth', { id: d.id, name: d.name, on: !d.connected }); }); if (joining === d.id) { b.textContent = d.connected ? 'Đang ngắt kết nối…' : 'Đang kết nối…'; b.classList.remove('go'); } b.disabled = !!joining; return el('div', 'dev blue', el('div', 'pic', icon(d.audio ? 'loud' : 'bluetooth')), el('div', 'text', el('b', '', d.name), el('span', 'sub', d.connected ? 'Đã kết nối' : 'Đã ghép nối')), d.audio && b); }),
   ]));
 }
 
@@ -1546,12 +1546,12 @@ function foldKey() {
   const l = board ? ownDesks(board) : [];
   if (!l.length) return [];
   const b = btn(`${l.findIndex((d) => d.current) + 1}/${l.length}`, 'fold', () => send('desks', { on: !L.desks }), 'windows');
-  b.title = L.desks ? 'Hide the desktops' : 'Show the desktops'; b.setAttribute('aria-label', b.title);
+  b.title = L.desks ? 'Ẩn màn hình nền' : 'Hiện màn hình nền'; b.setAttribute('aria-label', b.title);
   return [b];
 }
 function drawWindowFoot() {
   const [a, w] = ofWindow(chosen), act = (label, i, m) => { const b = btn('', '', () => send('window', { id: w.id, ...m }), i); b.title = label; b.setAttribute('aria-label', label); return b; };
-  $('w-foot').replaceChildren(el('span', 'sub', w ? (L.private ? a.name : [a.name, w.title].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')) : 'Click one to go there, or drag it to place it'), ...(w ? [board.displays.length > 1 && !w.minimized && act('To the next screen', 'screen', { a: 'snap', next: true }), !w.minimized && act('Minimize', 'min', { a: 'minimize' }), act('Close', 'x', { a: 'close' })].filter(Boolean) : []), ...foldKey());
+  $('w-foot').replaceChildren(el('span', 'sub', w ? (L.private ? a.name : [a.name, w.title].filter((x, i, l) => x && l.indexOf(x) === i).join(', ')) : 'Nhấp để mở hoặc kéo để đặt cửa sổ'), ...(w ? [board.displays.length > 1 && !w.minimized && act('Sang màn hình tiếp theo', 'screen', { a: 'snap', next: true }), !w.minimized && act('Thu nhỏ', 'min', { a: 'minimize' }), act('Đóng', 'x', { a: 'close' })].filter(Boolean) : []), ...foldKey());
 }
 // Where a drop puts it, as in the Deck: a corner a quarter, a side a half, the middle all of it; low in the middle, a third.
 function zone(x, y) {
@@ -1617,7 +1617,7 @@ function deskCards(b, tag, onClick) {
   return ownDesks(b).map((x, i) => {
     const wins = (x.current ? b.apps.flatMap((a) => a.windows.map((w) => ({ ...w, icon: a.icon, app: a.name }))) : x.windows).filter((w) => w.width && d && w.display === d.id && !(grab && w.id === grab.id)).slice(0, 10).reverse();
     const e = el(tag, `desk${x.current ? ' now' : ''}`, ...wins.map((w) => { const u = el('u', '', pictureOf({ icon: w.icon, name: w.app || ' ' })), at = (v) => Math.min(0.95, Math.max(0, v)); Object.assign(u.style, { left: `${at(w.x) * 100}%`, top: `${at(w.y) * 100}%`, width: `${Math.min(1 - at(w.x), w.width) * 100}%`, height: `${Math.min(1 - at(w.y), w.height) * 100}%` }); return u; }), el('em', '', `${i + 1}`));
-    e.dataset.id = x.id; e.title = (!L.private && x.name) || `Desktop ${i + 1}`; e.setAttribute('aria-label', e.title);
+    e.dataset.id = x.id; e.title = (!L.private && x.name) || `Màn hình nền ${i + 1}`; e.setAttribute('aria-label', e.title);
     e.style.width = `calc(var(--dh, 43px) * ${aspect()})`;
     if (onClick) e.onclick = () => onClick(x);
     return e;
@@ -1628,7 +1628,7 @@ function drawDesks() {
   $('t-windows').classList.toggle('desks', !!has);
   if (!has) { $('desks').replaceChildren(); return; }
   const left = $('desks').scrollLeft, add = board.can.add && el('button', 'desk add', '+');
-  if (add) { add.title = 'New desktop'; add.setAttribute('aria-label', add.title); add.onclick = () => send('window', { a: 'desk', desk: 'new' }); }
+  if (add) { add.title = 'Màn hình nền mới'; add.setAttribute('aria-label', add.title); add.onclick = () => send('window', { a: 'desk', desk: 'new' }); }
   $('desks').replaceChildren(...deskCards(board, 'button', (x) => { if (!x.current) send('window', { a: 'desk', desk: x.id }); inside = false; go(home()); }), ...(add ? [add] : []));
   if (left) $('desks').scrollLeft = left; else { const now = $('desks').querySelector('.now'); if (now) now.scrollIntoView({ inline: 'center', block: 'nearest' }); }
 }
@@ -1680,12 +1680,12 @@ const tasksOn = (key) => { const today = dayKey(Date.now()); return ((day && day
 const eventsOn = (key) => { const a = dayAt(key), b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); return ((day && day.events) || []).filter((e) => e.start < +b && (e.end > +a || e.start >= +a)); };
 // ---- batteries: this computer's and those of the connected devices ----
 let cells = [];
-const cellOf = (level, charging) => { const c = el('span', `cell${!charging && level <= 0.2 ? ' low' : ''}`, el('i'), charging && icon('bolt'), `${Math.round(level * 100)}%`); c.style.setProperty('--at', `${Math.round(level * 100)}%`); c.title = `Battery ${Math.round(level * 100)}%${charging ? ', charging' : ''}`; return c; };
+const cellOf = (level, charging) => { const c = el('span', `cell${!charging && level <= 0.2 ? ' low' : ''}`, el('i'), charging && icon('bolt'), `${Math.round(level * 100)}%`); c.style.setProperty('--at', `${Math.round(level * 100)}%`); c.title = `Pin ${Math.round(level * 100)}%${charging ? ', đang sạc' : ''}`; return c; };
 function drawCells() {
   if (tab !== 'power') return;
-  const l = [...(hasBattery && battery && !offs('power', 'computer') ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...(offs('power', 'devices') ? [] : cells)];
+  const l = [...(hasBattery && battery && !offs('power', 'computer') ? [{ name: 'Máy tính này', level: battery.level, charging: plugged }] : []), ...(offs('power', 'devices') ? [] : cells)];
   $('t-power').classList.toggle('empty', !l.length);
-  $('cells').replaceChildren(...l.map((c) => el('div', 'dev', el('div', 'pic', icon(c.phone ? 'phone' : 'computer')), el('div', 'text', el('b', '', c.name), c.charging && el('span', 'sub', 'Charging')), cellOf(c.level, c.charging))));
+  $('cells').replaceChildren(...l.map((c) => el('div', 'dev', el('div', 'pic', icon(c.phone ? 'phone' : 'computer')), el('div', 'text', el('b', '', c.name), c.charging && el('span', 'sub', 'Đang sạc')), cellOf(c.level, c.charging))));
 }
 function drawNow() {
   drawCells();
@@ -1701,7 +1701,7 @@ function drawNow() {
   $('now').classList.toggle('press', cell && !!any);
   $('gone').classList.toggle('charging', cell && !!any && any.charging); $('gone').classList.toggle('low', cell && !!any && !any.charging && any.level <= 0.2);
   $('gone').classList.toggle('far', cell && !own && !!any); // a dot under it: another device's
-  $('now').title = cell && any ? `${own ? 'Battery' : any.name} ${Math.round(any.level * 100)}%${any.charging ? ', charging' : ''}` : '';
+  $('now').title = cell && any ? `${own ? 'Pin' : any.name} ${Math.round(any.level * 100)}%${any.charging ? ', đang sạc' : ''}` : '';
   $('gone').querySelector('.on').style.strokeDashoffset = 1 - (cell ? (any ? any.level : 0) : L.ring === 'tasks' ? (l.length ? done / l.length : 0) : (now.getHours() * 60 + now.getMinutes()) / 1440);
   $('tally').textContent = l.length ? `${done}/${l.length}` : '';
 }
@@ -1711,29 +1711,29 @@ function drawToday() {
   const now = Date.now(), today = dayKey(now), here = dayOn === today, asked = (x) => { const b = el('button', '', icon(x)); return b; };
   const events = eventsOn(dayOn).filter((e) => !here || e.day || e.end > now || e.start > now).map((e) => {
     const on = e.start <= now && !e.day && e.end > now, mins = Math.round((e.start - now) / 60000);
-    const sub = [e.day ? 'All day' : on ? `Now, until ${hm(e.end)}` : here && mins < 60 ? `In ${mins} min` : `Until ${hm(e.end)}`, L.private ? '' : e.place && !/^https?:/.test(e.place) ? e.place : ''].filter(Boolean).join(', ');
-    return { at: e.day ? '' : hm24(e.start), row: el('div', `row${on ? ' now' : ''}`, el('time', '', e.day ? '' : hm(e.start)), el('div', 'text', el('b', '', L.private ? 'Busy' : e.title), el('span', 'sub', sub)), here && e.join && btn('Join', 'go', () => send('join', { url: e.join }))) };
+    const sub = [e.day ? 'Cả ngày' : on ? `Đang diễn ra đến ${hm(e.end)}` : here && mins < 60 ? `Sau ${mins} min` : `Đến ${hm(e.end)}`, L.private ? '' : e.place && !/^https?:/.test(e.place) ? e.place : ''].filter(Boolean).join(', ');
+    return { at: e.day ? '' : hm24(e.start), row: el('div', `row${on ? ' now' : ''}`, el('time', '', e.day ? '' : hm(e.start)), el('div', 'text', el('b', '', L.private ? 'Bận' : e.title), el('span', 'sub', sub)), here && e.join && btn('Tham gia', 'go', () => send('join', { url: e.join }))) };
   });
   const todo = tasksOn(dayOn).map((x) => {
     const tick2 = asked('check'), off = asked('x'), t = x.time && dayAt(x.day);
-    tick2.className = 'tick'; tick2.setAttribute('role', 'checkbox'); tick2.setAttribute('aria-checked', String(x.done)); tick2.setAttribute('aria-label', L.private ? 'A task' : x.text);
+    tick2.className = 'tick'; tick2.setAttribute('role', 'checkbox'); tick2.setAttribute('aria-checked', String(x.done)); tick2.setAttribute('aria-label', L.private ? 'Việc cần làm' : x.text);
     tick2.onclick = () => { if (!x.done) face.act('happy'); send('task', { a: 'done', id: x.id, on: !x.done }); };
-    off.className = 'off'; off.title = 'Remove'; off.setAttribute('aria-label', 'Remove'); off.onclick = () => { if (editing === x.id) stopEdit(); send('task', { a: 'remove', id: x.id }); };
-    const name = el('button', 'text', el('b', '', L.private ? 'A task' : x.text), (t || x.day < dayOn) && el('span', 'sub', [t && hm(+t + (Number(x.time.slice(0, 2)) * 60 + Number(x.time.slice(3))) * 60000), x.day < dayOn && `From ${dateOf(dayAt(x.day))}`].filter(Boolean).join(', ')));
-    name.title = 'Change it'; name.onclick = () => { if (L.private) return; editing = x.id; $('add').value = [x.time, x.text].filter(Boolean).join(' '); drawToday(); type(true); $('add').focus(); };
+    off.className = 'off'; off.title = 'Xóa'; off.setAttribute('aria-label', 'Xóa'); off.onclick = () => { if (editing === x.id) stopEdit(); send('task', { a: 'remove', id: x.id }); };
+    const name = el('button', 'text', el('b', '', L.private ? 'Việc cần làm' : x.text), (t || x.day < dayOn) && el('span', 'sub', [t && hm(+t + (Number(x.time.slice(0, 2)) * 60 + Number(x.time.slice(3))) * 60000), x.day < dayOn && `Từ ${dateOf(dayAt(x.day))}`].filter(Boolean).join(', ')));
+    name.title = 'Chỉnh sửa'; name.onclick = () => { if (L.private) return; editing = x.id; $('add').value = [x.time, x.text].filter(Boolean).join(' '); drawToday(); type(true); $('add').focus(); };
     return { at: x.done ? '99' : x.time || '98', row: el('div', `row task${x.done ? ' done' : ''}${editing === x.id ? ' now' : ''}`, tick2, name, off) };
   });
   const rows = [...events, ...todo].sort((a, b) => a.at.localeCompare(b.at)).map((x) => x.row);
-  const none = day && !rows.length && el('p', 'sub', day.why || (here ? 'Nothing planned today' : `Nothing on ${dateOf(dayAt(dayOn))}`), !day.linked && here && btn('Add your calendar', '', () => send('settings')));
+  const none = day && !rows.length && el('p', 'sub', day.why || (here ? 'Hôm nay chưa có lịch' : `Không có lịch vào ${dateOf(dayAt(dayOn))}`), !day.linked && here && btn('Thêm lịch', '', () => send('settings')));
   $('events').replaceChildren(...(none ? [none] : rows));
-  $('add').placeholder = here ? 'Add a task, 14:00 if you like' : `Add a task for ${dateOf(dayAt(dayOn))}`;
+  $('add').placeholder = here ? 'Thêm việc, có thể kèm giờ như 14:00' : `Thêm việc cho ${dateOf(dayAt(dayOn))}`;
   $('add').hidden = L.private;
   const { first, days: l } = gridDays();
-  $('which').textContent = first.toLocaleDateString([], { month: 'long', year: 'numeric' });
-  $('grid').replaceChildren(...l.slice(0, 7).map((d) => el('i', '', d.toLocaleDateString([], { weekday: 'narrow' }))), ...l.map((d) => {
+  $('which').textContent = first.toLocaleDateString('vi-VN', { month: 'long', year: 'numeric' });
+  $('grid').replaceChildren(...l.slice(0, 7).map((d) => el('i', '', d.toLocaleDateString('vi-VN', { weekday: 'narrow' }))), ...l.map((d) => {
     const k = dayKey(d), n = tasksOn(k).filter((x) => !x.done).length, e = eventsOn(k).length;
     const b = el('button', [d.getMonth() !== first.getMonth() && 'other', k === today && 'today', k === dayOn && 'on', (n || e) && 'busy', n && 'todo'].filter(Boolean).join(' '), String(d.getDate()));
-    b.setAttribute('aria-label', d.toLocaleDateString([], { day: 'numeric', month: 'long' })); b.setAttribute('aria-pressed', String(k === dayOn));
+    b.setAttribute('aria-label', d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'long' })); b.setAttribute('aria-pressed', String(k === dayOn));
     b.onclick = () => { dayOn = k; stopEdit(); drawToday(); };
     return b;
   }));
@@ -1761,12 +1761,12 @@ $('ask').addEventListener('keydown', (e) => {
 });
 function drawTalk(was) {
   $('t-ask').classList.toggle('empty', L.private);
-  $('ask').placeholder = translate ? 'Type what to translate' : search ? 'Look something up' : talk.talk.length ? 'Ask a follow-up' : 'Ask anything';
+  $('ask').placeholder = translate ? 'Nhập nội dung cần dịch' : search ? 'Nhập nội dung cần tra cứu' : talk.talk.length ? 'Hỏi tiếp' : 'Nhập câu hỏi';
   for (const [id, on] of [['a-translate', translate], ['a-search', search]]) { $(id).classList.toggle('on', on); $(id).setAttribute('aria-pressed', String(on)); }
   if (talk.back && !$('ask').value) $('ask').value = talk.back;
   const links = (l) => !!(l && l.length) && el('div', 'links', ...l.map((x) => btn(x.title, '', () => send('ask', { a: 'link', url: x.url }), x.search ? 'find' : '')));
-  $('talk').replaceChildren(...(L.private ? [] : [...talk.talk.map((x) => el('div', x.who, el('p', '', x.text), links(x.links))), talk.busy && el('div', 'it', el('p', 'sub', 'Thinking…')), talk.error && el('div', 'it', el('p', 'bad', talk.error)), !talk.talk.length && !talk.busy && !talk.error && el('p', 'sub hint', 'Press Enter to ask. What you type goes to Google’s Gemini')].filter(Boolean)));
-  $('a-foot').replaceChildren(...[el('span', 'sub', 'Gemini'), el('span', 'end'), talk.busy && btn('Stop', '', () => send('ask', { a: 'stop' })), !talk.busy && talk.talk.length && btn('Copy', '', () => { send('ask', { a: 'copy' }); face.act('eat'); }), talk.talk.length && btn('New chat', '', () => send('ask', { a: 'new' }))].filter(Boolean));
+  $('talk').replaceChildren(...(L.private ? [] : [...talk.talk.map((x) => el('div', x.who, el('p', '', x.text), links(x.links))), talk.busy && el('div', 'it', el('p', 'sub', 'Đang suy nghĩ…')), talk.error && el('div', 'it', el('p', 'bad', talk.error)), !talk.talk.length && !talk.busy && !talk.error && el('p', 'sub hint', 'Nhấn Enter để gửi câu hỏi. Nội dung bạn nhập sẽ được gửi tới Gemini của Google.')].filter(Boolean)));
+  $('a-foot').replaceChildren(...[el('span', 'sub', 'Gemini'), el('span', 'end'), talk.busy && btn('Dừng', '', () => send('ask', { a: 'stop' })), !talk.busy && talk.talk.length && btn('Sao chép', '', () => { send('ask', { a: 'copy' }); face.act('eat'); }), talk.talk.length && btn('Cuộc trò chuyện mới', '', () => send('ask', { a: 'new' }))].filter(Boolean));
   const news = was !== talk, grew = news && (talk.talk.length !== was.talk.length || talk.busy !== was.busy);
   if (news && was.busy && !talk.busy && !talk.error && talk.talk.length > was.talk.length) face.act('happy');
   if (news && mode === 'tray' && tab === 'ask' && !!(talk.talk.length || talk.busy) !== !!(was.talk.length || was.busy)) go('tray');
@@ -1776,7 +1776,7 @@ function drawTalk(was) {
 
 // ---- the phone's notifications: click one for all of it, a reply and what else it offers ----
 let alerts = null, told = '', draft = '';
-const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? 'Now' : m < 60 ? `${m} min` : m < 1440 ? hm(at) : dateOf(at); };
+const ago = (at) => { const m = Math.max(0, Math.round((Date.now() - at) / 60000)); return m < 1 ? 'Vừa xong' : m < 60 ? `${m} min` : m < 1440 ? hm(at) : dateOf(at); };
 let onlyApp = '';
 // What kind of app it is, by its name: [its sign, a light colour]. The app's own picture comes first, where there is one.
 const APPS = [[/mail|outlook|proton|thunderbird/i, 'mail', 212], [/whats|telegram|signal|messag|chat|sms|discord|slack|teams|messenger|viber|line$|wechat|skype|imo\b/i, 'chat', 152], [/calend|agenda/i, 'today', 12], [/phone|dialer|call/i, 'call', 140], [/photo|insta|gallery|camera|snap|pinterest/i, 'photo', 330], [/music|spotify|youtube|deezer|podcast|radio/i, 'music', 350], [/bank|pay|wallet|card|money/i, 'card', 186], [/shop|store|amazon|ebay|post|parcel|deliver|market/i, 'bag', 30], [/weather/i, 'sun', 44], [/chrome|firefox|browser|edge|safari|news/i, 'web', 212], [/file|drive|cloud|download/i, 'folder', 44], [/system|settings|android|windows|update/i, 'chip', 240]];
@@ -1784,10 +1784,10 @@ const appSign = (name, url, pkg = '') => { const p = el('div', 'app-sign'); if (
 // A box to answer in. sent(text): it went.
 function replyBox(x, sent, id) {
   const box = el('input'), go2 = () => { if (!box.value.trim()) return; const text = box.value.trim(); box.value = ''; draft = ''; box.blur(); sent(text); face.act('happy'); }, b = el('button', 'send', icon('send'));
-  box.id = id; box.placeholder = `Reply to ${x.title || x.appName || x.app}`; box.maxLength = 2000; box.spellcheck = false; box.setAttribute('aria-label', box.placeholder);
+  box.id = id; box.placeholder = `Trả lời ${x.title || x.appName || x.app}`; box.maxLength = 2000; box.spellcheck = false; box.setAttribute('aria-label', box.placeholder);
   box.oninput = () => { draft = box.value; }; box.onkeydown = (e) => { if (e.stopPropagation) e.stopPropagation(); if (e.key === 'Enter' && !e.isComposing) go2(); if (e.key === 'Escape') { box.blur(); type(false); if (mode === 'pop') popNext(300); } };
   box.addEventListener('pointerdown', () => type(true)); box.addEventListener('focus', () => type(true));
-  b.title = 'Send'; b.setAttribute('aria-label', 'Send'); b.onclick = (e) => { e.stopPropagation(); go2(); };
+  b.title = 'Gửi'; b.setAttribute('aria-label', 'Gửi'); b.onclick = (e) => { e.stopPropagation(); go2(); };
   return el('div', 'answer', box, b);
 }
 const alertIcon = (x) => (alerts.icons || {})[x.device ? x.app : x.id] || '';
@@ -1797,7 +1797,7 @@ let unfold = ''; // the card just opened: its picture unfolds
 function photo(x, open2) {
   const k = `${x.device}|${x.id}|${x.at}`, box = el('button', `photo${open2 ? ' whole' : ''}`), i = el('img');
   i.alt = ''; i.draggable = false; box.append(i);
-  box.title = open2 ? 'Smaller' : 'Larger'; box.setAttribute('aria-label', `${box.title}: the picture in ${x.title || x.appName}`);
+  box.title = open2 ? 'Thu nhỏ' : 'Phóng to'; box.setAttribute('aria-label', `${box.title} ảnh trong ${x.title || x.appName}`);
   const put = (src) => {
     if (!src) { box.remove(); return; }
     i.onload = () => { if (!open2 || unfold !== x.id) return; unfold = ''; const h = box.offsetHeight; if (motion()[0] && h) box.animate([{ height: '0px', opacity: 0 }, { height: `${h}px`, opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2, .8, .2, 1)' }).onfinish = () => box.closest('.alert') && box.closest('.alert').scrollIntoView({ block: 'nearest' }); };
@@ -1816,10 +1816,10 @@ function drawAlerts() {
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
   const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
   $('t-notifs').classList.toggle('empty', !every.length);
-  $('n-none').replaceChildren(L.private ? 'Hidden in Privacy mode' : !alerts ? '' : alerts.system ? alerts.why || 'No notifications' : !alerts.phones ? 'Connect a phone to see its notifications' : alerts.off ? 'Your phone’s notifications don’t show on this computer' : 'Nothing new on your phone', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Open in TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
+  $('n-none').replaceChildren(L.private ? 'Đã ẩn trong chế độ riêng tư' : !alerts ? '' : alerts.system ? alerts.why || 'Không có thông báo' : !alerts.phones ? 'Kết nối điện thoại để xem thông báo' : alerts.off ? 'Thông báo từ điện thoại không hiển thị trên máy tính này' : 'Không có thông báo mới trên điện thoại', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Mở trong TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
-  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'All'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, alertIcon(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
-  const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Clear all', '', () => send('alert', { a: 'clear' }));
+  const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'Tất cả'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, alertIcon(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
+  const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Xóa tất cả', '', () => send('alert', { a: 'clear' }));
   $('n-head').replaceChildren(el('div', 'chips', ...chips), ...(wipe ? [wipe] : []));
   $('t-notifs').classList.toggle('headed', !!(chips.length || wipe));
   $('alerts').replaceChildren(...l.map((x) => {
@@ -1828,7 +1828,7 @@ function drawAlerts() {
     head.setAttribute('aria-expanded', String(open2)); head.onclick = () => { told = open2 ? '' : x.id; unfold = told; draft = ''; drawAlerts(); };
     const pic = x.picture && photo(x, open2); if (pic) pic.onclick = head.onclick;
     const quick = (i, label, fn) => { const b = el('button', 'quick', icon(i)); b.title = label; b.setAttribute('aria-label', `${label}: ${x.title || x.appName}`); b.onclick = (e) => { e.stopPropagation(); fn(); }; return b; };
-    const side = el('div', 'quicks', x.reply && !open2 && quick('reply', 'Reply', () => { told = x.id; draft = ''; drawAlerts(); type(true); if ($('reply')) $('reply').focus(); }), quick('x', 'Clear', () => { if (told === x.id) told = ''; do2('dismiss'); }));
+    const side = el('div', 'quicks', x.reply && !open2 && quick('reply', 'Trả lời', () => { told = x.id; draft = ''; drawAlerts(); type(true); if ($('reply')) $('reply').focus(); }), quick('x', 'Xóa', () => { if (told === x.id) told = ''; do2('dismiss'); }));
     if (open2) {
       if (pic) more.push(pic);
       if (x.reply) { const box = replyBox(x, (text) => { do2('reply', { text }); told = ''; drawAlerts(); }, 'reply'); box.firstChild.value = draft; more.push(box); }
@@ -1847,19 +1847,19 @@ function drawAlerts() {
 let boardNow = {};
 const boardRows = () => { const p = ownPage(tab); if (!p) return 0; let rows2 = 0, at2 = 4; for (const x of p.items) { const w = Math.min(4, x.w); if (at2 + w > 4) { rows2++; at2 = 0; } at2 += w; if (x.what === 'mixer') { rows2 += Math.max(0, Math.ceil(((boardNow.mixer || []).length || 1) / 2) - 1); at2 = 4; } } return rows2; };
 const gauge = (v, label) => { const c = el('div', 'gauge'); c.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><circle class="on" cx="18" cy="18" r="15" pathLength="1"/></svg>'; c.querySelector('.on').style.strokeDashoffset = 1 - Math.min(1, (v || 0) / 100); c.append(el('b', '', v === null || v === undefined ? '–' : `${v}`), el('span', 'sub', label)); return c; };
-const slideRow = (i, name, level, fn, cls = '') => el('div', `line2 ${cls}`, icon(i), name && el('span', 'what', name), range(level, name || 'Level', fn));
+const slideRow = (i, name, level, fn, cls = '') => el('div', `line2 ${cls}`, icon(i), name && el('span', 'what', name), range(level, name || 'Mức', fn));
 const BOARD = {
   clock: () => el('div', 'plain', timeIn(el('b', 'large'), Date.now()), el('span', 'sub', dateOf(Date.now()))),
-  media: () => { if (!music) return el('div', 'plain', el('span', 'sub', 'Nothing is playing')); const pic = el('div', 'pic'); if (music.art && !L.private) pic.style.backgroundImage = `url("${music.art}")`; else pic.append(icon('music')); const k = (a, i, label) => { const b = el('button', 'round', icon(i)); b.title = label; b.setAttribute('aria-label', label); b.onclick = media(a); return b; }; return el('div', 'plays', pic, el('div', 'text', el('b', '', L.private ? 'Music' : music.title), el('span', 'sub', L.private ? '' : music.artist || music.app || '')), k('prev', 'prev', 'Previous'), k('toggle', music.playing ? 'pause' : 'play', 'Play or pause'), k('next', 'next', 'Next')); },
-  cpu: () => gauge(boardNow.load && boardNow.load.cpu, 'CPU'), memory: () => gauge(boardNow.load && boardNow.load.memory, 'Memory'),
-  battery: () => { const l = [...(hasBattery && battery ? [{ name: 'This computer', level: battery.level, charging: plugged }] : []), ...cells].slice(0, 2); return el('div', 'plain', ...(l.length ? l.map((c) => el('div', 'two2', el('span', '', c.name), cellOf(c.level, c.charging))) : [el('span', 'sub', 'No battery to show')])); },
-  volume: () => (sound && sound.level !== null ? slideRow('loud', '', sound.level, (v) => setSound(v)) : el('div', 'plain', el('span', 'sub', 'No volume here'))),
-  brightness: () => { const l = boardNow.bright || []; return l.length ? slideRow('sun', '', l[0].level, (level) => { for (const d of l) { d.level = level; send('bright', { id: d.id, level }); } }) : el('div', 'plain', el('span', 'sub', boardNow.bright ? 'No screen to dim' : 'Brightness')); },
-  mixer: () => { const l = boardNow.mixer || []; return el('div', 'apps2', ...(l.length ? l.map((a) => slideRow('loud', a.name, a.level, (level) => { a.level = level; send('mix', { name: a.name, level }); })) : [el('span', 'sub', 'No app is playing sound')])); },
-  event: () => { const n = glance && glance[0]; return el('div', 'plain', el('b', '', n ? (L.private ? 'An event' : n.title) : 'Nothing planned'), el('span', 'sub', n ? nextIn(n) : dateOf(Date.now()))); },
-  focus: () => { const b = el('button', 'plain press', el('b', '', focus ? clock(leftNow() / 1000) : 'Focus'), el('span', 'sub', !focus ? `${L.minutes.focus} minutes` : focus.running ? 'Pause' : 'Go on')); b.onclick = () => send('focus', { a: !focus ? 'start' : focus.running ? 'pause' : 'go' }); return b; },
-  devices: () => { const l = devs.filter((d) => d.connected); return el('div', 'chips2', ...(l.length ? l.map((d) => { const b = btn(d.name, '', () => keep(() => { want = 'one'; wantId = d.id; show('devices'); }), d.phone ? 'phone' : 'computer'); if (d.battery !== null) b.append(el('span', 'sub', `${d.battery}%`)); return b; }) : [el('span', 'sub', 'No device is connected')])); },
-  note: () => { const b = el('button', 'plain press', el('span', 'said', L.private ? 'Hidden in Privacy mode' : boardNow.note || 'No note yet')); b.onclick = () => keep(() => show('note')); return b; },
+  media: () => { if (!music) return el('div', 'plain', el('span', 'sub', 'Không có nội dung đang phát')); const pic = el('div', 'pic'); if (music.art && !L.private) pic.style.backgroundImage = `url("${music.art}")`; else pic.append(icon('music')); const k = (a, i, label) => { const b = el('button', 'round', icon(i)); b.title = label; b.setAttribute('aria-label', label); b.onclick = media(a); return b; }; return el('div', 'plays', pic, el('div', 'text', el('b', '', L.private ? 'Nhạc' : music.title), el('span', 'sub', L.private ? '' : music.artist || music.app || '')), k('prev', 'prev', 'Bài trước'), k('toggle', music.playing ? 'pause' : 'play', 'Phát hoặc tạm dừng'), k('next', 'next', 'Bài tiếp theo')); },
+  cpu: () => gauge(boardNow.load && boardNow.load.cpu, 'CPU'), memory: () => gauge(boardNow.load && boardNow.load.memory, 'Bộ nhớ'),
+  battery: () => { const l = [...(hasBattery && battery ? [{ name: 'Máy tính này', level: battery.level, charging: plugged }] : []), ...cells].slice(0, 2); return el('div', 'plain', ...(l.length ? l.map((c) => el('div', 'two2', el('span', '', c.name), cellOf(c.level, c.charging))) : [el('span', 'sub', 'Không có pin để hiển thị')])); },
+  volume: () => (sound && sound.level !== null ? slideRow('loud', '', sound.level, (v) => setSound(v)) : el('div', 'plain', el('span', 'sub', 'Không có âm lượng để chỉnh'))),
+  brightness: () => { const l = boardNow.bright || []; return l.length ? slideRow('sun', '', l[0].level, (level) => { for (const d of l) { d.level = level; send('bright', { id: d.id, level }); } }) : el('div', 'plain', el('span', 'sub', boardNow.bright ? 'Không có màn hình để chỉnh sáng' : 'Độ sáng')); },
+  mixer: () => { const l = boardNow.mixer || []; return el('div', 'apps2', ...(l.length ? l.map((a) => slideRow('loud', a.name, a.level, (level) => { a.level = level; send('mix', { name: a.name, level }); })) : [el('span', 'sub', 'Không có ứng dụng đang phát âm thanh')])); },
+  event: () => { const n = glance && glance[0]; return el('div', 'plain', el('b', '', n ? (L.private ? 'Sự kiện' : n.title) : 'Chưa có lịch'), el('span', 'sub', n ? nextIn(n) : dateOf(Date.now()))); },
+  focus: () => { const b = el('button', 'plain press', el('b', '', focus ? clock(leftNow() / 1000) : 'Tập trung'), el('span', 'sub', !focus ? `${L.minutes.focus} minutes` : focus.running ? 'Tạm dừng' : 'Tiếp tục')); b.onclick = () => send('focus', { a: !focus ? 'start' : focus.running ? 'pause' : 'go' }); return b; },
+  devices: () => { const l = devs.filter((d) => d.connected); return el('div', 'chips2', ...(l.length ? l.map((d) => { const b = btn(d.name, '', () => keep(() => { want = 'one'; wantId = d.id; show('devices'); }), d.phone ? 'phone' : 'computer'); if (d.battery !== null) b.append(el('span', 'sub', `${d.battery}%`)); return b; }) : [el('span', 'sub', 'Chưa kết nối thiết bị nào')])); },
+  note: () => { const b = el('button', 'plain press', el('span', 'said', L.private ? 'Đã ẩn trong chế độ riêng tư' : boardNow.note || 'Chưa có ghi chú')); b.onclick = () => keep(() => show('note')); return b; },
 };
 function drawBoard(only) {
   const p = ownPage(tab), box = $('board');
@@ -1883,9 +1883,9 @@ let copies = null;
 function drawClips() {
   const l = (copies && copies.clips) || [];
   $('t-clips').classList.toggle('empty', !l.length || L.private);
-  $('clips-none').textContent = L.private ? 'Hidden in Privacy mode' : 'What you copy shows here';
+  $('clips-none').textContent = L.private ? 'Đã ẩn trong chế độ riêng tư' : 'Nội dung bạn sao chép sẽ hiển thị ở đây';
   const words = $('find').value.toLowerCase().split(/\s+/).filter(Boolean), found = l.filter((c) => words.every((x) => c.text.toLowerCase().includes(x)));
-  $('clips').replaceChildren(...(L.private ? [] : [...found.map((c) => { const b = el('button', 'row', el('span', 'line', c.text.trim().slice(0, 160))); b.onclick = () => { send('copy', { id: c.id }); face.act('eat'); $('find').value = ''; inside = false; go(home()); }; return b; }), found.length ? !words.length && el('div', 'bar', btn('Clear', '', () => send('clips', { a: 'clear' }))) : el('p', 'sub', 'Nothing like that')].filter(Boolean)));
+  $('clips').replaceChildren(...(L.private ? [] : [...found.map((c) => { const b = el('button', 'row', el('span', 'line', c.text.trim().slice(0, 160))); b.onclick = () => { send('copy', { id: c.id }); face.act('eat'); $('find').value = ''; inside = false; go(home()); }; return b; }), found.length ? !words.length && el('div', 'bar', btn('Xóa', '', () => send('clips', { a: 'clear' }))) : el('p', 'sub', 'Không tìm thấy kết quả')].filter(Boolean)));
 }
 
 // ---- now and then while music plays: Notchie, the song's title, Notchie ----
@@ -1913,9 +1913,9 @@ function titles() {
 // ---- ReZume ----
 function drawRezume() {
   $('t-rezume').classList.toggle('empty', !offer);
-  $('o-none').textContent = rezumeOn ? 'What you have open on the other device shows here' : 'ReZume is off in TwinDesk';
-  if (offer) { $('o-title').textContent = offer.title; $('o-app').textContent = [offer.app, { web: 'a tab', doc: 'a document', app: 'an app', window: 'a window' }[offer.kind]].filter(Boolean).join(', '); if (offer.icon) $('o-icon').src = offer.icon; else $('o-icon').removeAttribute('src'); }
-  $('o-foot').replaceChildren(...(offer ? [btn('Go on here', 'go', () => { send('rezume', { a: 'take' }); go(home()); }), btn('Not now', '', () => send('rezume', { a: 'dismiss' }))] : rezumeOn ? [] : [btn('Turn it on', 'go', () => send('rezume', { a: 'on' }))]));
+  $('o-none').textContent = rezumeOn ? 'Nội dung đang mở trên thiết bị khác sẽ hiển thị ở đây' : 'ReZume đang tắt trong TwinDesk';
+  if (offer) { $('o-title').textContent = offer.title; $('o-app').textContent = [offer.app, { web: 'một thẻ', doc: 'một tài liệu', app: 'một ứng dụng', window: 'một cửa sổ' }[offer.kind]].filter(Boolean).join(', '); if (offer.icon) $('o-icon').src = offer.icon; else $('o-icon').removeAttribute('src'); }
+  $('o-foot').replaceChildren(...(offer ? [btn('Tiếp tục tại đây', 'go', () => { send('rezume', { a: 'take' }); go(home()); }), btn('Để sau', '', () => send('rezume', { a: 'dismiss' }))] : rezumeOn ? [] : [btn('Bật', 'go', () => send('rezume', { a: 'on' }))]));
   drawTabs();
 }
 
@@ -1923,29 +1923,29 @@ function drawRezume() {
 let popTimer = 0;
 const ACT = { blue: 'here', hello: 'hello', charge: 'charge', unplugged: 'unplugged', low: 'low', here: 'here', gone: 'gone', call: 'call', files: 'here', kept: 'eat', sent: 'here', going: 'happy', arrived: 'here', failed: 'gone', rezume: 'note', notify: 'note', meeting: 'call', break: 'break', back: 'naughty' }; // what it makes of the news
 const NEWS = {
-  song: () => (L.private ? { title: 'Music', tab: 'music' } : { title: music.title, text: music.artist || music.app, tab: 'music' }),
-  meeting: (p) => ({ icon: 'today', title: L.private ? 'Next event' : p.title, text: `In ${p.minutes} ${p.minutes === 1 ? 'minute' : 'minutes'}`, ms: 20000, tab: 'today', buttons: p.join ? [btn('Join', 'go', () => { send('join', { url: p.join }); popNext(); })] : undefined }),
-  answer: () => ({ icon: 'ask', title: 'Gemini answered', text: '', tab: 'ask' }),
-  hello: () => ({ title: 'Hi, I’m Notchie', text: L.style === 'hidden' ? 'Point at the edge and I’m there' : 'Click me, or drop a file on me' }),
-  volume: () => ({ icon: sound.muted || !sound.level ? 'mute' : 'loud', title: `Volume ${Math.round(sound.level * 100)}%`, level: true, ms: 1300 }),
-  kept: (p) => ({ icon: 'shelf', title: `${files(p.n)} on the shelf`, text: 'Drag them out when you need them', tab: 'shelf' }),
-  going: (p) => { const g = going.find((x) => x.id === p.id); return g ? { icon: g.out ? 'share' : 'keep', title: goingTitle(g), level: true, tab: 'shelf', buttons: g.stop ? [btn('Cancel', '', () => { send('transfer', { op: 'cancel', id: g.id }); popNext(); })] : undefined } : null; },
-  arrived: (p) => ({ icon: 'check', title: p.title, text: p.out ? `Sent to ${p.name || 'the device'}` : `From ${p.name || 'the device'}`, buttons: p.can && p.can.length ? p.can.map((op) => btn(op === 'open' ? 'Open' : 'Show in folder', op === 'open' ? 'go' : '', () => { send('transfer', { op, id: p.id }); popNext(); })) : undefined }),
-  failed: (p) => ({ icon: 'off', title: p.title, text: 'It didn’t get there' }),
-  sent: (p) => ({ icon: 'check', title: `On the way to ${p.name || 'the device'}`, text: files(p.n) }),
+  song: () => (L.private ? { title: 'Nhạc', tab: 'music' } : { title: music.title, text: music.artist || music.app, tab: 'music' }),
+  meeting: (p) => ({ icon: 'today', title: L.private ? 'Sự kiện tiếp theo' : p.title, text: `Sau ${p.minutes} phút`, ms: 20000, tab: 'today', buttons: p.join ? [btn('Tham gia', 'go', () => { send('join', { url: p.join }); popNext(); })] : undefined }),
+  answer: () => ({ icon: 'ask', title: 'Gemini đã trả lời', text: '', tab: 'ask' }),
+  hello: () => ({ title: 'Chào bạn, mình là Notchie', text: L.style === 'hidden' ? 'Đưa con trỏ đến cạnh màn hình để mở mình' : 'Nhấp vào mình hoặc thả tệp lên đây' }),
+  volume: () => ({ icon: sound.muted || !sound.level ? 'mute' : 'loud', title: `Âm lượng ${Math.round(sound.level * 100)}%`, level: true, ms: 1300 }),
+  kept: (p) => ({ icon: 'shelf', title: `${files(p.n)} trong khay`, text: 'Kéo tệp ra khi cần dùng', tab: 'shelf' }),
+  going: (p) => { const g = going.find((x) => x.id === p.id); return g ? { icon: g.out ? 'share' : 'keep', title: goingTitle(g), level: true, tab: 'shelf', buttons: g.stop ? [btn('Hủy', '', () => { send('transfer', { op: 'cancel', id: g.id }); popNext(); })] : undefined } : null; },
+  arrived: (p) => ({ icon: 'check', title: p.title, text: p.out ? `Đã gửi tới ${p.name || 'thiết bị'}` : `Từ ${p.name || 'thiết bị'}`, buttons: p.can && p.can.length ? p.can.map((op) => btn(op === 'open' ? 'Mở' : 'Hiện trong thư mục', op === 'open' ? 'go' : '', () => { send('transfer', { op, id: p.id }); popNext(); })) : undefined }),
+  failed: (p) => ({ icon: 'off', title: p.title, text: 'Chuyển tệp thất bại' }),
+  sent: (p) => ({ icon: 'check', title: `Đang gửi tới ${p.name || 'thiết bị'}`, text: files(p.n) }),
   note: (p) => ({ icon: 'bell', title: p.title }),
-  here: (p) => ({ icon: p.phone ? 'phone' : 'computer', title: p.title, text: p.level > 0 ? `Connected, ${p.level}%` : 'Connected', tab: 'devices', ...(p.level > 0 ? { meter: p.level, tone: p.level <= 20 ? 'red' : 'green' } : {}) }),
-  blue: (p) => ({ icon: p.audio ? 'phones' : 'bluetooth', title: p.title, text: p.on ? 'Connected' : 'Disconnected', tab: 'devices', tone: p.on ? 'near' : '' }),
-  gone: (p) => ({ icon: 'off', title: p.title, text: 'Disconnected' }),
-  charge: (p) => ({ icon: 'bolt', title: 'Charging', text: `${p.level}%`, meter: p.level, tone: 'green' }),
-  unplugged: (p) => ({ icon: 'low', title: 'On battery', text: `${p.level}%`, meter: p.level }),
-  low: (p) => ({ icon: 'low', title: 'Battery low', text: `${p.level}% left`, meter: p.level, tone: 'red' }),
-  files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `From ${p.name}` : 'Received', buttons: [p.one && btn('Open', 'go', () => { send('received', { open: true }); popNext(); }), btn(p.one ? 'Folder' : 'Show', p.one ? '' : 'go', () => { send('received'); popNext(); })].filter(Boolean) }),
-  notify: (p) => (L.private ? { icon: 'bell', title: 'New notification', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs', picture: p.icon2, sign: p.app }),
-  rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Go on here, from ${p.app}` : 'Go on here', buttons: [btn('Open', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
-  call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Answer', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Decline', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
-  break: (p) => ({ icon: 'cup', title: 'Time for a break', text: `${p.minutes} minutes`, tab: 'focus' }),
-  back: () => ({ icon: 'focus', title: 'The break is over', text: 'Ready for another round?', tab: 'focus' }),
+  here: (p) => ({ icon: p.phone ? 'phone' : 'computer', title: p.title, text: p.level > 0 ? `Đã kết nối, ${p.level}%` : 'Đã kết nối', tab: 'devices', ...(p.level > 0 ? { meter: p.level, tone: p.level <= 20 ? 'red' : 'green' } : {}) }),
+  blue: (p) => ({ icon: p.audio ? 'phones' : 'bluetooth', title: p.title, text: p.on ? 'Đã kết nối' : 'Đã ngắt kết nối', tab: 'devices', tone: p.on ? 'near' : '' }),
+  gone: (p) => ({ icon: 'off', title: p.title, text: 'Đã ngắt kết nối' }),
+  charge: (p) => ({ icon: 'bolt', title: 'Đang sạc', text: `${p.level}%`, meter: p.level, tone: 'green' }),
+  unplugged: (p) => ({ icon: 'low', title: 'Đang dùng pin', text: `${p.level}%`, meter: p.level }),
+  low: (p) => ({ icon: 'low', title: 'Pin yếu', text: `Còn ${p.level}%`, meter: p.level, tone: 'red' }),
+  files: (p) => ({ icon: 'file', title: p.title || files(p.n), text: p.name ? `Từ ${p.name}` : 'Đã nhận', buttons: [p.one && btn('Mở', 'go', () => { send('received', { open: true }); popNext(); }), btn(p.one ? 'Thư mục' : 'Hiện', p.one ? '' : 'go', () => { send('received'); popNext(); })].filter(Boolean) }),
+  notify: (p) => (L.private ? { icon: 'bell', title: 'Thông báo mới', text: p.app, tab: 'notifs' } : { icon: 'bell', title: p.title, text: p.text || p.app, tab: 'notifs', picture: p.icon2, sign: p.app }),
+  rezume: (p) => ({ icon: 'rezume', title: p.title, text: p.app ? `Tiếp tục tại đây từ ${p.app}` : 'Tiếp tục tại đây', buttons: [btn('Mở', 'go', () => { send('rezume', { a: 'take' }); popNext(); })] }),
+  call: (p) => ({ icon: 'call', title: p.title, text: p.text, ms: 45000, buttons: [btn('Trả lời', 'yes', () => { send('call', { a: 'answer', id: p.id }); popNext(); }), btn('Từ chối', 'no', () => { send('call', { a: 'hangup', id: p.id }); popNext(); })] }),
+  break: (p) => ({ icon: 'cup', title: 'Đến giờ nghỉ', text: `${p.minutes} minutes`, tab: 'focus' }),
+  back: () => ({ icon: 'focus', title: 'Đã hết giờ nghỉ', text: 'Bạn sẵn sàng tập trung tiếp chưa?', tab: 'focus' }),
 };
 // Notifications nobody has looked at yet, the newest last. An icon stays for them on the closed shape, and opening
 // Notchie opens the newest. Seen: pointed at, clicked, or its page opened. TwinDesk says when one is gone from the phone.
@@ -1957,7 +1957,7 @@ function newsLeft() {
   const now2 = JSON.stringify([...unseen.keys()]);
   if (now2 !== toldOf) { toldOf = now2; send('pending', { list: [...unseen.values()].map((p) => ({ id: p.id, device: p.device || '' })) }); }
   const p = newest();
-  { const b = $('rest-news'); b.hidden = !p || !L.pending; if (p) { b.replaceChildren(appSign(p.app, p.icon2, p.pkg), ...(unseen.size > 1 ? [el('em', '', unseen.size > 9 ? '9+' : `${unseen.size}`)] : [])); b.title = `${p.title}${unseen.size > 1 ? `, and ${unseen.size - 1} more` : ''}`; b.setAttribute('aria-label', `Open: ${b.title}`); } }
+  { const b = $('rest-news'); b.hidden = !p || !L.pending; if (p) { b.replaceChildren(appSign(p.app, p.icon2, p.pkg), ...(unseen.size > 1 ? [el('em', '', unseen.size > 9 ? '9+' : `${unseen.size}`)] : [])); b.title = `${p.title}${unseen.size > 1 ? `, and ${unseen.size - 1} more` : ''}`; b.setAttribute('aria-label', `Mở: ${b.title}`); } }
   if (['rest', 'away'].includes(mode) && !tucking && !pop) go(home()); else reglance();
 }
 const saw = (id) => { if (id === undefined ? unseen.size : unseen.has(id)) { if (id === undefined) unseen.clear(); else unseen.delete(id); newsLeft(); } };
@@ -2016,7 +2016,7 @@ function popShow() {
   draft = '';
   const asks2 = answers(pop), mine2 = pop;
   box.classList.toggle('answers', asks2);
-  $('pop-reply').replaceChildren(...(asks2 ? [p.reply && replyBox(p, (text) => { send('alert', { a: 'reply', id: p.id, device: p.device, text }); type(false); if (pop === mine2) { $('pop-reply').replaceChildren(el('span', 'sub', 'Sent')); popNext(900); } }, 'pop-box'), ...(p.reply ? [] : (p.actions || []).slice(0, 2)).map((a) => btn(a.label, '', () => { send('alert', { a: 'act', id: p.id, device: p.device, i: a.i }); popNext(300); }))].filter(Boolean) : []));
+  $('pop-reply').replaceChildren(...(asks2 ? [p.reply && replyBox(p, (text) => { send('alert', { a: 'reply', id: p.id, device: p.device, text }); type(false); if (pop === mine2) { $('pop-reply').replaceChildren(el('span', 'sub', 'Đã gửi')); popNext(900); } }, 'pop-box'), ...(p.reply ? [] : (p.actions || []).slice(0, 2)).map((a) => btn(a.label, '', () => { send('alert', { a: 'act', id: p.id, device: p.device, i: a.i }); popNext(300); }))].filter(Boolean) : []));
   clearTimeout(popTimer);
   const stay = () => { popTimer = setTimeout(popNext, n.ms || (p.kind === 'notify' && waiting.some((x) => x.kind === 'notify') ? SOON : L.stay * 1000)); };
   // A song: the face comes up first and winks, then what plays.
@@ -2070,7 +2070,7 @@ function drawWardrobe() {
   };
   if ($('ears-of').dataset.k === key) return;
   $('ears-of').dataset.k = key;
-  $('ears-of').replaceChildren(...Object.entries({ notchie: 'Its own', cat: 'Cat', bunny: 'Bunny', eyes: 'Only eyes' }).map(([id, label]) => one(id, label, L.face === id, id, [], { face: id })));
+  $('ears-of').replaceChildren(...Object.entries({ notchie: 'Mặc định', cat: 'Mèo', bunny: 'Thỏ', eyes: 'Chỉ có mắt' }).map(([id, label]) => one(id, label, L.face === id, id, [], { face: id })));
   $('wear').replaceChildren(...Object.entries(WEAR).map(([id, x]) => {
     const on = L.wear.includes(id), same = (y) => (WEAR[y].at || 'top') === (x.at || 'top'); // one thing on its head, one round its eyes
     return one(id, x.label, on, L.face === 'eyes' ? 'notchie' : L.face, [id], { wear: on ? L.wear.filter((y) => y !== id) : [...L.wear.filter((y) => !same(y)), id] });
@@ -2106,7 +2106,7 @@ const HEAR = {
     wrap.style.translate = wrap.style.top = '';
     material(); seen2 = !!L.real || wantsGlass(); if (!L.real) lastMat = '';
     if (seen2 && !first) follow(move.v); if (!shotAt) wantShot(0);
-    $('lock').replaceChildren(icon(L.locked ? 'lock' : 'unlock')); $('lock').title = L.locked ? 'Locked: click to move Notchie again' : 'Lock position'; $('lock').setAttribute('aria-pressed', String(L.locked));
+    $('lock').replaceChildren(icon(L.locked ? 'lock' : 'unlock')); $('lock').title = L.locked ? 'Đã khóa. Nhấp để cho phép di chuyển Notchie.' : 'Khóa vị trí'; $('lock').setAttribute('aria-pressed', String(L.locked));
     body.style.zoom = L.k;
     if (real()) $('now').after($('time')); else $('now').append($('time')); // the time beside the date, or across a real notch from it
     body.style.setProperty('--q', real() ? 1 : L.q);

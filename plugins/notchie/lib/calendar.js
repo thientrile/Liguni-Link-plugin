@@ -80,7 +80,7 @@ function between(all, from, to, most = 40) {
     if (e.off) continue;
     const zone = e.start.day ? '' : e.start.zone, first = moment(zone, e.start.wall);
     const lasts = e.end ? Math.max(0, moment(e.end.day ? '' : e.end.zone, e.end.wall) - first) : e.lasts || (e.start.day ? DAY : 0);
-    const add = (start) => { if (start < to && start + Math.max(lasts, 60000) > from) out.push({ title: e.title || 'Busy', place: e.place || '', join: e.join || '', start, end: start + lasts, day: e.start.day }); };
+    const add = (start) => { if (start < to && start + Math.max(lasts, 60000) > from) out.push({ title: e.title || 'Bận', place: e.place || '', join: e.join || '', start, end: start + lasts, day: e.start.day }); };
     if (!e.rule || e.instead !== undefined) { add(first); continue; }
     const day0 = Math.floor(e.start.wall / DAY) * DAY, clock = e.start.wall - day0;
     const until = e.rule.UNTIL ? when(e.rule.UNTIL) : null, stop = until ? (until.day ? moment('', until.wall + DAY - 1000) : moment(until.zone, until.wall)) : Infinity;
@@ -108,9 +108,9 @@ class Calendar {
   async read(older = 0) {
     if (!this.link || Date.now() - this.at < older) return;
     const link = this.link, r = await this.get(link, { signal: AbortSignal.timeout(15000), credentials: 'omit' });
-    if (!r.ok) throw new Error(`The calendar said ${r.status}`);
+    if (!r.ok) throw new Error(`Máy chủ lịch trả về mã ${r.status}`);
     const t = await r.text();
-    if (!/BEGIN:VCALENDAR/.test(t.slice(0, 2000))) throw new Error('That link isn’t a calendar');
+    if (!/BEGIN:VCALENDAR/.test(t.slice(0, 2000))) throw new Error('Liên kết này không dẫn đến lịch');
     if (link === this.link) { this.all = events(t); this.at = Date.now(); }
   }
   range(from, to) { return between(this.all, from, to, 400); }

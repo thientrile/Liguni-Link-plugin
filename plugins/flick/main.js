@@ -33,10 +33,10 @@ exports.activate = (ctx) => {
     return {
       note: why ? { kind: 'warn', text: why } : null,
       rows: [
-        { label: 'Animation', hint: 'On this computer and the phones connected to it', pick: { op: 'style', value: s.style, options: pictures() } },
-        { label: 'When dragging files', hint: 'Files you drag over the edge without flicking them', pick: { op: 'drag', value: s.drag || 'none', options: pictures('drag') } },
+        { label: 'Hiệu ứng', hint: 'Áp dụng cho máy tính này và các điện thoại đang kết nối', pick: { op: 'style', value: s.style, options: pictures() } },
+        { label: 'Khi kéo tệp', hint: 'Áp dụng khi kéo tệp qua mép màn hình', pick: { op: 'drag', value: s.drag || 'none', options: pictures('drag') } },
         ...(own ? [] : [{ setting: 'colour' }, { setting: 'size' }, { setting: 'speed' }, { setting: 'much' }]),
-        ...(why ? [] : [{ label: 'Preview', hint: 'At the side of the screen nearest to the pointer', buttons: [{ label: 'Sending', op: 'sending' }, { label: 'Receiving', op: 'receiving' }, { label: 'Dragging', op: 'dragging' }] }]),
+        ...(why ? [] : [{ label: 'Xem trước', hint: 'Tại mép màn hình gần con trỏ nhất', buttons: [{ label: 'Gửi tệp', op: 'sending' }, { label: 'Nhận tệp', op: 'receiving' }, { label: 'Kéo tệp', op: 'dragging' }] }]),
       ],
     };
   };

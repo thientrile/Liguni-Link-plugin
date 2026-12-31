@@ -36,9 +36,9 @@ class Board {
   async run(id, itemId) {
     const p = this.page(), x = p && p.id === id && p.items.find((y) => y.id === itemId);
     if (!x || x.k !== 'action') return '';
-    if (!this.ctx.actions) return 'TwinDesk doesn’t give this plugin the Deck’s actions';
+    if (!this.ctx.actions) return 'TwinDesk không cung cấp thao tác Deck cho tiện ích này';
     const r = await this.ctx.actions.run({ id: x.action, args: x.args });
-    return r && r.ok === false ? r.why || 'It didn’t work' : '';
+    return r && r.ok === false ? r.why || 'Thao tác thất bại' : '';
   }
   async bright(v, id) { await this.ctx.computer.brightness.set(Math.min(1, Math.max(0.02, Number(v) || 0)), id ? String(id) : undefined); }
 

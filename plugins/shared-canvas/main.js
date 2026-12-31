@@ -131,7 +131,7 @@ exports.activate = (ctx) => {
 
   // ---- what a page may do, here and on a phone ----
   const me = () => String(ctx.system.id() || '');
-  const change = (m) => { const b = store.setMeta(m); if (!b) throw new Error('That couldn’t be saved.'); say('meta', b.meta); tell(); return b.meta; };
+  const change = (m) => { const b = store.setMeta(m); if (!b) throw new Error('Không thể lưu.'); say('meta', b.meta); tell(); return b.meta; };
   const uploads = new Map(); // an image on its way from a page: id → {parts, size, at}
   const ops = {
     // What is on a board, or only what changed since rev.
@@ -143,7 +143,7 @@ exports.activate = (ctx) => {
     },
     new: (a) => {
       const l = store.list();
-      if (l.length >= MAX_BOARDS) throw new Error(`There are ${MAX_BOARDS} boards, the most there can be. Delete one first.`);
+      if (l.length >= MAX_BOARDS) throw new Error(`Đã đạt giới hạn ${MAX_BOARDS} bảng. Hãy xóa một bảng trước.`);
       const at = Date.now();
       return change({ id: crypto.randomBytes(8).toString('hex'), title: a.title ? cleanTitle(a.title) : `Board ${l.length + 1}`, at, by: me(), createdAt: at, deleted: false });
     },
@@ -153,13 +153,13 @@ exports.activate = (ctx) => {
     // An image from a page, in parts; its name is the SHA-1 of all of it.
     addFile: (a) => {
       const key = String(a.key || '').slice(0, 60), size = Number(a.size);
-      if (!key || !(size > 0) || size > MAX_FILE || typeof a.data !== 'string') throw new Error('This image is too large.');
+      if (!key || !(size > 0) || size > MAX_FILE || typeof a.data !== 'string') throw new Error('Ảnh quá lớn.');
       for (const [k, u] of uploads) if (Date.now() - u.at > 60000 || (uploads.size > 8 && k !== key)) uploads.delete(k);
       const u = Number(a.from) === 0 ? { parts: [], got: 0 } : uploads.get(key);
-      if (!u || u.got !== Number(a.from)) throw new Error('The image didn’t arrive whole. Add it again.');
+      if (!u || u.got !== Number(a.from)) throw new Error('Ảnh nhận được không đầy đủ. Hãy thêm lại ảnh.');
       const x = Buffer.from(a.data, 'base64');
       u.parts.push(x); u.got += x.length; u.at = Date.now(); uploads.set(key, u);
-      if (u.got > size) { uploads.delete(key); throw new Error('The image didn’t arrive whole. Add it again.'); }
+      if (u.got > size) { uploads.delete(key); throw new Error('Ảnh nhận được không đầy đủ. Hãy thêm lại ảnh.'); }
       if (u.got < size) return { more: true };
       uploads.delete(key);
       return { id: store.addFile(Buffer.concat(u.parts)) };
@@ -183,20 +183,20 @@ exports.activate = (ctx) => {
   ctx.handle('out', async (a) => {
     a = obj(a);
     const had = Number(a.from) === 0 ? [] : outs.get('x');
-    if (!had || typeof a.data !== 'string') throw new Error('That didn’t work. Try again.');
+    if (!had || typeof a.data !== 'string') throw new Error('Thao tác không thành công. Hãy thử lại.');
     had.push(Buffer.from(a.data, 'base64')); outs.set('x', had);
     if (a.more) return { more: true };
     outs.delete('x');
     const b = Buffer.concat(had);
     if (a.to === 'copy') {
-      if (!ctx.clipboard) throw new Error('Copying needs TwinDesk’s clipboard, which isn’t available here. Save it instead.');
+      if (!ctx.clipboard) throw new Error('Bảng tạm TwinDesk không có sẵn ở đây. Hãy lưu ảnh.');
       const { clipboard, nativeImage } = require('electron'), img = nativeImage.createFromBuffer(b);
-      if (img.isEmpty()) throw new Error('That picture couldn’t be made.');
+      if (img.isEmpty()) throw new Error('Không tạo được ảnh.');
       clipboard.writeImage(img);
       return { copied: true };
     }
     const ext = { png: '.png', svg: '.svg', excalidraw: '.excalidraw' }[a.kind];
-    if (!ext) throw new Error('That kind of file can’t be saved.');
+    if (!ext) throw new Error('Không lưu được loại tệp này.');
     const folder = path.join(dir, 'exports');
     fs.mkdirSync(folder, { recursive: true });
     const file = path.join(folder, fileName(a.title, ext));
@@ -206,8 +206,8 @@ exports.activate = (ctx) => {
   });
   // A picture of this computer's screen, once the person allowed it: TwinDesk asks, not this plugin.
   ctx.handle('screen', async () => {
-    if (!ctx.screen) throw new Error('This needs TwinDesk 3.5 or later.');
-    const p = await ctx.screen.capture({ why: 'To put a picture of your screen on the board', format: 'jpeg', quality: 88, maxSide: 2400, maxBytes: 4 * 1024 * 1024 });
+    if (!ctx.screen) throw new Error('Cần TwinDesk 3.5 trở lên.');
+    const p = await ctx.screen.capture({ why: 'Để thêm ảnh chụp màn hình của bạn lên bảng', format: 'jpeg', quality: 88, maxSide: 2400, maxBytes: 4 * 1024 * 1024 });
     return { id: store.addFile(p.data), width: p.width, height: p.height };
   });
 

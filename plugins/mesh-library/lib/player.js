@@ -65,14 +65,14 @@ class Player {
     if (m.key) return void this.do({ do: m.key, to: m.to }); // the keyboard's media keys, the system's controls
     if (m.seq !== this.seq) return; // the song before
     if (m.e === 'time') { this.wait = m.wait === true; this.s.pos = between(m.pos, 0, 1e6, 0); this.at = Date.now(); if (m.len > 0 && Math.abs(m.len - this.len) > 0.5) this.len = m.len; if (this.s.pos > 1) { this.bad = 0; this.note = ''; } if (this.isFilm && Date.now() - this.noted > 45000) this._seen(); this._told(); } else if (m.e === 'ended') { if (this.isFilm) { this.s.pos = this.len; this.s.playing = false; this._seen(); this.s.playing = true; } this._next(true); }
-    else if (m.e === 'cannot') { this.note = `“${this.row ? this.row.t : 'A film'}”: ${String(m.why || 'it can’t be played').slice(0, 200)}`; this.ctx.log(this.note); this.s.playing = false; this._told(); }
+    else if (m.e === 'cannot') { this.note = `“${this.row ? this.row.t : 'Phim'}”: ${String(m.why || 'không phát được').slice(0, 200)}`; this.ctx.log(this.note); this.s.playing = false; this._told(); }
     else if (m.e === 'error') this._failed();
   }
   async _failed() {
     const seq = this.seq, there = await this.there(this.id).catch(() => false);
     if (seq !== this.seq || this.off) return;
     if (there && !this.conv) return this._load(this.s.pos, true); // this player can't read it: made into another kind
-    this.note = `“${this.row ? this.row.t : 'A song'}” couldn’t be played: ${there ? 'its file can’t be read' : 'no computer that has it is connected'}.`;
+    this.note = `“${this.row ? this.row.t : 'Bài hát'}” không phát được: ${there ? 'Không đọc được tệp' : 'Chưa kết nối với máy tính nào có tệp'}.`;
     this.ctx.log(this.note);
     if (++this.bad >= Math.min(5, this.s.ids.length)) { this.s.playing = false; this.bad = 0; return this._told(); }
     this._next(true, true);
@@ -120,7 +120,7 @@ class Player {
     const s = this.s, q = () => { this.qv = (this.qv || 0) + 1; };
     if (a.do === 'play') {
       const l = ids(a.ids);
-      if (!l.length) throw new Error('There is nothing to play.');
+      if (!l.length) throw new Error('Chưa có nội dung để phát.');
       Object.assign(s, { ids: l, i: between(a.at, 0, l.length - 1, 0) | 0, playing: a.paused !== true }); if (typeof a.mix === 'boolean') s.mix = a.mix; s.was = s.mix ? unmixed(l, a.order) : null;
       this._seen(); this.bad = 0; this.note = ''; q(); this._load(a.pos === undefined ? null : between(a.pos, 0, 1e6, 0));
     } else if (a.do === 'toggle') this.do({ do: s.playing ? 'pause' : 'resume' });
@@ -132,7 +132,7 @@ class Player {
       this._told();
     } else if (a.do === 'rep') { if (['off', 'all', 'one'].includes(a.how)) s.rep = a.how; this._ahead(); this._told(); } else if (a.do === 'go') { if (!(a.to >= 0 && a.to < s.ids.length)) return this.state(); this._seen(); s.i = a.to | 0; s.playing = true; this._load(); } else if (a.do === 'add') {
       const l = ids(a.ids), empty = !s.ids.length;
-      if (s.ids.length + l.length > MAX) throw new Error(`The queue holds ${MAX.toLocaleString('en')} songs at most.`);
+      if (s.ids.length + l.length > MAX) throw new Error(`Hàng đợi chứa tối đa ${MAX.toLocaleString('vi-VN')} bài hát.`);
       const to = a.next ? s.i + 1 : Number.isInteger(a.at) ? between(a.at, empty ? 0 : s.i + 1, s.ids.length, s.ids.length) : s.ids.length; // never before what plays
       s.ids.splice(to, 0, ...l); if (s.was) s.was.splice(a.next ? s.was.indexOf(this.id) + 1 : s.was.length, 0, ...l); q(); if (empty && l.length) this._name(); this._ahead(); this._told();
     } else if (a.do === 'shift') { // to: the place it has then

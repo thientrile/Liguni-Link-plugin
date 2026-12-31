@@ -80,7 +80,7 @@ function fresh(type, x, y) {
 }
 function add(c) {
   if (!doc) return;
-  if (here().length >= D.max) { say(`Up to ${D.max} controls`, true); return; }
+  if (here().length >= D.max) { say(`Tối đa ${D.max} nút điều khiển`, true); return; }
   change(() => { here().push(c); sel = here().length - 1; });
   select(sel);
 }
@@ -100,10 +100,10 @@ function remove() {
 const root = el('div', { className: 'tdkm-ed' });
 const over = el('div', { className: 'tdkm-over' });
 over.setAttribute('role', 'group');
-over.setAttribute('aria-label', 'Controls on the picture');
+over.setAttribute('aria-label', 'Điều khiển trên hình ảnh điện thoại');
 const panel = el('div', { className: 'tdkm-panel' });
 panel.setAttribute('role', 'region');
-panel.setAttribute('aria-label', 'Key mapping');
+panel.setAttribute('aria-label', 'Gán phím');
 const showBtn = button('Show the panel', () => { hidden = false; place(); }, 'tdkm-show');
 root.append(over, panel, showBtn);
 layer.root.append(root);
@@ -177,7 +177,7 @@ function drawItems() {
     }
     if (own && c.type !== 'tap') box.append(at(el('div', { className: 'tdkm-tag' }, [icon(c.type)]), 14, 13));
     if (on && len) {
-      const a = rad('angle' in c ? c.angle : -45), h = at(el('div', { className: 'tdkm-handle', title: 'Size' }), c[len] * P.s * Math.cos(a), c[len] * P.s * Math.sin(a));
+      const a = rad('angle' in c ? c.angle : -45), h = at(el('div', { className: 'tdkm-handle', title: 'Kích thước' }), c[len] * P.s * Math.cos(a), c[len] * P.s * Math.sin(a));
       h.dataset.drag = 'size';
       box.append(h);
     }
@@ -271,7 +271,7 @@ function menuFor(x, y) {
   openMenu(x, y, [
     ...k.keys.slice(0, 5).map(([n, what]) => [c[n] ? `Change ${what.toLowerCase()} (${label(c[n])})` : `Set ${what.toLowerCase()}`, () => hear(n)]),
     ['More options', () => { hidden = false; place(); drawPanel(); const f = panel.querySelector('.tdkm-opts input, .tdkm-opts select, .tdkm-opts button'); if (f) f.focus(); }],
-    ['Duplicate', duplicate], ['Delete', remove, 'danger'],
+    ['Nhân bản', duplicate], ['Xóa', remove, 'danger'],
   ]);
 }
 let asking = null;
@@ -287,7 +287,7 @@ function ask(text, answers) {
 let then = null; // after a save that went well
 function safe(fn) { // what would lose changes
   if (!dirty()) { fn(); return; }
-  ask('Save the changes first?', [['Discard', fn, 'danger'], ['Keep editing', () => {}], ['Save', () => { then = fn; save(); }, 'primary']]);
+  ask('Lưu thay đổi trước?', [['Bỏ thay đổi', fn, 'danger'], ['Tiếp tục chỉnh sửa', () => {}], ['Lưu', () => { then = fn; save(); }, 'primary']]);
 }
 const close = () => safe(() => send('close'));
 const save = () => { if (doc) send('save', { id, scheme: doc }); };
@@ -398,33 +398,33 @@ panel.append(head, body, foot);
 let undoB, redoB, saveB, resetB;
 
 function drawHead() {
-  undoB = iconButton('undo', 'Undo (Ctrl+Z)', undo);
-  redoB = iconButton('redo', 'Redo (Ctrl+Y)', redo);
-  const pickS = el('select', { title: 'Scheme' });
-  pickS.setAttribute('aria-label', 'Scheme');
-  pickS.append(el('option', { value: '', textContent: 'None: keys go to the phone' }));
-  const groups = [['This app', list.filter((x) => x.app === D.app && D.app)], ['For any app', list.filter((x) => !x.app)], ['Other apps', list.filter((x) => x.app && x.app !== D.app)]];
+  undoB = iconButton('undo', 'Hoàn tác (Ctrl+Z)', undo);
+  redoB = iconButton('redo', 'Làm lại (Ctrl+Y)', redo);
+  const pickS = el('select', { title: 'Bố cục' });
+  pickS.setAttribute('aria-label', 'Bố cục');
+  pickS.append(el('option', { value: '', textContent: 'Không dùng bố cục, phím được gửi tới điện thoại' }));
+  const groups = [['Ứng dụng này', list.filter((x) => x.app === D.app && D.app)], ['Dùng cho mọi ứng dụng', list.filter((x) => !x.app)], ['Ứng dụng khác', list.filter((x) => x.app && x.app !== D.app)]];
   for (const [text, l] of groups) if (l.length) pickS.append(el('optgroup', { label: text }, l.map((x) => el('option', { value: x.id, textContent: x.name }))));
   pickS.value = id;
   pickS.onchange = () => { const v = pickS.value; pickS.value = id; safe(() => send('choose', { id: v })); };
   const tools = [
-    iconButton('new', 'New scheme', (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, starts()); }),
-    ...(doc ? [iconButton('copy', 'Copy this scheme', () => safe(() => send('copy', { id }))), iconButton('rename', 'Rename', rename),
-      iconButton('delete', 'Delete this scheme', () => ask(`Delete ${doc.name}?`, [['Delete', () => send('delete', { id }), 'danger'], ['Cancel', () => {}]]))] : []),
-    iconButton('import', 'Import from a file', () => safe(() => send('import'))),
-    ...(doc ? [iconButton('export', 'Export to Downloads', () => safe(() => send('export', { id })))] : []),
-    iconButton('folder', 'Open the folder of schemes', () => send('folder')),
+    iconButton('new', 'Bố cục mới', (e) => { const r = e.currentTarget.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, starts()); }),
+    ...(doc ? [iconButton('copy', 'Sao chép bố cục này', () => safe(() => send('copy', { id }))), iconButton('rename', 'Đổi tên', rename),
+      iconButton('delete', 'Xóa bố cục này', () => ask(`Xóa ${doc.name}?`, [['Xóa', () => send('delete', { id }), 'danger'], ['Hủy', () => {}]]))] : []),
+    iconButton('import', 'Nhập từ tệp', () => safe(() => send('import'))),
+    ...(doc ? [iconButton('export', 'Xuất vào thư mục Tải xuống', () => safe(() => send('export', { id })))] : []),
+    iconButton('folder', 'Mở thư mục bố cục', () => send('folder')),
   ];
   head.replaceChildren(
-    el('div', { className: 'tdkm-row' }, [el('b', { textContent: 'Key mapping' }), el('span', { className: 'tdkm-gap' }), undoB, redoB, iconButton('hide', 'Hide the panel', () => { hidden = true; place(); }), iconButton('close', 'Close (Esc)', close)]),
+    el('div', { className: 'tdkm-row' }, [el('b', { textContent: 'Gán phím' }), el('span', { className: 'tdkm-gap' }), undoB, redoB, iconButton('hide', 'Ẩn bảng điều khiển', () => { hidden = true; place(); }), iconButton('close', 'Đóng (Esc)', close)]),
     pickS, el('div', { className: 'tdkm-row' }, tools), line,
   );
 }
-const starts = () => [['Empty', () => safe(() => send('new', { from: 'empty' }))], ...D.templates.map(([k, text]) => [text, () => safe(() => send('new', { from: k }))])];
+const starts = () => [['Trống', () => safe(() => send('new', { from: 'empty' }))], ...D.templates.map(([k, text]) => [text, () => safe(() => send('new', { from: k }))])];
 function rename() {
   const i = el('input', { type: 'text', maxLength: 60, value: doc.name });
   i.dataset.name = '1';
-  i.setAttribute('aria-label', 'Name');
+  i.setAttribute('aria-label', 'Tên');
   let over1 = false;
   const end = (ok) => { if (over1) return; over1 = true; const v = i.value.trim(); if (ok && v && v !== doc.name) send('rename', { id, name: v }); drawHead(); drawFoot(); };
   i.onkeydown = (e) => { if (e.key === 'Enter') end(true); };
@@ -451,27 +451,27 @@ function keyRow(c, [n, what]) {
   b.setAttribute('aria-label', `${what}: ${c[n] ? label(c[n]) : 'none'}. Change`);
   const more = selectOf([['', '…'], ...ELSE.map((k) => [k, label(k)])], '', (v) => { if (v) setKey(n, v); }, `${what}: mouse or controller`);
   more.className = 'tdkm-more';
-  more.title = 'Mouse, wheel or controller';
+  more.title = 'Chuột, con lăn hoặc tay cầm';
   const x = c[n] ? iconButton('close', `Clear ${what}`, () => setKey(n, '')) : el('span', { className: 'tdkm-ib' });
   return el('div', { className: 'tdkm-keyrow' }, [el('span', { textContent: what }), b, more, x]);
 }
 
 function stepRows(c) {
-  const kinds = { tap: 'Tap', down: 'Finger down', move: 'Move', up: 'Finger up', wait: 'Wait', key: 'Press a key' };
+  const kinds = { tap: 'Chạm', down: 'Đặt ngón tay', move: 'Di chuyển', up: 'Nhấc ngón tay', wait: 'Chờ', key: 'Bấm phím' };
   const make = (d, was) => { const s = { do: d }; for (const f of D.steps[d]) { if (f === 'at') { s.x = was && 'x' in was ? was.x : c.x; s.y = was && 'y' in was ? was.y : c.y; } else if (f === 'ms') s.ms = was && was.ms ? was.ms : d === 'move' ? 100 : 50; else if (f === 'finger') s.finger = (was && was.finger) || 1; else s.key = 'Space'; } return s; };
   const small = (v, lo, hi, title, set) => { const i = el('input', { type: 'number', min: lo, max: hi, value: v, title }); i.setAttribute('aria-label', title); i.onchange = () => { const n = Math.round(clamp(Number(i.value) || lo, lo, hi)); i.value = n; change(() => set(n)); }; return i; };
   const boards = Object.keys(D.labels).filter((k) => !/^(Mouse|Wheel|Pad(\d|L|R)|Ctrl$|Shift$|Alt$|Meta$)/.test(k));
   const rows = c.steps.map((s, i) => el('div', { className: 'tdkm-step' }, [
     el('b', { textContent: String(i + 1) }),
-    selectOf(Object.entries(kinds), s.do, (v) => { change(() => { c.steps[i] = make(v, s); }); drawPanel(); }, `Step ${i + 1}`),
-    'finger' in s ? small(s.finger, 1, 10, 'Which finger', (n) => { s.finger = n; }) : null,
-    'key' in s ? selectOf(boards.map((k) => [k, label(k)]), s.key, (v) => change(() => { s.key = v; }), 'Key') : null,
-    'ms' in s ? small(s.ms, 0, 10000, 'Milliseconds', (n) => { s.ms = n; }) : null,
+    selectOf(Object.entries(kinds), s.do, (v) => { change(() => { c.steps[i] = make(v, s); }); drawPanel(); }, `Bước ${i + 1}`),
+    'finger' in s ? small(s.finger, 1, 10, 'Ngón tay', (n) => { s.finger = n; }) : null,
+    'key' in s ? selectOf(boards.map((k) => [k, label(k)]), s.key, (v) => change(() => { s.key = v; }), 'Phím') : null,
+    'ms' in s ? small(s.ms, 0, 10000, 'Mili giây', (n) => { s.ms = n; }) : null,
     el('span', { className: 'tdkm-gap' }),
-    iconButton('close', `Remove step ${i + 1}`, () => { change(() => c.steps.splice(i, 1)); drawPanel(); }),
+    iconButton('close', `Xóa bước ${i + 1}`, () => { change(() => c.steps.splice(i, 1)); drawPanel(); }),
   ]));
-  return el('div', {}, [el('h4', { textContent: 'Steps' }), el('p', { className: 'tdkm-hint', textContent: 'Drag the numbers on the picture to where they touch.' }), ...rows,
-    c.steps.length < 100 ? button('Add a step', () => { change(() => c.steps.push(make('tap'))); drawPanel(); }) : null]);
+  return el('div', {}, [el('h4', { textContent: 'Các bước' }), el('p', { className: 'tdkm-hint', textContent: 'Kéo các số trên ảnh đến vị trí cần chạm.' }), ...rows,
+    c.steps.length < 100 ? button('Thêm bước', () => { change(() => c.steps.push(make('tap'))); drawPanel(); }) : null]);
 }
 
 function options(c) {
@@ -485,12 +485,12 @@ function options(c) {
     return el('label', { className: 'tdkm-check' }, [b, el('span', { textContent: f.label })]);
   });
   return el('div', { className: 'tdkm-opts' }, [
-    el('div', { className: 'tdkm-row' }, [icon(c.type), el('b', { textContent: k.label }), el('span', { className: 'tdkm-gap' }), button('Duplicate', duplicate), button('Delete', remove, 'danger')]),
+    el('div', { className: 'tdkm-row' }, [icon(c.type), el('b', { textContent: k.label }), el('span', { className: 'tdkm-gap' }), button('Nhân bản', duplicate), button('Xóa', remove, 'danger')]),
     el('p', { className: 'tdkm-hint', textContent: k.hint }),
     ...k.keys.map((x) => keyRow(c, x)),
-    c.type === 'dpad' ? button('Set all four, one after another', () => hear('up', ['left', 'down', 'right'])) : null,
+    c.type === 'dpad' ? button('Gán lần lượt cả bốn hướng', () => hear('up', ['left', 'down', 'right'])) : null,
     ...fields, k.steps ? stepRows(c) : null,
-    button('Back to the controls', () => select(-1)),
+    button('Quay lại danh sách điều khiển', () => select(-1)),
   ]);
 }
 
@@ -514,10 +514,10 @@ function tiles() {
     b.onpointercancel = () => { if (ghost) ghost.remove(); from = ghost = null; };
     return b;
   }));
-  const other = way === 'landscape' ? 'portrait' : 'landscape', turned = way === 'landscape' ? 'sideways' : 'upright';
+  const other = way === 'landscape' ? 'portrait' : 'landscape', turned = way === 'landscape' ? 'ngang' : 'dọc';
   return el('div', {}, [
-    el('h4', { textContent: 'Add controls' }), el('p', { className: 'tdkm-hint', textContent: `Drag one onto the picture, then press its key. These are for the picture held ${turned}: turn the phone or the app for the other way.` }), grid,
-    !here().length && doc[other].length ? button(`Start with the ${doc[other].length} controls of the other way`, () => { change(() => { doc[way] = JSON.parse(json(doc[other])); }); drawAll(); }) : null,
+    el('h4', { textContent: 'Thêm nút điều khiển' }), el('p', { className: 'tdkm-hint', textContent: `Kéo một nút lên ảnh rồi bấm phím cần gán. Các nút này dùng cho màn hình ${turned}. Hãy xoay điện thoại hoặc ứng dụng để đổi hướng.` }), grid,
+    !here().length && doc[other].length ? button(`Dùng ${doc[other].length} nút điều khiển từ hướng kia`, () => { change(() => { doc[way] = JSON.parse(json(doc[other])); }); drawAll(); }) : null,
   ]);
 }
 
@@ -525,17 +525,17 @@ function drawPanel() {
   const top = body.scrollTop, kind1 = body.dataset.of;
   const parts = [];
   if (!doc) {
-    parts.push(el('h4', { textContent: 'No keys for this app yet' }), el('p', { className: 'tdkm-hint', textContent: 'Start with an empty scheme or a general one, and move its controls onto the game’s buttons.' }),
+    parts.push(el('h4', { textContent: 'Chưa gán phím cho ứng dụng này' }), el('p', { className: 'tdkm-hint', textContent: 'Bắt đầu từ bố cục trống hoặc bố cục mẫu, rồi kéo các nút điều khiển đến vị trí nút trong trò chơi.' }),
       el('div', { className: 'tdkm-starts' }, starts().map(([text, fn]) => button(text, fn))));
   } else parts.push(cur() ? options(cur()) : tiles());
   const warn = el('div', { className: 'tdkm-warn' });
   warn.dataset.warn = '1';
   parts.push(warn);
   const show = el('input', { type: 'checkbox', checked: D.prefs.overlay }), strong = el('input', { type: 'range', min: 10, max: 100, step: 5, value: D.prefs.opacity });
-  strong.setAttribute('aria-label', 'How strongly the keys show');
+  strong.setAttribute('aria-label', 'Độ đậm của phím');
   show.onchange = strong.onchange = () => { D.prefs.overlay = show.checked; D.prefs.opacity = Number(strong.value); send('look', D.prefs); };
-  if (!cur()) parts.push(el('h4', { textContent: 'While playing' }), el('label', { className: 'tdkm-check' }, [show, el('span', { textContent: 'Show the keys on the picture' })]), opt('How strongly', strong),
-    el('p', { className: 'tdkm-hint', textContent: `Press ${D.typeLabel} to switch between playing and typing.${D.fingers === 1 ? ' This connection holds one finger at a time: for several, use wireless debugging or the cable.' : ''}` }), el('p', { className: 'tdkm-hint', textContent: D.rules }));
+  if (!cur()) parts.push(el('h4', { textContent: 'Khi chơi' }), el('label', { className: 'tdkm-check' }, [show, el('span', { textContent: 'Hiện phím trên hình ảnh điện thoại' })]), opt('Độ đậm', strong),
+    el('p', { className: 'tdkm-hint', textContent: `Bấm ${D.typeLabel} để chuyển giữa chơi và nhập văn bản.${D.fingers === 1 ? ' Kết nối này chỉ hỗ trợ một ngón mỗi lần. Dùng gỡ lỗi không dây hoặc cáp để dùng nhiều ngón.' : ''}` }), el('p', { className: 'tdkm-hint', textContent: D.rules }));
   body.replaceChildren(...parts);
   body.dataset.of = cur() ? `${sel}` : '';
   if (kind1 === body.dataset.of) body.scrollTop = top; else body.scrollTop = 0;
@@ -545,12 +545,12 @@ function drawWarn() {
   const w = body.querySelector('[data-warn]');
   if (!w) return;
   const none = here().filter((c) => kind(c).keys.every(([n]) => !c[n]) && !c.stick && c.type !== 'edge').length;
-  w.replaceChildren(...clashes().map((x) => el('p', { textContent: x.text })), ...(none ? [el('p', { textContent: none === 1 ? 'One control has no key yet' : `${none} controls have no key yet` })] : []));
+  w.replaceChildren(...clashes().map((x) => el('p', { textContent: x.text })), ...(none ? [el('p', { textContent: none === 1 ? 'Một nút chưa được gán phím' : `${none} nút chưa được gán phím` })] : []));
 }
 function drawFoot() {
-  resetB = button('Reset', () => { change(() => { doc = JSON.parse(kept); }); select(-1); }, 'danger');
-  resetB.title = 'Back to what was saved';
-  saveB = button('Save', save, 'primary');
+  resetB = button('Đặt lại', () => { change(() => { doc = JSON.parse(kept); }); select(-1); }, 'danger');
+  resetB.title = 'Trở về bố cục đã lưu';
+  saveB = button('Lưu', save, 'primary');
   foot.replaceChildren(resetB, saveB);
   drawState();
 }
@@ -571,7 +571,7 @@ function take(m) {
   else if (m.saved) { doc = m.scheme; kept = json(doc); }
   else { id = m.id; doc = m.scheme; kept = doc ? json(doc) : ''; undos = []; redos = []; same = ''; sel = -1; stopHearing(); }
   drawHead(); drawFoot(); drawAll();
-  say(m.saved ? 'Saved' : m.say, m.bad);
+  say(m.saved ? 'Đã lưu' : m.say, m.bad);
   if (m.saved && then) { const f = then; then = null; f(); } else if (m.bad) then = null;
 }
 layer.on('message', (m) => { if (m.t === 'state') take(m); else if (m.t === 'close?') close(); });

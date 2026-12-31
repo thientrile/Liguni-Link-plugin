@@ -7,15 +7,15 @@ const fs = require('fs');
 const path = require('path');
 const { SIDES, Usage } = require('./args.js');
 
-const refuse = (why, exit = 1) => { throw Object.assign(new Error(why), { exit }); };
+const refuse = (why, exit = 1, vi) => { throw Object.assign(new Error(why), { exit, vi }); };
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const OS = { mac: 'Mac', win: 'Windows', linux: 'Linux', android: 'Android', ios: 'iPhone' };
 // Names and notifications come from other devices: nothing in them may steer the terminal.
 const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ' ');
 const yes = (v) => (/^(on|yes|true|1)$/i.test(v) ? true : /^(off|no|false|0)$/i.test(v) ? false : null);
 const onOff = (v) => (v === true ? 'on' : v === false ? 'off' : v === '' ? 'none' : String(v));
-const seconds = (v, d) => { if (v === undefined) return d; const n = Number(v); if (!(n >= 0 && n <= 3600) || v === '') throw new Usage('--wait: seconds, 0 to 3600'); return n; };
-const only = (args, n) => { if (args.length > n) throw new Usage(`Too many words: ${args.slice(n).join(' ')}. Put quotes around a name with spaces`); };
+const seconds = (v, d) => { if (v === undefined) return d; const n = Number(v); if (!(n >= 0 && n <= 3600) || v === '') throw new Usage('--wait: seconds, 0 to 3600', '--wait nhận số giây từ 0 đến 3600'); return n; };
+const only = (args, n) => { if (args.length > n) throw new Usage(`Too many words: ${args.slice(n).join(' ')}. Put quotes around a name with spaces`, `Thừa đối số: ${args.slice(n).join(' ')}. Đặt tên có dấu cách trong dấu ngoặc kép`); };
 
 function table(rows) {
   const wide = [];
@@ -30,8 +30,8 @@ function pick(list, given) {
   const named = hit.length ? hit : list.filter((d) => d.name.toLowerCase() === q);
   const some = named.length ? named : list.filter((d) => q && d.name.toLowerCase().startsWith(q));
   if (some.length === 1) return some[0];
-  if (!some.length) refuse(`No device "${given}". See twindesk devices`);
-  return refuse(`"${given}" is more than one device: ${some.map((d) => `${d.name} (${d.id})`).join(', ')}. Use its id`);
+  if (!some.length) refuse(`No device "${given}". See twindesk devices`, 1, `Không có thiết bị "${given}". Xem twindesk devices`);
+  return refuse(`"${given}" is more than one device: ${some.map((d) => `${d.name} (${d.id})`).join(', ')}. Use its id`, 1, `Có nhiều thiết bị khớp với "${given}". Dùng mã định danh của thiết bị: ${some.map((d) => `${d.name} (${d.id})`).join(', ')}`);
 }
 const device = async (t, given) => pick(await t.api.call('devices'), given);
 
@@ -60,7 +60,7 @@ function valueOf(s, given) {
   if (s.type === 'select') { const o = s.options.find((x) => onOff(x).toLowerCase() === given.toLowerCase()); return o === undefined ? bad() : o; }
   return /^none$/i.test(given) ? '' : /^#[0-9a-f]{6}$/i.test(given) ? given.toLowerCase() : bad();
 }
-const find = (list, name) => list.find((s) => s.path.toLowerCase() === name.toLowerCase()) || refuse(`No setting "${name}" here. See twindesk settings list`);
+const find = (list, name) => list.find((s) => s.path.toLowerCase() === name.toLowerCase()) || refuse(`No setting "${name}" here. See twindesk settings list`, 1, `Không có cài đặt "${name}". Xem twindesk settings list`);
 async function put(t, s, v) {
   const r = await t.api.call('set', s.path, v);
   if (!r.ok) refuse(`${s.path}: ${r.why}`);
@@ -80,7 +80,7 @@ async function group(t, kind) {
   const here = Object.entries(GROUPS[kind]).map(([n, p]) => { const s = list.find((x) => x.path === p); return s ? { name: n, ...s } : null; }).filter(Boolean);
   if (!name) return show(t, here);
   if (!Object.hasOwn(GROUPS[kind], name)) throw new Usage(`${kind}: ${here.map((s) => s.name).join(', ')}`);
-  const s = here.find((x) => x.name === name) || refuse(`${OS[t.info.os]} has no ${kind} ${name}`);
+  const s = here.find((x) => x.name === name) || refuse(`${OS[t.info.os]} has no ${kind} ${name}`, 1, `${OS[t.info.os]} không có cài đặt ${kind} ${name}`);
   return value === undefined ? t.out({ path: s.path, value: s.value }, () => onOff(s.value)) : change(t, s, value);
 }
 
@@ -103,7 +103,7 @@ async function many(t, wanted) {
     }
   });
   for (const x of left) t.note(`${x.path}: ${x.why}`);
-  t.later({ changed: done, left }, done.length ? `Changed: ${done.join(', ')}` : 'Nothing to change');
+  t.later({ changed: done, left }, done.length ? `Đã sửa ${done.join(', ')}` : 'Không có gì để sửa');
   return left.length ? 1 : 0;
 }
 
@@ -135,7 +135,7 @@ async function settings(t) {
     const o = { twindesk: 'settings', version: 1, os: t.info.os, settings: Object.fromEntries(list.map((s) => [s.path, s.value])) };
     if (!rest[0] || rest[0] === '-') return t.print(JSON.stringify(o, null, 2));
     fs.writeFileSync(path.resolve(rest[0]), JSON.stringify(o, null, 2) + '\n');
-    return t.out({ file: path.resolve(rest[0]) }, () => `Written to ${path.resolve(rest[0])}`);
+    return t.out({ file: path.resolve(rest[0]) }, () => `Đã ghi vào ${path.resolve(rest[0])}`);
   }
   if (what === 'import') {
     if (rest.length !== 1) throw new Usage('settings import <file>');
@@ -149,16 +149,16 @@ async function settings(t) {
     }
     return many(t, wanted);
   }
-  throw new Usage(`settings has no "${what}"`);
+  throw new Usage(`settings has no "${what}"`, `Lệnh settings không có thao tác "${what}"`);
 }
 
 // ---- devices ----
 
-const how = (d) => (d.connected ? 'connected' : d.nearby ? 'nearby' : d.paired ? 'not connected' : d.via ? 'through another device' : '');
+const how = (d) => (d.connected ? 'đã kết nối' : d.nearby ? 'ở gần' : d.paired ? 'chưa kết nối' : d.via ? 'qua thiết bị khác' : '');
 async function devices(t) {
   only(t.args, 0);
   const list = await t.api.call('devices');
-  t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d) + (d.paired ? '' : ', not paired'), d.id])) : 'No devices yet. Pair one in TwinDesk'));
+  t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d) + (d.paired ? '' : ', chưa ghép đôi'), d.id])) : 'Chưa có thiết bị. Hãy ghép đôi trong TwinDesk'));
 }
 async function until(fn, secs) { const end = Date.now() + secs * 1000; for (;;) { const v = await fn(); if (v || Date.now() >= end) return v; await pause(300); } }
 
@@ -168,22 +168,22 @@ async function connect(t) {
   const d = await device(t, t.args[0]);
   await t.api.call('connect', d.id);
   const up = await until(async () => (await t.api.call('devices')).some((x) => x.id === d.id && x.connected), wait);
-  if (!up && wait) refuse(`${d.name || d.id} didn’t connect in ${wait} seconds`);
-  t.out({ id: d.id, connected: !!up }, () => (up ? `${d.name || d.id} is connected` : `Asked ${d.name || d.id}`));
+  if (!up && wait) refuse(`${d.name || d.id} didn’t connect in ${wait} seconds`, 1, `Không kết nối được với ${d.name || d.id} trong ${wait} giây`);
+  t.out({ id: d.id, connected: !!up }, () => (up ? `Đã kết nối với ${d.name || d.id}` : `Đã gửi yêu cầu đến ${d.name || d.id}`));
 }
 async function disconnect(t) {
   only(t.args, 1);
   const up = (await t.api.call('devices')).filter((d) => d.connected);
   const d = t.args[0] ? await device(t, t.args[0]) : up.length === 1 ? up[0] : refuse(up.length ? `Which one? ${up.map((x) => x.name).join(', ')}` : 'Nothing is connected');
   await t.api.call('disconnect', d.id);
-  t.out({ id: d.id, connected: false }, () => `${d.name || d.id} is disconnected`);
+  t.out({ id: d.id, connected: false }, () => `Đã ngắt kết nối với ${d.name || d.id}`);
 }
 
 // ---- layouts ----
 
 const WORDS = { above: 'top', up: 'top', over: 'top', below: 'bottom', down: 'bottom', under: 'bottom' };
 const sideOf = (w) => { const s = String(w || '').toLowerCase(); return WORDS[s] || (SIDES.includes(s) ? s : ''); };
-const pair = (v, what) => { const m = /^(-?\d+),(-?\d+)$/.exec(v); if (!m) throw new Usage(`${what}: two whole numbers, as 1,-2`); return { x: Number(m[1]), y: Number(m[2]) }; };
+const pair = (v, what) => { const m = /^(-?\d+),(-?\d+)$/.exec(v); if (!m) throw new Usage(`${what}: two whole numbers, as 1,-2`, `${what} cần hai số nguyên, ví dụ 1,-2`); return { x: Number(m[1]), y: Number(m[2]) }; };
 const box = (list) => { const x = Math.min(...list.map((m) => m.x)), y = Math.min(...list.map((m) => m.y)); return { x, y, w: Math.max(...list.map((m) => m.x + m.width)) - x, h: Math.max(...list.map((m) => m.y + m.height)) - y }; };
 
 async function whole(t) {
@@ -194,11 +194,11 @@ async function whole(t) {
   return { multi: true, self: t.info.id, cells: l.cells.map((c) => ({ id: c.id, name: name(c.id), x: c.x, y: c.y })), arranged: map.arranged, skip: map.skip, positions: map.positions, monitors: map.monitors.map((m) => ({ ...m, name: name(m.device) })) };
 }
 function draw(w) {
-  if (!w.multi) return w.side ? `The other computer is ${{ left: 'on the left', right: 'on the right', top: 'above', bottom: 'below' }[w.side]}${w.along === null ? '' : `, ${w.along} along`}` : 'No side was picked yet';
+  if (!w.multi) return w.side ? `Máy kia ở ${{ left: 'bên trái', right: 'bên phải', top: 'bên trên', bottom: 'bên dưới' }[w.side]}${w.along === null ? '' : `, lệch ${w.along} px`}` : 'Chưa chọn cạnh màn hình';
   const xs = [...new Set(w.cells.map((c) => c.x))].sort((a, b) => a - b), ys = [...new Set(w.cells.map((c) => c.y))].sort((a, b) => a - b);
   const cell = (x, y) => { const c = w.cells.find((k) => k.x === x && k.y === y); return c ? `[${c.name}${c.id === w.self ? ' *' : ''}]` : ''; };
-  return [table(ys.map((y) => xs.map((x) => cell(x, y)))), '* this computer', '', `Monitors, ${w.arranged ? 'where you put them' : 'lined up from the grid'}`, table(w.monitors.map((m) => [m.name, m.id, `${m.width} x ${m.height}`, `at ${m.x},${m.y}`])),
-    w.skip ? 'The pointer passes devices that are away' : 'The pointer stops at devices that are away'].join('\n');
+  return [table(ys.map((y) => xs.map((x) => cell(x, y)))), '* máy tính này', '', `Màn hình (${w.arranged ? 'theo vị trí bạn đặt' : 'xếp theo lưới'})`, table(w.monitors.map((m) => [m.name, m.id, `${m.width} x ${m.height}`, `tại ${m.x},${m.y}`])),
+    w.skip ? 'Con trỏ bỏ qua thiết bị đã ngắt kết nối' : 'Con trỏ dừng ở thiết bị đã ngắt kết nối'].join('\n');
 }
 const tell = async (t) => { const w = await whole(t); t.later(w, draw(w)); };
 const moved = (r) => (r && r.ok ? r : refuse((r && { disconnected: 'Every device has to be next to another', cells: 'That isn’t a layout' }[r.why]) || (r && r.why) || 'TwinDesk didn’t take it'));
@@ -207,12 +207,12 @@ const moved = (r) => (r && r.ok ? r : refuse((r && { disconnected: 'Every device
 // someone arranged it (or with --offset).
 async function place(t, words) {
   const { offset, cell, at } = t.opts;
-  if ([offset, cell, at].filter((x) => x !== undefined).length > 1) throw new Usage('One of --offset, --cell and --at');
-  if (offset !== undefined && !/^-?\d{1,5}$/.test(offset)) throw new Usage('--offset: a whole number of pixels');
+  if ([offset, cell, at].filter((x) => x !== undefined).length > 1) throw new Usage('One of --offset, --cell and --at', 'Chỉ dùng một trong ba tùy chọn --offset, --cell và --at');
+  if (offset !== undefined && !/^-?\d{1,5}$/.test(offset)) throw new Usage('--offset: a whole number of pixels', '--offset nhận số điểm ảnh nguyên');
   const w = [...words];
   let who = '', side = '', by = 'this';
   if (w.length && !(sideOf(w[0]) && w.length !== 2) && !(w.length >= 2 && sideOf(w[0]) && /^of$/i.test(w[1]))) who = w.shift();
-  if (w.length) { side = sideOf(w.shift()); if (!side) throw new Usage(`Sides: ${SIDES.join(', ')}`); }
+  if (w.length) { side = sideOf(w.shift()); if (!side) throw new Usage(`Sides: ${SIDES.join(', ')}`, `Các cạnh hợp lệ: ${SIDES.join(', ')}`); }
   if (w.length && /^of$/i.test(w[0])) { w.shift(); if (!w.length) throw new Usage('of which device?'); by = w.shift(); }
   if (w.length || (!side && !cell && !at) || (side && (cell || at))) throw new Usage('layout set [device] <side> [of <device>], or layout set <device> --cell x,y');
 
@@ -233,7 +233,7 @@ async function place(t, words) {
   if (cell) { moved(await t.api.call('layout.move', { id, cell: pair(cell, '--cell') })); return tell(t); }
   if (at) { moved(await t.api.call('layout.move', { id, ...pair(at, '--at'), snap: 0 })); return tell(t); }
   const to = idOf(by);
-  if (to === id) throw new Usage('A device can’t be next to itself');
+  if (to === id) throw new Usage('A device can’t be next to itself', 'Hãy chọn hai thiết bị khác nhau');
   if (!l.arranged && offset === undefined) {
     const c = l.cells.find((x) => x.id === to), [dx, dy] = { left: [-1, 0], right: [1, 0], top: [0, -1], bottom: [0, 1] }[side];
     moved(await t.api.call('layout.move', { id, cell: { x: c.x + dx, y: c.y + dy } }));
@@ -244,7 +244,7 @@ async function place(t, words) {
   moved(await t.api.call('layout.move', { id, ...spot, ...(offset === undefined ? {} : { snap: 0 }) }));
   if (offset !== undefined) {
     const now = (await whole(t)).monitors, x = box(now.filter((m) => m.device === id)), y = box(now.filter((m) => m.device === to));
-    if (x.x - y.x !== spot.x - b.x || x.y - y.y !== spot.y - b.y) t.note('Not exactly there: another device is in the way');
+    if (x.x - y.x !== spot.x - b.x || x.y - y.y !== spot.y - b.y) t.note('Not exactly there: another device is in the way', 'Không đặt được đúng vị trí vì vướng thiết bị khác');
   }
   return tell(t);
 }
@@ -255,11 +255,11 @@ function saved(t) {
   try { v = JSON.parse(fs.readFileSync(savedFile(t), 'utf8')); } catch (e) { if (e.code !== 'ENOENT') refuse(`Your saved layouts can’t be read: ${savedFile(t)} is damaged`, 4); }
   return new Map(Object.entries(v && typeof v === 'object' ? v : {}));
 }
-const nameOf = (rest) => { if (rest.length !== 1 || !rest[0].trim() || rest[0].length > 60) throw new Usage('One name, up to 60 letters'); return rest[0].trim(); };
+const nameOf = (rest) => { if (rest.length !== 1 || !rest[0].trim() || rest[0].length > 60) throw new Usage('One name, up to 60 letters', 'Nhập một tên dài tối đa 60 ký tự'); return rest[0].trim(); };
 const keep = (t, change) => require('./offline.js').locked(t.dir, async () => { const all = saved(t); change(all); require('./offline.js').writeWhole(savedFile(t), JSON.stringify(Object.fromEntries(all), null, 2)); });
 
 async function restore(t, name) {
-  const s = saved(t).get(name) || refuse(`No layout "${name}". See twindesk layout list`);
+  const s = saved(t).get(name) || refuse(`No layout "${name}". See twindesk layout list`, 1, `Không có bố cục "${name}". Xem twindesk layout list`);
   if (s.multi !== t.info.multi) refuse(`"${name}" was saved ${s.multi ? 'in Multi-device' : 'one-to-one'}`);
   if (!s.multi) { moved(s.along === null ? await t.api.call('layout.set', { side: s.side }) : await t.api.call('layout.move', { side: s.side, along: s.along })); return tell(t); }
   let off = [];
@@ -268,7 +268,7 @@ async function restore(t, name) {
     const gone = s.cells.filter((c) => !here.has(c.id));
     if (gone.length) t.note(`Not here any more: ${gone.map((c) => clean(c.name || c.id)).join(', ')}`);
     const cells = s.cells.filter((c) => here.has(c.id)).map(({ id, x, y }) => ({ id, x, y }));
-    if (cells.length < 2) refuse('Too few of its devices are left');
+    if (cells.length < 2) refuse('Too few of its devices are left', 1, 'Không còn đủ thiết bị trong bố cục này');
     // Those that came since stay: where one is in the way, everything moves one row below.
     moved(await t.api.call('layout.set', { cells: clear(cells, now.cells.filter((c) => !cells.some((k) => k.id === c.id))) }));
     if (s.skip !== now.skip) moved(await t.api.call('layout.move', { skip: s.skip }));
@@ -300,7 +300,7 @@ async function layout(t) {
   if (what === 'show') { only(rest, 0); const w = await whole(t); return t.out(w, () => draw(w)); }
   if (what === 'set') return place(t, rest);
   if (what === 'reset' || what === 'skip') {
-    if (!t.info.multi) refuse('Only in Multi-device');
+    if (!t.info.multi) refuse('Only in Multi-device', 1, 'Chỉ dùng được trong chế độ nhiều thiết bị');
     const on = what === 'skip' ? yes(rest[0] || '') : null;
     if (what === 'skip' ? on === null || rest.length !== 1 : rest.length) throw new Usage('layout reset, or layout skip on|off');
     moved(await t.api.call('layout.move', what === 'skip' ? { skip: on } : { reset: true }));
@@ -309,31 +309,31 @@ async function layout(t) {
   if (what === 'list') {
     only(rest, 0);
     const all = [...saved(t)].map(([name, s]) => ({ name, multi: s.multi, devices: s.multi ? s.cells.length : 2, saved: s.saved }));
-    return t.out(all, () => (all.length ? table(all.map((s) => [s.name, s.multi ? 'Multi-device' : 'one-to-one', `${s.devices} devices`, String(s.saved || '').slice(0, 10)])) : 'No saved layouts. twindesk layout save <name>'));
+    return t.out(all, () => (all.length ? table(all.map((s) => [s.name, s.multi ? 'Nhiều thiết bị' : 'Từng cặp', `${s.devices} thiết bị`, String(s.saved || '').slice(0, 10)])) : 'Chưa lưu bố cục nào. Dùng twindesk layout save <name>'));
   }
   if (what === 'save') {
     const name = nameOf(rest), w = await whole(t);
-    if (!w.multi && !w.side) refuse('No side was picked yet');
-    await keep(t, (all) => { if (all.size >= 100 && !all.has(name)) refuse('100 layouts are saved already'); all.set(name, { ...(w.multi ? { multi: true, cells: w.cells, skip: w.skip, positions: w.arranged ? w.positions : null } : w), saved: new Date().toISOString() }); });
-    return t.out({ saved: name }, () => `Saved "${name}"`);
+    if (!w.multi && !w.side) refuse('No side was picked yet', 1, 'Chưa chọn cạnh màn hình');
+    await keep(t, (all) => { if (all.size >= 100 && !all.has(name)) refuse('100 layouts are saved already', 1, 'Đã lưu tối đa 100 bố cục'); all.set(name, { ...(w.multi ? { multi: true, cells: w.cells, skip: w.skip, positions: w.arranged ? w.positions : null } : w), saved: new Date().toISOString() }); });
+    return t.out({ saved: name }, () => `Đã lưu "${name}"`);
   }
   if (what === 'load' || what === 'apply') return restore(t, nameOf(rest));
-  if (what === 'delete') { const name = nameOf(rest); await keep(t, (all) => { if (!all.delete(name)) refuse(`No layout "${name}"`); }); return t.out({ deleted: name }, () => `Deleted "${name}"`); }
-  throw new Usage(`layout has no "${what}"`);
+  if (what === 'delete') { const name = nameOf(rest); await keep(t, (all) => { if (!all.delete(name)) refuse(`No layout "${name}"`, 1, `Không có bố cục "${name}"`); }); return t.out({ deleted: name }, () => `Đã xóa "${name}"`); }
+  throw new Usage(`layout has no "${what}"`, `Lệnh layout không có thao tác "${what}"`);
 }
 
 async function monitors(t) {
   if (t.args[0] === 'list') t.args.shift();
   only(t.args, 0);
   const [list, all] = [await t.api.call('monitors'), await t.api.call('devices')];
-  if (!t.info.running && list.length) t.note('As they were when TwinDesk last started');
-  t.out(list, () => (list.length ? table(list.map((m) => [m.device ? (all.find((d) => d.id === m.device) || {}).name || m.device : 'this computer', m.id, m.name || 'Monitor', `${m.width} x ${m.height}`, `at ${m.x},${m.y}`, `${Math.round((m.scale || 1) * 100)}%${m.primary ? ', main' : ''}`])) : 'Not known yet: start TwinDesk once'));
+  if (!t.info.running && list.length) t.note('As they were when TwinDesk last started', 'Theo lần khởi động gần nhất của TwinDesk');
+  t.out(list, () => (list.length ? table(list.map((m) => [m.device ? (all.find((d) => d.id === m.device) || {}).name || m.device : 'máy tính này', m.id, m.name || 'Màn hình', `${m.width} x ${m.height}`, `tại ${m.x},${m.y}`, `${Math.round((m.scale || 1) * 100)}%${m.primary ? ', chính' : ''}`])) : 'Chưa có thông tin. Hãy khởi động TwinDesk một lần.'));
 }
 
 // ---- what needs the app ----
 
 const text = async (t, words) => (words.length === 1 && words[0] === '-' ? t.read() : words.join(' '));
-const MODES = { home: 'The keyboard and mouse are here', driving: 'The keyboard and mouse are on', driven: 'The keyboard and mouse here are used from' };
+const MODES = { home: 'Bàn phím và chuột đang ở máy này', driving: 'Bàn phím và chuột đang ở', driven: 'Bàn phím và chuột trên máy này đang được điều khiển từ' };
 
 async function status(t) {
   only(t.args, 0);
@@ -341,12 +341,12 @@ async function status(t) {
   const ask = async (n) => { try { return await t.api.call(n); } catch (_) { return null; } };
   const o = { ...t.info, devices: list.filter((d) => d.connected), paired: list.filter((d) => d.paired).length, layout: await ask('layout.get') };
   if (t.info.running) Object.assign(o, { kvm: await ask('kvm.get'), locked: await ask('kvm.locked'), sharing: await ask('share.get') });
-  const name = (id) => (list.find((d) => d.id === id) || {}).name || 'the other computer';
+  const name = (id) => (list.find((d) => d.id === id) || {}).name || 'máy tính kia';
   t.out(o, () => [
-    `TwinDesk ${o.version} ${o.running ? 'is running' : 'isn’t running'}${o.multi ? ', Multi-device' : ''}`,
-    ...(o.running ? [o.devices.length ? `Connected: ${o.devices.map((d) => clean(d.name || d.id)).join(', ')}` : 'Nothing is connected'] : []), `Paired devices: ${o.paired}`,
-    ...(o.kvm ? [`${MODES[o.kvm.mode] || MODES.home}${o.kvm.mode === 'driving' || o.kvm.mode === 'driven' ? ` ${clean(name(o.kvm.device))}` : ''}${o.locked ? ', and locked there' : ''}`] : []),
-    ...(o.sharing && o.sharing.on ? ['This screen is shared'] : []),
+    `TwinDesk ${o.version} ${o.running ? 'đang chạy' : 'chưa chạy'}${o.multi ? ', chế độ nhiều thiết bị' : ''}`,
+    ...(o.running ? [o.devices.length ? `Đã kết nối với ${o.devices.map((d) => clean(d.name || d.id)).join(', ')}` : 'Chưa kết nối với thiết bị nào'] : []), `Số thiết bị đã ghép đôi: ${o.paired}`,
+    ...(o.kvm ? [`${MODES[o.kvm.mode] || MODES.home}${o.kvm.mode === 'driving' || o.kvm.mode === 'driven' ? ` ${clean(name(o.kvm.device))}` : ''}${o.locked ? ', và đang khóa ở đó' : ''}`] : []),
+    ...(o.sharing && o.sharing.on ? ['Đang chia sẻ màn hình này'] : []),
   ].join('\n'));
 }
 
@@ -354,25 +354,25 @@ async function kvm(t) {
   const [what, ...rest] = t.args;
   if (what === 'on' || what === 'off') { only(rest, 0); return change(t, find(await t.api.call('list'), 'kvm.linked'), what); }
   if (!what) { const k = await t.api.call('kvm.get'); return t.out(k, () => `${k.mode}${k.device ? ` ${k.device}` : ''}`); }
-  if (what === 'home') { only(rest, 0); await t.api.call('kvm.home'); return t.out({ mode: 'home' }, () => 'The keyboard and mouse are here'); }
+  if (what === 'home') { only(rest, 0); await t.api.call('kvm.home'); return t.out({ mode: 'home' }, () => 'Bàn phím và chuột đang ở máy này'); }
   if (what !== 'to' || rest.length !== 1) throw new Usage('kvm to <device>, kvm home, kvm on or kvm off');
-  if (!t.info.multi) refuse('One-to-one, push the pointer over the edge or double-tap the hotkey: jumping to a computer is Multi-device’s');
+  if (!t.info.multi) refuse('One-to-one, push the pointer over the edge or double-tap the hotkey: jumping to a computer is Multi-device’s', 1, 'Trong chế độ từng cặp, hãy đẩy con trỏ qua cạnh màn hình hoặc bấm phím tắt hai lần. Chuyển thẳng đến máy tính là tính năng của chế độ nhiều thiết bị');
   const d = await device(t, rest[0]);
   if (!await t.api.call('kvm.to', d.id)) refuse(d.connected ? `${d.name} didn’t take the keyboard and mouse. Is sharing on, on both?` : `${d.name} isn’t connected`);
-  return t.out({ mode: 'driving', device: d.id }, () => `The keyboard and mouse are on ${d.name}`);
+  return t.out({ mode: 'driving', device: d.id }, () => `Bàn phím và chuột đang ở ${d.name}`);
 }
 
 async function clipboard(t) {
   const [what, ...rest] = t.args;
-  if (t.opts.device && what !== 'send') throw new Usage('--device goes with clipboard send');
+  if (t.opts.device && what !== 'send') throw new Usage('--device goes with clipboard send', 'Dùng --device với clipboard send');
   if (what === 'get') { only(rest, 0); const v = String(await t.api.call('clipboard.get') || ''); return t.opts.json ? t.json({ text: v }) : t.raw(v); }
-  if (what === 'set') { if (!rest.length) throw new Usage('clipboard set <text>, or - to read it'); const v = await text(t, rest); if (v.length > 1e6) refuse('Too long: up to a million letters'); await t.api.call('clipboard.set', v); return t.out({ ok: true }, () => 'Copied'); }
+  if (what === 'set') { if (!rest.length) throw new Usage('clipboard set <text>, or - to read it'); const v = await text(t, rest); if (v.length > 1e6) refuse('Too long: up to a million letters', 1, 'Văn bản vượt quá giới hạn một triệu ký tự'); await t.api.call('clipboard.set', v); return t.out({ ok: true }, () => 'Đã sao chép'); }
   if (what === 'send') {
     const v = rest.length ? await text(t, rest) : undefined;
     const d = t.opts.device ? await device(t, t.opts.device) : null;
     const r = await t.api.call('clipboard.send', d ? d.id : '', ...(v === undefined ? [] : [v]));
-    if (r === false) refuse('It wasn’t sent');
-    return t.out({ ok: true }, () => 'Sent');
+    if (r === false) refuse('It wasn’t sent', 1, 'Chưa gửi được');
+    return t.out({ ok: true }, () => 'Đã gửi');
   }
   throw new Usage('clipboard get, set or send');
 }
@@ -383,46 +383,46 @@ async function send(t) {
   for (const a of t.args) {
     // cmd and PowerShell leave * to the program.
     const got = process.platform === 'win32' && /[*?]/.test(a) && fs.globSync ? fs.globSync(a) : [a];
-    if (!got.length) refuse(`No file matches ${a}`);
+    if (!got.length) refuse(`No file matches ${a}`, 1, `Không có tệp nào khớp với ${a}`);
     files.push(...got.map((f) => path.resolve(f)));
   }
-  for (const f of files) if (!fs.existsSync(f)) refuse(`There is no ${f}`);
-  if (files.length > 1000) refuse('Up to 1000 files at once');
+  for (const f of files) if (!fs.existsSync(f)) refuse(`There is no ${f}`, 1, `Không tìm thấy ${f}`);
+  if (files.length > 1000) refuse('Up to 1000 files at once', 1, 'Tối đa 1.000 tệp mỗi lượt');
   const up = (await t.api.call('devices')).filter((d) => d.connected);
-  const d = t.opts.to ? await device(t, t.opts.to) : up.length > 1 ? refuse(`To which one? --to ${up.map((x) => x.name).join(', ')}`) : up[0] || refuse('Nothing is connected');
+  const d = t.opts.to ? await device(t, t.opts.to) : up.length > 1 ? refuse(`To which one? --to ${up.map((x) => x.name).join(', ')}`) : up[0] || refuse('Nothing is connected', 1, 'Chưa kết nối với thiết bị nào');
   await t.api.call('send', files, d.id);
-  t.out({ files, device: d.id }, () => `${files.length === 1 ? path.basename(files[0]) : `${files.length} files`} on the way to ${clean(d.name || d.id)}. TwinDesk shows how far it is`);
+  t.out({ files, device: d.id }, () => `${files.length === 1 ? path.basename(files[0]) : `${files.length} tệp`} đang được gửi tới ${clean(d.name || d.id)}. Xem tiến độ trong TwinDesk`);
 }
 
-const phoneOf = async (t) => { if (!t.opts.device) return ''; const d = await device(t, t.opts.device); return d.phone ? d.id : refuse(`${d.name} isn’t a phone`); };
+const phoneOf = async (t) => { if (!t.opts.device) return ''; const d = await device(t, t.opts.device); return d.phone ? d.id : refuse(`${d.name} isn’t a phone`, 1, `${d.name} không phải điện thoại`); };
 async function notify(t) {
   const [title, ...rest] = t.args;
   if (!title) throw new Usage('notify <title> [text]');
   const id = await phoneOf(t);
   if (id) done(await t.api.call('actions.run', { id: 'phone.notify', args: { title, text: rest.join(' ') }, device: id })); else await t.api.call('notify', title, rest.join(' '));
-  t.out({ ok: true }, () => 'Shown');
+  t.out({ ok: true }, () => 'Đã hiện thông báo');
 }
 async function phone(t) {
   only(t.args, 1);
   const what = t.args[0], id = await phoneOf(t);
   if (what === 'lock') await t.api.call('phone.lock', id); else if (what === 'ring' || what === 'stop') await t.api.call('phone.ring', what === 'ring', id); else throw new Usage('phone ring, stop or lock');
-  t.out({ ok: true }, () => ({ lock: 'Asked the phone to lock', ring: 'The phone rings. twindesk phone stop ends it', stop: 'Asked the phone to stop' }[what]));
+  t.out({ ok: true }, () => ({ lock: 'Đã yêu cầu khóa điện thoại', ring: 'Điện thoại đang đổ chuông. Dùng twindesk phone stop để dừng', stop: 'Đã yêu cầu điện thoại ngừng đổ chuông' }[what]));
 }
 const done = (r) => (r && r.ok === false ? refuse(r.why || 'It didn’t work') : r);
 
 async function share(t) {
   const [what = 'list'] = t.args;
   only(t.args, 1);
-  if (what === 'list') { const s = await t.api.call('share.get'); return t.out(s, () => (s.targets.length ? table(s.targets.map((x) => [x.name || x.device, x.mode, x.status])) : s.on ? `Shared, ${s.mode}` : 'Not shared')); }
-  if (what === 'stop') { const d = t.opts.device ? await device(t, t.opts.device) : null; done(await t.api.call('share.stop', ...(d ? [d.id] : []))); return t.out({ on: false }, () => 'Not shared any more'); }
+  if (what === 'list') { const s = await t.api.call('share.get'); return t.out(s, () => (s.targets.length ? table(s.targets.map((x) => [x.name || x.device, x.mode, x.status])) : s.on ? `Đang chia sẻ (${s.mode})` : 'Chưa chia sẻ')); }
+  if (what === 'stop') { const d = t.opts.device ? await device(t, t.opts.device) : null; done(await t.api.call('share.stop', ...(d ? [d.id] : []))); return t.out({ on: false }, () => 'Đã dừng chia sẻ'); }
   if (what !== 'start') throw new Usage('share start, stop or list');
   const mode = t.opts.mode || 'mirror', wait = seconds(t.opts.wait, 30);
-  if (!['mirror', 'extend'].includes(mode)) throw new Usage('--mode: mirror or extend');
-  if (!t.info.running) { t.note('Starting TwinDesk…'); await t.launch(60); }
+  if (!['mirror', 'extend'].includes(mode)) throw new Usage('--mode: mirror or extend', '--mode nhận mirror hoặc extend');
+  if (!t.info.running) { t.note('Starting TwinDesk…', 'Đang khởi chạy TwinDesk…'); await t.launch(60); }
   const id = t.opts.device ? (await device(t, t.opts.device)).id : '';
-  if (!await until(async () => (await t.api.call('devices')).some((d) => d.connected && (!id || d.id === id)), wait)) refuse('No device connected in time');
+  if (!await until(async () => (await t.api.call('devices')).some((d) => d.connected && (!id || d.id === id)), wait)) refuse('No device connected in time', 1, 'Chưa kết nối được thiết bị trong thời gian chờ');
   const r = done(await t.api.call('share.start', { mode, device: id, monitor: t.opts.monitor || '' }));
-  return t.out(r.value, () => (mode === 'extend' ? 'This computer has another display there' : 'This screen is shared'));
+  return t.out(r.value, () => (mode === 'extend' ? 'Máy này có thêm một màn hình trên thiết bị kia' : 'Đang chia sẻ màn hình này'));
 }
 
 async function actions(t) {
@@ -430,14 +430,14 @@ async function actions(t) {
   const list = await t.api.call('actions.catalog');
   if (what === 'list') { only(rest, 1); const q = (rest[0] || '').toLowerCase(), some = list.filter((a) => `${a.id} ${a.label} ${a.group}`.toLowerCase().includes(q)); return t.out(some, () => table(some.map((a) => [a.id, a.label, a.fields.map((f) => `${f.key}=${f.type}`).join(' '), a.why || '']))); }
   if (what !== 'run' || !rest.length) throw new Usage('actions list, or actions run <action> [key=value]...');
-  const a = list.find((x) => x.id === rest[0]) || refuse(`No action "${rest[0]}". See twindesk actions list`);
+  const a = list.find((x) => x.id === rest[0]) || refuse(`No action "${rest[0]}". See twindesk actions list`, 1, `Không có thao tác "${rest[0]}". Xem twindesk actions list`);
   const args = {};
   for (const w of rest.slice(1)) {
     const at = w.indexOf('='), key = w.slice(0, at), f = a.fields.find((x) => x.key === key);
     if (at < 1 || !f) throw new Usage(`${a.id}: ${a.fields.map((x) => `${x.key}=…`).join(' ') || 'takes nothing'}`);
     const v = w.slice(at + 1);
-    if (f.type === 'number') { if (!v || !Number.isFinite(Number(v))) throw new Usage(`${key}: a number`); args[key] = Number(v); }
-    else if (f.type === 'switch') { if (yes(v) === null) throw new Usage(`${key}: on or off`); args[key] = yes(v); }
+    if (f.type === 'number') { if (!v || !Number.isFinite(Number(v))) throw new Usage(`${key}: a number`, `${key} cần một số`); args[key] = Number(v); }
+    else if (f.type === 'switch') { if (yes(v) === null) throw new Usage(`${key}: on or off`, `${key} nhận on hoặc off`); args[key] = yes(v); }
     else if (f.type === 'steps') { try { args[key] = JSON.parse(v); } catch (_) { throw new Usage(`${key}: JSON`); } }
     else if (f.type === 'path') args[key] = path.resolve(v);
     else if (f.type === 'paths') args[key] = [path.resolve(v)];
@@ -445,24 +445,24 @@ async function actions(t) {
   }
   const d = t.opts.device ? await device(t, t.opts.device) : null;
   const r = done(await t.api.call('actions.run', { id: a.id, args, ...(d ? { device: d.id } : {}) }));
-  return t.out(r, () => 'Done');
+  return t.out(r, () => 'Đã xong');
 }
 
 async function plugins(t) {
   const [what = 'list', ...rest] = t.args;
   const list = await t.api.call('plugins.list');
-  if (what === 'list') { only(rest, 0); return t.out(list, () => (list.length ? table(list.map((p) => [p.id, p.name, p.version, p.running ? 'running' : p.on ? 'on' : 'off'])) : 'No plugins')); }
+  if (what === 'list') { only(rest, 0); return t.out(list, () => (list.length ? table(list.map((p) => [p.id, p.name, p.version, p.running ? 'đang chạy' : p.on ? 'đã bật' : 'đã tắt'])) : 'Chưa có plugin')); }
   if (!['on', 'off'].includes(what) || rest.length !== 1) throw new Usage('plugins list, on <plugin> or off <plugin>');
-  const p = list.find((x) => x.id === rest[0] || x.name.toLowerCase() === rest[0].toLowerCase()) || refuse(`No plugin "${rest[0]}"`);
+  const p = list.find((x) => x.id === rest[0] || x.name.toLowerCase() === rest[0].toLowerCase()) || refuse(`No plugin "${rest[0]}"`, 1, `Không có plugin "${rest[0]}"`);
   const r = done(await t.api.call('plugins.set', p.id, what === 'on'));
-  if (r.restart) t.note('Restart TwinDesk to see all of it');
-  return t.out({ id: p.id, on: what === 'on' }, () => `${p.name} is ${what}${p.id === 'twindesk-cli' && what === 'off' ? '. Switch it on again in TwinDesk' : ''}`);
+  if (r.restart) t.note('Restart TwinDesk to see all of it', 'Hãy khởi động lại TwinDesk để áp dụng đầy đủ');
+  return t.out({ id: p.id, on: what === 'on' }, () => `${p.name} ${what === 'on' ? 'đã bật' : 'đã tắt'}${p.id === 'twindesk-cli' && what === 'off' ? '. Bật lại trong TwinDesk' : ''}`);
 }
 
 async function watch(t) {
   const all = await t.api.call('events.names');
   const names = t.args.length ? t.args : all;
-  for (const n of names) if (!all.includes(n)) throw new Usage(`No event "${n}". ${all.join(', ')}`);
+  for (const n of names) if (!all.includes(n)) throw new Usage(`No event "${n}". ${all.join(', ')}`, `Không có sự kiện "${n}". Các sự kiện hợp lệ: ${all.join(', ')}`);
   const line = (event, d) => {
     const at = new Date();
     if (t.opts.json) return t.print(JSON.stringify({ at: at.toISOString(), event, ...(d && typeof d === 'object' ? { data: d } : {}) }));
@@ -471,15 +471,15 @@ async function watch(t) {
   const over = new Promise((r) => t.api.gone(r));
   await t.api.watch(names, line);
   await over;
-  return refuse('TwinDesk went away', 3);
+  return refuse('TwinDesk went away', 3, 'Đã mất kết nối với TwinDesk');
 }
 
 async function start(t) {
   only(t.args, 0);
-  if (t.info.running && t.opts.hidden) return t.out({ running: true }, () => 'TwinDesk is running already');
+  if (t.info.running && t.opts.hidden) return t.out({ running: true }, () => 'TwinDesk đang chạy rồi');
   const wait = seconds(t.opts.wait, 0);
   await t.launch(wait, !t.opts.hidden);
-  return t.out({ running: true, ready: wait > 0 }, () => (wait ? 'TwinDesk is running' : 'Started TwinDesk'));
+  return t.out({ running: true, ready: wait > 0 }, () => (wait ? 'TwinDesk đang chạy' : 'Đã khởi chạy TwinDesk'));
 }
 
 const RUN = {
@@ -491,11 +491,11 @@ const RUN = {
     const on = yes(t.args[1]);
     if (on === null) throw new Usage('mouse lock on|off');
     done(await t.api.call('kvm.lock', on));
-    return t.out({ locked: on }, () => (on ? 'The pointer stays where it is' : 'The pointer can cross again'));
+    return t.out({ locked: on }, () => (on ? 'Con trỏ được giữ trên máy này' : 'Con trỏ có thể chuyển máy trở lại'));
   },
   keyboard: (t) => group(t, 'keyboard'), audio: (t) => group(t, 'audio'),
-  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at TwinDesk’s window. twindesk pair list shows the paired ones'); return pairs(t); },
+  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at TwinDesk’s window. twindesk pair list shows the paired ones', 1, 'Hãy ghép đôi thiết bị trong cửa sổ TwinDesk. Dùng twindesk pair list để xem thiết bị đã ghép đôi'); return pairs(t); },
 };
-async function pairs(t) { only(t.args, 0); const list = (await t.api.call('devices')).filter((d) => d.paired); t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d), d.id])) : 'No paired devices. Pair one in TwinDesk')); }
+async function pairs(t) { only(t.args, 0); const list = (await t.api.call('devices')).filter((d) => d.paired); t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d), d.id])) : 'Chưa có thiết bị ghép đôi. Hãy ghép đôi trong TwinDesk')); }
 
 module.exports = { RUN, GROUPS, table, clean, valueOf, onOff };

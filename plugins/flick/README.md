@@ -1,55 +1,47 @@
-# Flick: animations for file drops
+# Flick: Hiệu ứng chuyển tệp
 
-**Nine animations for files flicked or dragged to another device.**
+**Chín hiệu ứng khi hất hoặc kéo tệp sang thiết bị khác.**
 
-Here is what it looks like:
+![UFO, tên lửa, hố đen, cổng dịch chuyển, sao chổi, máy bay giấy, sóng biển, giông sét và bọt nước](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/styles.png)
 
-![The nine animations: UFO, Rocket, Black hole, Portal, Comet, Paper plane, Wave, Thunderstorm and Water bubble](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/styles.png)
+![UFO đưa tệp qua bằng chùm sáng rồi bay đi](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/ufo.png)
 
-![UFO: it brings your file in its beam, sets it down and is gone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/ufo.png)
+![Tên lửa phóng từ mép màn hình và kéo tệp theo](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/rocket.png)
 
-![Rocket: it bursts out of the edge with your file on a line](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/rocket.png)
+![Bọt nước trồi lên từ mép màn hình, ôm lấy tệp rồi vỡ](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/bubble.png)
 
-![Water bubble: water swells out of the edge around your file, and pops](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/bubble.png)
+![Hố đen đẩy tệp ra hoặc hút tệp vào](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/hole.png)
 
-![Black hole: your file is thrown out of it, or drawn in](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/hole.png)
+![Vòng lửa mở ra ở mép màn hình](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/portal.png)
 
-![Portal: a ring of fire opens at the edge](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/portal.png)
+![Sao chổi mang tệp qua cùng đuôi sáng](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/comet.png)
 
-![Comet: your file comes in with a tail of light](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/comet.png)
+![Máy bay giấy lượn rồi đáp xuống, mở ra thành tệp](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/plane.png)
 
-![Paper plane: it loops, lands and unfolds into your file](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/plane.png)
+![Sóng biển mang tệp vào](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/wave.png)
 
-![Wave: the sea carries it in](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/wave.png)
+![Tia sét mang tệp vào](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/storm.png)
 
-![Thunderstorm: a bolt of lightning brings it](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/flick/storm.png)
+- Chín hiệu ứng toàn màn hình có thể hiển thị hình xem trước hoặc số lượng tệp. **Ngẫu nhiên** đổi hiệu ứng mỗi lần.
+- Mỗi hiệu ứng có ánh sáng riêng. Tệp đi qua cổng dịch chuyển, xoáy nước, cơn giông, băng hoặc mây.
+- Chọn hiệu ứng riêng khi kéo tệp qua mép màn hình. Tệp vẫn đi theo con trỏ trong lúc hiệu ứng phát.
+- Điện thoại kết nối với máy tính này cũng hiển thị hiệu ứng mà không cần cài plugin trên điện thoại.
+- Tệp vào và ra đúng theo mép hoặc góc màn hình đang dùng. Bạn có thể chỉnh màu, kích thước, tốc độ và lượng tia lửa, khói.
+- Cửa sổ hiệu ứng chỉ tồn tại trong lúc chuyển tệp.
 
-## What you get
+## Cài đặt và sử dụng
 
-- **Nine scenes**, over the whole screen, with your file in them: its own picture, or how many there are. *Surprise me* takes another one each time.
-- **Its own light and sky for each:** the edge glows and bends in its colour, and the file comes through a portal, a whirlpool, a storm, ice, water or parting clouds.
-- **For dragged files too.** Files you drag across without flicking them can have any of the nine as well, chosen apart: it plays at the edge while the file stays with your pointer.
-- **On your phones too** : the phones connected to this computer show the same animation, with nothing to install on them.
-- **From any side.** They come in where the file does, at any edge or corner, and leave the same way.
-- **Your colour, size and speed**, and how much smoke and how many sparks.
-- **Nothing running between two flicks.** The page that draws is made for a flick and gone a moment after it.
+Trong TwinDesk 3.6 trở lên, vào **Plugin › Duyệt**, cài rồi khởi động lại. Cài trên từng máy bạn muốn dùng.
 
-## Install
+Vào **Chia sẻ tệp › Cài đặt › Hiệu ứng Flick**, chọn hiệu ứng và bấm **Gửi tệp**, **Nhận tệp** hoặc **Kéo tệp** để xem thử. Chọn **Mặc định của TwinDesk** để khôi phục ánh sáng mặc định. Để tắt, chọn **Không có** ở ô **Hiệu ứng** của app chính.
 
-In TwinDesk 3.6 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Each computer shows its own, so install it on each one you want it on.
+## Giới hạn
 
-## Use it
+- Trên Linux cần X11 có trình tổng hợp hình ảnh. Wayland không cho ứng dụng vẽ đè lên màn hình.
+- Khi Windows hoặc macOS tắt hiệu ứng động, tệp chỉ hiện dần và mờ đi.
 
-File Sharing › Settings › Flick animations: pick one, then press *Sending*, *Receiving* or *Dragging* to see it at the nearest side of the screen.
-*TwinDesk's own* brings the usual light back. To have none at all, set *Animation* to *None* in the card under it.
+## Kiểm tra
 
-## Limits
+`TWINDESK_APP=<thư mục mã nguồn TwinDesk> node plugins/flick/test/test.js`
 
-- On Linux it needs X11 with compositing: Wayland lets no app draw over the screen.
-- With animations turned off in Windows or macOS, the file only fades in and out.
-
-## Tests
-
-`TWINDESK_APP=<a checkout of TwinDesk> node plugins/flick/test/test.js`
-
-Photo in the pictures: Moraine Lake, public domain, from Wikimedia Commons.
+Ảnh minh họa hồ Moraine thuộc phạm vi công cộng, từ Wikimedia Commons.

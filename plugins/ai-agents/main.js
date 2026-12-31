@@ -18,8 +18,34 @@ const LOG_MAX = 200;
 const JOIN_MS = 10 * 60 * 1000;
 const SIGN_MS = 6000; // the sign stays this long after the last thing
 const KEY_MS = 15 * 60 * 1000; // a new key can be copied this long
-const ENDS = [[0, 'Never'], [3600e3, 'In an hour'], [86400e3, 'In a day'], [7 * 86400e3, 'In a week'], [30 * 86400e3, 'In 30 days']];
-const HOW = { done: '', allowed: '', 'allowed once': 'you allowed it', 'always allowed': 'you always allow it', denied: 'you said no', 'no answer': 'no answer', refused: 'not allowed', stopped: 'stopped', failed: 'didn’t work' };
+const PERMISSION_GROUPS = { 'Devices': 'Thiết bị', 'Notifications': 'Thông báo', 'Messages': 'Tin nhắn', 'Contacts': 'Danh bạ', 'Calls': 'Cuộc gọi', 'Photos': 'Ảnh', 'Phone files': 'Tệp trên điện thoại', 'Media': 'Nội dung đang phát', 'Apps': 'Ứng dụng', 'Phone': 'Điện thoại', 'Files': 'Tệp', 'Clipboard': 'Bảng tạm', 'This computer': 'Máy tính này' };
+const PERMISSION_LABELS = {
+  'status': 'Thiết bị và trạng thái',
+  'notifs.read': 'Đọc thông báo',
+  'notifs.act': 'Trả lời và bỏ qua thông báo',
+  'sms.read': 'Đọc tin nhắn',
+  'sms.send': 'Gửi tin nhắn',
+  'contacts': 'Danh bạ',
+  'calls.log': 'Danh sách cuộc gọi',
+  'calls.make': 'Gọi, trả lời và cúp máy',
+  'photos.read': 'Xem ảnh',
+  'photos.save': 'Lưu ảnh vào máy tính này',
+  'photos.delete': 'Xóa ảnh',
+  'files.read': 'Xem và lưu tệp trên điện thoại',
+  'files.write': 'Thêm tệp, đổi tên và tạo thư mục',
+  'files.delete': 'Xóa tệp trên điện thoại',
+  'media': 'Xem nội dung đang phát và điều khiển phát',
+  'apps': 'Liệt kê và mở ứng dụng trên điện thoại',
+  'toggles': 'Bật tắt cài đặt, chỉnh âm lượng, đổ chuông và khóa điện thoại',
+  'send': 'Gửi tệp từ máy tính này',
+  'clip.read': 'Đọc bảng tạm',
+  'clip.write': 'Đổi bảng tạm trên máy tính và các thiết bị',
+  'actions': 'Chạy hành động trên máy tính này',
+  'settings.read': 'Xem cài đặt và bố cục TwinDesk',
+  'settings.write': 'Đổi cài đặt và bố cục TwinDesk',
+};
+const ENDS = [[0, 'Không bao giờ'], [3600e3, 'Sau một giờ'], [86400e3, 'Sau một ngày'], [7 * 86400e3, 'Sau một tuần'], [30 * 86400e3, 'Sau 30 ngày']];
+const HOW = { done: '', allowed: '', 'allowed once': 'bạn đã cho phép', 'always allowed': 'bạn luôn cho phép', denied: 'bạn đã từ chối', 'no answer': 'không có phản hồi', refused: 'chưa được phép', stopped: 'đã dừng', failed: 'không thành công' };
 
 exports.activate = (ctx) => {
   const agents = new Agents(ctx.secret.get('agents'), { save: () => ctx.secret.set('agents', agents.dump()) });
@@ -52,7 +78,7 @@ exports.activate = (ctx) => {
 
   const working = new Map(); // call → {agent, what}
   let latest = null, sign = null, closing = null;
-  ctx.state(() => ({ working: latest && { who: latest.agent.name, what: working.size ? `${latest.what}${working.size > 1 ? `, and ${working.size - 1} more` : ''}` : 'Done' } }));
+  ctx.state(() => ({ working: latest && { who: latest.agent.name, what: working.size ? `${latest.what}${working.size > 1 ? ` và ${working.size - 1} mục khác` : ''}` : 'Hoàn tất' } }));
   function begin(agent, what) {
     const k = Symbol('work');
     latest = { agent, what };
@@ -81,7 +107,7 @@ exports.activate = (ctx) => {
     for (const a of who) {
       if (live) live.server.cut(a.id, 'stop');
       agents.pause(a, true, 'You pressed Stop');
-      note(a.name, 'Paused with Stop', '', 'done');
+      note(a.name, 'Đã tạm dừng bằng nút Dừng', '', 'done');
     }
     endSign();
     redraw();
@@ -129,12 +155,12 @@ exports.activate = (ctx) => {
       j = { name: c.name, code, done: false };
       joins.set(c.key, j);
       j.answer = ctx.confirm({
-        title: `Add “${c.name}” to TwinDesk?`, body: `It should show you the code ${code}. Allow it only if you started this and the codes are the same.\nIt starts with asking you before nearly everything. You can change that in AI agents.`,
+        title: `Thêm “${c.name}” vào TwinDesk?`, body: `Tác nhân phải cho bạn thấy mã ${code}. Chỉ cho phép nếu bạn đã khởi tạo yêu cầu và hai mã trùng nhau.\nBan đầu, tác nhân sẽ hỏi trước hầu hết thao tác. Bạn có thể đổi trong trang Tác nhân AI.`,
         allow: 'Add', always: false, timeout: 120000,
       }).then((a) => {
         j.done = true;
         const yes = a === 'once' && !!live;
-        note(c.name, 'Asked to be added', '', yes ? 'allowed once' : 'denied');
+        note(c.name, 'Đã yêu cầu được thêm', '', yes ? 'allowed once' : 'denied');
         if (!yes) { sync(); return false; }
         const { agent } = agents.add(c.name, c.key);
         joinUntil = 0;
@@ -158,7 +184,7 @@ exports.activate = (ctx) => {
     const { Gate } = require('./lib/gate.js');
     const { Tools } = require('./lib/tools.js');
     const { every, after } = ctx;
-    const gate = new Gate({ agents, every, after, settings: () => ctx.settings(), confirm: (o) => ctx.confirm(o), onPaused: (a) => { if (ctx.notify) ctx.notify('AI agents', `${a.name} is paused: you said no three times`); redraw(); } });
+    const gate = new Gate({ agents, every, after, settings: () => ctx.settings(), confirm: (o) => ctx.confirm(o), onPaused: (a) => { if (ctx.notify) ctx.notify('Tác nhân AI', `Đã tạm dừng ${a.name} vì bạn từ chối ba lần`); redraw(); } });
     const tools = new Tools({ ctx, agents, gate, log: (a, what, device, how) => note(a.name, what, device, how) });
     const server = new Server({ version: ctx.version, app, every, after, log: (s) => ctx.log(s) });
     tools.onResources = (a) => server.changed(a.hash, 'resources');
@@ -217,7 +243,7 @@ exports.activate = (ctx) => {
 
   // ---- what the page does ----
 
-  const the = (id) => agents.get(id) || (() => { throw new Error('That agent isn’t there any more'); })();
+  const the = (id) => agents.get(id) || (() => { throw new Error('Tác nhân này không còn'); })();
   const op = (name, fn) => ctx.handle(name, async (x) => { const r = await fn(x); redraw(); return r; });
   const forget = (id) => { const k = fresh.get(id); if (k) { k.end(); fresh.delete(id); } };
   const offer = (id, token) => { forget(id); fresh.set(id, { token, end: ctx.after(KEY_MS, () => { fresh.delete(id); redraw(); }) }); };
@@ -267,8 +293,8 @@ exports.activate = (ctx) => {
     if (!String(value || '').trim()) return;
     const a = the(id), whole = String(value).trim() === '/';
     const f = phonePath(String(value).trim());
-    if (!f && !whole) throw new Error('A folder of the phone, such as Download');
-    if (a.folders.length >= 20) throw new Error('Up to 20 folders');
+    if (!f && !whole) throw new Error('Nhập thư mục trên điện thoại, chẳng hạn Download');
+    if (a.folders.length >= 20) throw new Error('Tối đa 20 thư mục');
     if (!a.folders.includes(f)) { a.folders.push(f); agents.save(); }
   });
   op('nofolder', ({ id, value }) => { const a = the(id); a.folders = a.folders.filter((f) => f !== value); agents.save(); });
@@ -276,8 +302,8 @@ exports.activate = (ctx) => {
     const p = localPath(dir);
     let st = null;
     try { st = fs.statSync(p); } catch (_) { /* said below */ }
-    if (!st || !st.isDirectory()) throw new Error('There is no such folder on this computer');
-    if (a.local.length >= 20) throw new Error('Up to 20 folders');
+    if (!st || !st.isDirectory()) throw new Error('Máy tính này không có thư mục đó');
+    if (a.local.length >= 20) throw new Error('Tối đa 20 thư mục');
     if (!a.local.includes(p)) { a.local.push(p); agents.save(); }
   };
   op('local', ({ id, value }) => { if (String(value || '').trim()) addLocal(the(id), String(value).trim()); });
@@ -285,7 +311,7 @@ exports.activate = (ctx) => {
   op('nolocal', ({ id, value }) => { const a = the(id); a.local = a.local.filter((f) => f !== value); a.grants = a.grants.filter((g) => JSON.parse(g)[0] !== 'send'); agents.save(); });
   op('copy', ({ id, what }) => {
     const r = recipes(id ? the(id) : null).find((x) => x.id === what);
-    if (!r) throw new Error('Its key can’t be shown again. Make a new one');
+    if (!r) throw new Error('Không thể hiển thị lại khóa. Hãy tạo khóa mới');
     ctx.clipboard.write(r.text);
   });
   op('clear', () => { log = []; saveLog(); });
@@ -300,33 +326,33 @@ exports.activate = (ctx) => {
     const port = live ? live.server.port : ctx.settings().port || agents.port;
     return S.recipes({ url: `http://127.0.0.1:${port}/mcp`, token, name: a ? a.name : 'My agent', ...S.bridge(path.join(ctx.dir, 'bridge.js')) });
   }
-  const when = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} days ago`; };
-  const stateOf = (a) => (agents.over(a) ? ['Ended', 'warn'] : a.paused ? ['Paused', 'warn'] : ['Ready', 'good']);
-  const setup = (a) => recipes(a).map((r) => ({ label: r.label, hint: r.hint, button: { label: 'Copy', op: 'copy', args: { id: a ? a.id : '', what: r.id } } }));
+  const when = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'vừa xong' : s < 3600 ? `${Math.floor(s / 60)} phút trước` : s < 86400 ? `${Math.floor(s / 3600)} giờ trước` : `${Math.floor(s / 86400)} ngày trước`; };
+  const stateOf = (a) => (agents.over(a) ? ['Đã hết hạn', 'warn'] : a.paused ? ['Đã tạm dừng', 'warn'] : ['Sẵn sàng', 'good']);
+  const setup = (a) => recipes(a).map((r) => ({ label: r.label, hint: r.hint, button: { label: 'Sao chép', op: 'copy', args: { id: a ? a.id : '', what: r.id } } }));
 
   function home() {
     const s = ctx.settings(), cards = [];
     const n = agents.list.length;
-    if (latest) cards.push({ rows: [{ label: latest.agent.name, hint: working.size ? latest.what : 'Done', button: { label: 'Stop', op: 'stop', danger: true } }] });
+    if (latest) cards.push({ rows: [{ label: latest.agent.name, hint: working.size ? latest.what : 'Hoàn tất', button: { label: 'Dừng', op: 'stop', danger: true } }] });
     cards.push({
-      note: error ? { kind: 'bad', text: error } : { text: 'Agents on this computer can read your phones and act on them, as far as you allow each one. What an agent reads goes to the company that runs it.' },
-      rows: [{ setting: 'on' }, { label: 'Server', hint: live ? 'Only programs on this computer can reach it' : s.on && !n ? 'It starts once an agent is added' : '', value: live ? `On, port ${live.server.port}` : 'Off', kind: live ? 'good' : '' }],
+      note: error ? { kind: 'bad', text: error } : { text: 'Tác nhân trên máy tính này có thể đọc dữ liệu và thao tác trên điện thoại trong phạm vi bạn cấp quyền. Dữ liệu tác nhân đọc được gửi tới nhà cung cấp AI.' },
+      rows: [{ setting: 'on' }, { label: 'Máy chủ', hint: live ? 'Chỉ các chương trình trên máy tính này mới truy cập được' : s.on && !n ? 'Bắt đầu chạy khi đã thêm tác nhân' : '', value: live ? `Đang chạy, cổng ${live.server.port}` : 'Tắt', kind: live ? 'good' : '' }],
     });
     cards.push({
-      title: 'Agents',
+      title: 'Tác nhân',
       rows: [
-        ...agents.list.map((a) => { const [value, kind] = stateOf(a); return { label: a.name, hint: `${a.paused && a.why ? `${a.why}. ` : ''}${a.last ? `Last used ${when(a.last)}` : 'Not used yet'}`, value, kind, buttons: [a.paused ? { label: 'Resume', op: 'pause', args: { id: a.id, on: false } } : { label: 'Pause', op: 'pause', args: { id: a.id, on: true } }, { label: 'Open', op: 'open', args: { id: a.id } }] }; }),
-        { label: 'Add an agent', hint: 'Give it a name, then copy its setup', input: { op: 'add', value: '', placeholder: 'Claude Code', max: 40 } },
-        joinUntil ? { label: 'Agents can ask to be added', hint: 'For 10 minutes. The agent shows a code, and so does TwinDesk', button: { label: 'Close', op: 'askable', args: { on: false } } }
-          : { label: 'Let an agent ask to be added', hint: 'Its setup has no key in it: it asks, and you compare a code', button: { label: 'Allow for 10 minutes', op: 'askable', args: { on: true } } },
+        ...agents.list.map((a) => { const [value, kind] = stateOf(a); return { label: a.name, hint: `${a.paused && a.why ? `${a.why}. ` : ''}${a.last ? `Dùng lần cuối ${when(a.last)}` : 'Chưa sử dụng'}`, value, kind, buttons: [a.paused ? { label: 'Tiếp tục', op: 'pause', args: { id: a.id, on: false } } : { label: 'Tạm dừng', op: 'pause', args: { id: a.id, on: true } }, { label: 'Mở', op: 'open', args: { id: a.id } }] }; }),
+        { label: 'Thêm tác nhân', hint: 'Đặt tên rồi sao chép cấu hình', input: { op: 'add', value: '', placeholder: 'Claude Code', max: 40 } },
+        joinUntil ? { label: 'Tác nhân có thể yêu cầu được thêm', hint: 'Có hiệu lực trong 10 phút. Tác nhân và TwinDesk đều hiển thị một mã', button: { label: 'Đóng', op: 'askable', args: { on: false } } }
+          : { label: 'Cho phép tác nhân yêu cầu được thêm', hint: 'Cấu hình không có khóa. Tác nhân gửi yêu cầu và bạn đối chiếu mã', button: { label: 'Cho phép trong 10 phút', op: 'askable', args: { on: true } } },
       ],
     });
-    if (joinUntil) cards.push({ title: 'Setup for an agent that asks', note: s.on ? null : { kind: 'warn', text: 'Switch on “Let AI agents use TwinDesk” first.' }, rows: setup(null) });
-    cards.push({ title: 'All agents', rows: [{ setting: 'readonly' }, { setting: 'sign' }, { setting: 'wait' }, { setting: 'port' }] });
+    if (joinUntil) cards.push({ title: 'Cấu hình cho tác nhân gửi yêu cầu', note: s.on ? null : { kind: 'warn', text: 'Hãy bật “Cho phép tác nhân AI sử dụng TwinDesk” trước.' }, rows: setup(null) });
+    cards.push({ title: 'Tất cả tác nhân', rows: [{ setting: 'readonly' }, { setting: 'sign' }, { setting: 'wait' }, { setting: 'port' }] });
     cards.push({
-      title: 'Activity', note: { text: 'What each agent did, asked and was refused. It is kept on this computer only, without what was in it.' },
-      rows: log.length ? [{ label: `${log.length} lines`, button: { label: 'Clear', op: 'clear', confirm: 'Clear the activity?' } }] : [{ label: 'Nothing yet' }],
-      list: log.map((x) => ({ label: `${x.who}: ${x.what}`, hint: [x.device, HOW[x.how] || ''].filter(Boolean).join(', '), value: `${x.n > 1 ? `${x.n} times, ` : ''}${when(x.at)}`, kind: ['denied', 'refused', 'no answer', 'stopped'].includes(x.how) ? 'warn' : '' })),
+      title: 'Hoạt động', note: { text: 'Nhật ký ghi thao tác, yêu cầu và lần bị từ chối của từng tác nhân. Nhật ký chỉ lưu trên máy tính này và không lưu nội dung thao tác.' },
+      rows: log.length ? [{ label: `${log.length} mục`, button: { label: 'Xóa', op: 'clear', confirm: 'Xóa nhật ký hoạt động?' } }] : [{ label: 'Chưa có hoạt động' }],
+      list: log.map((x) => ({ label: `${x.who}: ${x.what}`, hint: [x.device, HOW[x.how] || ''].filter(Boolean).join(', '), value: `${x.n > 1 ? `${x.n} lần, ` : ''}${when(x.at)}`, kind: ['denied', 'refused', 'no answer', 'stopped'].includes(x.how) ? 'warn' : '' })),
     });
     return cards;
   }
@@ -337,36 +363,37 @@ exports.activate = (ctx) => {
     const devs = [...new Map([...Object.entries(a.dev).map(([id, d]) => [id, d.name || id]), ...here.map((d) => [d.id, d.name || d.id])])];
     if (forDev !== HERE && !devs.some(([id]) => id === forDev)) forDev = HERE;
     cards.push({ title: a.name, rows: [
-      { label: 'State', hint: a.paused ? a.why : a.until ? `Until ${new Date(a.until).toLocaleString()}` : '', value, kind, buttons: [{ label: a.paused ? 'Resume' : 'Pause', op: 'pause', args: { ...args, on: !a.paused } }, { label: 'Back', op: 'open' }] },
-      { label: 'Name', input: { op: 'rename', args, value: a.name, max: 40 } },
-      { label: 'Access ends', select: { op: 'until', args, value: a.until ? 'set' : 0, options: [...(a.until ? [{ value: 'set', label: new Date(a.until).toLocaleString() }] : []), ...ENDS.map(([v, label]) => ({ value: v, label }))] } },
-      { label: 'Key', hint: 'A new key ends the old one at once', buttons: [{ label: 'New key', op: 'renew', args, confirm: 'Make a new key? The agent has to be set up again.' }, { label: 'Remove agent', op: 'remove', args, danger: true, confirm: `Remove ${a.name}? Its key stops working at once.` }] },
+      { label: 'Trạng thái', hint: a.paused ? a.why : a.until ? `Đến ${new Date(a.until).toLocaleString('vi')}` : '', value, kind, buttons: [{ label: a.paused ? 'Tiếp tục' : 'Tạm dừng', op: 'pause', args: { ...args, on: !a.paused } }, { label: 'Quay lại', op: 'open' }] },
+      { label: 'Tên', input: { op: 'rename', args, value: a.name, max: 40 } },
+      { label: 'Hết quyền truy cập', select: { op: 'until', args, value: a.until ? 'set' : 0, options: [...(a.until ? [{ value: 'set', label: new Date(a.until).toLocaleString() }] : []), ...ENDS.map(([v, label]) => ({ value: v, label }))] } },
+      { label: 'Khóa', hint: 'Tạo khóa mới sẽ vô hiệu hóa khóa cũ ngay lập tức', buttons: [{ label: 'Khóa mới', op: 'renew', args, confirm: 'Tạo khóa mới? Bạn sẽ phải thiết lập lại tác nhân.' }, { label: 'Gỡ tác nhân', op: 'remove', args, danger: true, confirm: `Gỡ ${a.name}? Khóa của tác nhân sẽ mất hiệu lực ngay.` }] },
     ] });
     const how = setup(a);
-    cards.push({ title: 'Set it up', note: how.length ? { text: 'Copy the one for your agent within 15 minutes: the key in it is not shown again. Don’t put it in a project you share.' } : { text: 'Its key is not shown again. For another setup, make a new key.' }, rows: how });
+    cards.push({ title: 'Cấu hình', note: how.length ? { text: 'Sao chép cấu hình dành cho tác nhân trong 15 phút. Khóa chỉ hiện một lần. Không đưa khóa vào dự án dùng chung.' } : { text: 'Khóa chỉ hiện một lần. Hãy tạo khóa mới để thiết lập lại.' }, rows: how });
     const everyone = forDev === HERE;
     cards.push({
-      title: 'What it may do', note: { text: 'Ask: a window shows exactly what it wants, each time. Allow: without asking, but sending, locking, actions and settings still ask until you choose “Always allow” there. Calls and deleting always ask.' },
+      title: 'Quyền thao tác', note: { text: 'Với Hỏi, cửa sổ sẽ nêu rõ yêu cầu mỗi lần. Với Cho phép, tác nhân có thể thao tác ngay, nhưng gửi, khóa, chạy hành động và đổi cài đặt vẫn phải hỏi cho đến khi bạn chọn “Luôn cho phép”. Gọi điện và xóa luôn cần xác nhận.' },
       rows: [
-        { label: 'For', select: { op: 'dev', value: forDev, options: [{ value: HERE, label: 'Every device and this computer' }, ...devs.map(([id, name]) => ({ value: id, label: name }))] } },
+        { label: 'Áp dụng cho', select: { op: 'dev', value: forDev, options: [{ value: HERE, label: 'Mọi thiết bị và máy tính này' }, ...devs.map(([id, name]) => ({ value: id, label: name }))] } },
         ...PERMS.filter((p) => everyone || p.each).map((p) => {
           const own = everyone ? a.perms[p.id] : (a.dev[forDev] && a.dev[forDev].perms[p.id]) || 'same';
           const g = agents.grantsOf(a, p.id, everyone ? undefined : forDev);
-          return { label: p.label, hint: g ? `${p.group}. You always allow ${g} of these` : p.group, select: { op: 'level', args: { ...args, perm: p.id }, value: own, options: [...(everyone ? [] : [{ value: 'same', label: `As for every device (${{ off: 'Off', ask: 'Ask', allow: 'Allow' }[a.perms[p.id]]})` }]), { value: 'off', label: 'Off' }, { value: 'ask', label: 'Ask' }, ...(p.never ? [] : [{ value: 'allow', label: 'Allow' }])] } };
+          const group = PERMISSION_GROUPS[p.group] || p.group;
+          return { label: PERMISSION_LABELS[p.id], hint: g ? `${group}. Bạn đã luôn cho phép ${g} mục.` : group, select: { op: 'level', args: { ...args, perm: p.id }, value: own, options: [...(everyone ? [] : [{ value: 'same', label: `Giống cài đặt cho mọi thiết bị (${{ off: 'Tắt', ask: 'Hỏi', allow: 'Cho phép' }[a.perms[p.id]]})` }]), { value: 'off', label: 'Tắt' }, { value: 'ask', label: 'Hỏi' }, ...(p.never ? [] : [{ value: 'allow', label: 'Cho phép' }])] } };
         }),
-        ...(a.grants.length ? [{ label: 'What you always allow', button: { label: 'Ask again for all', op: 'again', args } }] : []),
-        { label: 'Show it one-time codes', hint: 'Sign-in codes in messages and notifications. With one, someone could get into your accounts', switch: { op: 'codes', args, value: a.codes } },
+        ...(a.grants.length ? [{ label: 'Quyền đã luôn cho phép', button: { label: 'Hỏi lại đối với tất cả', op: 'again', args } }] : []),
+        { label: 'Cho tác nhân xem mã dùng một lần', hint: 'Mã đăng nhập trong tin nhắn và thông báo có thể được dùng để truy cập tài khoản của bạn', switch: { op: 'codes', args, value: a.codes } },
       ],
     });
-    cards.push({ title: 'Devices it may use', rows: [
-      ...devs.slice(0, 45).map(([id, name]) => ({ label: name, hint: here.some((d) => d.id === id) ? 'Connected' : '', switch: { op: 'use', args: { ...args, dev: id }, value: !agents.hides(a, id) } })),
-      { label: 'Devices connected later', switch: { op: 'later', args, value: a.later } },
+    cards.push({ title: 'Thiết bị tác nhân được dùng', rows: [
+      ...devs.slice(0, 45).map(([id, name]) => ({ label: name, hint: here.some((d) => d.id === id) ? 'Đã kết nối' : '', switch: { op: 'use', args: { ...args, dev: id }, value: !agents.hides(a, id) } })),
+      { label: 'Thiết bị kết nối sau', switch: { op: 'later', args, value: a.later } },
     ] });
-    cards.push({ title: 'Folders', note: { text: 'It can see and change nothing outside these. Files on this computer whose name starts with a dot are never sent.' }, rows: [
-      ...a.folders.map((f) => ({ label: f || 'The phone’s whole storage', hint: 'On phones', button: { label: 'Remove', op: 'nofolder', args: { ...args, value: f } } })),
-      { label: 'Add a folder of the phone', hint: '/ is the whole storage', input: { op: 'folder', args, value: '', placeholder: 'Documents/Work', max: 500 } },
-      ...a.local.map((f) => ({ label: f, hint: 'On this computer, to send from', button: { label: 'Remove', op: 'nolocal', args: { ...args, value: f } } })),
-      { label: 'Add a folder of this computer', hint: 'Its full path, or pick it', input: { op: 'local', args, value: '', placeholder: ctx.system.os === 'win' ? 'D:\\Reports' : '/home/me/Reports', max: 1000 }, buttons: [{ label: 'Pick', op: 'pick', args }] },
+    cards.push({ title: 'Thư mục', note: { text: 'Tác nhân chỉ có thể xem và sửa trong các thư mục này. Các tệp trên máy tính có tên bắt đầu bằng dấu chấm sẽ không được gửi.' }, rows: [
+      ...a.folders.map((f) => ({ label: f || 'Toàn bộ bộ nhớ điện thoại', hint: 'Trên điện thoại', button: { label: 'Gỡ', op: 'nofolder', args: { ...args, value: f } } })),
+      { label: 'Thêm thư mục trên điện thoại', hint: '/ là toàn bộ bộ nhớ', input: { op: 'folder', args, value: '', placeholder: 'Documents/Work', max: 500 } },
+      ...a.local.map((f) => ({ label: f, hint: 'Thư mục nguồn trên máy tính này', button: { label: 'Gỡ', op: 'nolocal', args: { ...args, value: f } } })),
+      { label: 'Thêm thư mục trên máy tính này', hint: 'Nhập đường dẫn đầy đủ hoặc chọn thư mục', input: { op: 'local', args, value: '', placeholder: ctx.system.os === 'win' ? 'D:\\Reports' : '/home/me/Reports', max: 1000 }, buttons: [{ label: 'Chọn', op: 'pick', args }] },
     ] });
     return cards;
   }

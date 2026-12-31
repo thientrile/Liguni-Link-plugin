@@ -31,32 +31,32 @@ class Steps {
   async options(f, vals) {
     if (f.type === 'device') {
       const list = this.ctx.phone.devices().map((d) => ({ value: d.id, label: d.name || d.id }));
-      if (!list.length) throw new Error('No phone is connected');
+      if (!list.length) throw new Error('Chưa kết nối điện thoại');
       return list;
     }
     if (f.type === 'app') return (await this.ctx.actions.apps()).slice(0, 2000).map((a) => ({ value: a.id, label: a.name }));
-    if (f.type === 'switch') return [{ value: true, label: 'On' }, { value: false, label: 'Off' }];
+    if (f.type === 'switch') return [{ value: true, label: 'Bật' }, { value: false, label: 'Tắt' }];
     if (f.type === 'choice') return typeof f.options === 'function' ? f.options(vals) : f.options;
     return null;
   }
 
   // A given value as the op gets it; throws a sentence when it isn't one.
   check(f, v, options) {
-    if (options) { const o = options.find((x) => x.value === v); if (!o) throw new Error('Pick one from the list'); return o.value; }
+    if (options) { const o = options.find((x) => x.value === v); if (!o) throw new Error('Hãy chọn một mục trong danh sách'); return o.value; }
     if (f.type === 'paths' || (f.type === 'path' && typeof v === 'number')) {
       const l = this.files(v);
-      if (!l || !l.length) throw new Error('No files');
+      if (!l || !l.length) throw new Error('Chưa chọn tệp');
       return f.type === 'path' ? l[0] : l;
     }
-    if (f.type === 'path') { const p = String(v || '').trim().replace(/^"(.*)"$/, '$1'); if (!path.isAbsolute(p) || p.length > 1000) throw new Error('A full path, or choose a file'); return p; }
+    if (f.type === 'path') { const p = String(v || '').trim().replace(/^"(.*)"$/, '$1'); if (!path.isAbsolute(p) || p.length > 1000) throw new Error('Nhập đường dẫn đầy đủ hoặc chọn tệp'); return p; }
     if (f.type === 'number') {
       const n = Number(String(v).trim().replace(',', '.'));
-      if (String(v).trim() === '' || !Number.isFinite(n) || n < f.min || n > f.max) throw new Error(`A number from ${f.min} to ${f.max}`);
+      if (String(v).trim() === '' || !Number.isFinite(n) || n < f.min || n > f.max) throw new Error(`Nhập số từ ${f.min} đến ${f.max}`);
       return n;
     }
-    if (f.type === 'keys') { if (typeof v !== 'string' || !KEYS.test(v)) throw new Error('Press a shortcut'); return v; }
-    if (typeof v !== 'string' || v.length > TEXT_MAX) throw new Error('Too much text');
-    if (!v.trim() && !f.optional) throw new Error('Type something first');
+    if (f.type === 'keys') { if (typeof v !== 'string' || !KEYS.test(v)) throw new Error('Bấm phím tắt'); return v; }
+    if (typeof v !== 'string' || v.length > TEXT_MAX) throw new Error('Văn bản quá dài');
+    if (!v.trim() && !f.optional) throw new Error('Hãy nhập nội dung trước');
     if (f.valid && !f.valid(v)) throw new Error(f.hint);
     return v;
   }
@@ -72,7 +72,7 @@ class Steps {
       if (Object.hasOwn(given, f.key)) {
         try { real[f.key] = this.check(f, given[f.key], options); vals[f.key] = given[f.key]; continue; } catch (e) { error = e.message; }
       }
-      return { vals, error, step: { key: f.key, type: options ? 'choice' : f.type, label: f.label, hint: f.hint || (f.type === 'number' ? `${f.min} to ${f.max}` : ''), multiline: !!f.multiline, ...(f.value !== undefined ? { value: f.value } : {}), ...(options ? { options } : {}) } };
+      return { vals, error, step: { key: f.key, type: options ? 'choice' : f.type, label: f.label, hint: f.hint || (f.type === 'number' ? `Từ ${f.min} đến ${f.max}` : ''), multiline: !!f.multiline, ...(f.value !== undefined ? { value: f.value } : {}), ...(options ? { options } : {}) } };
     }
     const ask = op.ask ? await op.ask(real) : null;
     if (ask) {

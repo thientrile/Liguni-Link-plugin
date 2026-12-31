@@ -1,21 +1,17 @@
 # Ping
 
-**See how fast your computers answer.**
+**Xem máy tính của bạn phản hồi nhanh đến đâu.**
 
-![Ping with one computer connected](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ping/ping.png)
+![Ping khi có một máy tính đang kết nối](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ping/ping.png)
 
-## What you get
+- Bấm một nút để đo thời gian phản hồi của từng máy đã kết nối và đang bật Ping.
+- Đặt khoảng thời gian giữa các lần kiểm tra nếu muốn.
+- Nhận thông báo khi một máy ngừng phản hồi.
 
-- **Response time** for every connected computer that has Ping, at the press of a button.
-- **Regular checks**, if you want them, as often as you choose.
-- **A notification** when a computer stops answering.
+## Cài đặt
 
-## Install
+Trong TwinDesk 3.4 trở lên, vào **Chung › Plugin và mô-đun › Mở › Duyệt**, bấm **Cài đặt** rồi khởi động lại. Cài Ping trên từng máy bạn muốn đo.
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish. Install it on each computer you want to
-measure.
+## Dành cho nhà phát triển plugin
 
-## For plugin developers
-
-This is the sample to start from: one short file with settings, a page in the sidebar and messages between computers.
-Copy `plugins/ping`, change the id, and read [docs/plugins.md](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md).
+Đây là plugin mẫu gồm một tệp ngắn minh họa cài đặt, trang trên thanh bên và cách gửi yêu cầu giữa các máy. Sao chép `plugins/ping`, đổi mã plugin rồi đọc [tài liệu plugin](https://github.com/InukaAsith/TwinDesk/blob/main/docs/plugins.md).
