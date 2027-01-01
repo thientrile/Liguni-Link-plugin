@@ -353,15 +353,33 @@ exports.activate = (ctx) => {
 
   // ---- Liguni Link's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
   const capsules = new Capsules(() => step());
+  let aside = false;
   function step() {
     const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
-    say({ t: 'step', on: !!here && capsules.on && at.place === 'top' });
+    aside = !!here && capsules.on && at.place === 'top';
+    say({ t: 'step', on: aside });
   }
   const NOTICE_MS = 150; // its window is there by then
 
   // The picture of the app it is from, as the phone gave it.
   const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
   const opensApp = (device) => !!ctx.phone.notifications.open && ctx.phone.devices().some((p) => p.id === device && p.os === 'android');
+  const routedPopups = ctx.events.names?.includes('notification.popup');
+  // As Liguni Link keeps it; null for one it doesn't (its app is set to Hide).
+  const listed = (x) => { try { return ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { return null; } };
+  function phoneNotice(x) {
+    const full = listed(x);
+    return { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) };
+  }
+  const popped = new Set(); // shown just now: already counted as unread, and perhaps read since
+  // true: Notchie shows it. Out of sight (a full screen, a dialog of Liguni Link's, its own pill) it declines, and the system's pop-up shows instead.
+  function phonePopup(x) {
+    if (!win || !up || tucked || covered || aside || !win.visible() || Date.now() < quiet) return false;
+    const pop = phoneNotice(x);
+    popped.add(pop.id); ctx.after(1000, () => popped.delete(pop.id));
+    say({ t: 'pop', pop });
+    return true;
+  }
 
   // ---- the phones' notifications: Liguni Link keeps them, and they are read while their tab shows ----
   function alerts() {
@@ -774,13 +792,15 @@ exports.activate = (ctx) => {
         else if (!x.charging && before.level > LOW && x.level <= LOW) say({ t: 'pop', pop: { kind: 'low', level: x.level } });
       }));
     }
+    if (routedPopups) ends.push(ctx.events.on('notification.popup', phonePopup));
     if (s.popNotify) ends.push(ctx.events.on('notification', (x) => {
       if (Date.now() < quiet) return;
-      ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) {
-        let full = null;
-        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { /* off there */ }
-        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
-      } });
+      ctx.after(NOTICE_MS, () => {
+        if (!s.popNotify || tucked || (!routedPopups && capsules.on)) return;
+        if (routedPopups && !listed(x)) return;
+        const pop = phoneNotice(x);
+        if (!popped.has(pop.id)) say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread
+      });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
     ends.push(ctx.events.on('battery', () => ctx.after(0, sayCells)));

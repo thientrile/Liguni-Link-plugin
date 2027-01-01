@@ -1,1 +1,3 @@
+- Chọn Notchie trong mục Pop-up của Liguni Link để mỗi thông báo điện thoại chỉ hiện một lần.
+- Khi Notchie đang ẩn hoặc không khả dụng, thông báo điện thoại hiện bằng pop-up của hệ thống.
 - Đổi tên hiển thị và liên kết từ TwinDesk sang Liguni Link.

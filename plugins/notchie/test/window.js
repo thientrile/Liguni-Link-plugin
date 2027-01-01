@@ -168,10 +168,10 @@ async function run() {
   if (!PART || PART === 'widget') {
   // Liguni Link's own pill, its real window: not said twice, and at the top middle Notchie makes way for it.
   const { NotifPop } = require(path.join(APP, 'shared/notifpop.js')), look = { now: 'capsule' }, own = new NotifPop({ corner: 'bottom', look: () => look.now });
-  const both = (id) => { const x = { id, app: 'a.b', appName: 'Mail', title: `Hello ${id}`, body: 'There' }; own.show(x); w.notice(x); };
+  const both = (id) => { const x = { id, app: 'a.b', appName: 'Mail', title: `Hello ${id}`, body: 'There' }; own.show(x); w.notice(x, false); };
   await set({ style: 'widget', widget: 'windows', widgetAt: 'left' }); await rest();
   both('p1'); await tick(500); assert.strictEqual(await js('mode + waiting.length'), 'rest0', 'in the taskbar it stays, and says nothing'); own.closeAll(); await tick(150);
-  look.now = 'card'; both('p2'); await mode('pop'); own.closeAll(); await rest(); look.now = 'capsule'; // a card in the corner is no pill
+  look.now = 'card'; both('p2'); if (w.routed()) { await tick(500); assert.strictEqual(await js('mode + waiting.length'), 'rest0', 'Liguni Link shows it, Notchie does not'); } else await mode('pop'); own.closeAll(); await rest(); look.now = 'capsule'; // a card in the corner is no pill
   w.notice({ id: 'p3', app: 'a.b', appName: 'Mail', title: 'Alone', body: 'x' }); await mode('pop'); await rest();
   await set({ style: 'island', place: 'top' }); await rest(); both('p4'); await mode('away'); await tick(300); assert.strictEqual(await js('mode'), 'away', 'out of its way');
   await js("HEAR.pop({ pop: { kind: 'note', title: 'Later' } })"); await tick(100); assert.strictEqual(await js('mode + waiting.length'), 'away1', 'other news waits');
@@ -579,9 +579,9 @@ async function run() {
   w.full(true);
   await until(() => !win.isVisible(), 'out of the way');
   await js("window.late = []; new MutationObserver(() => late.push($('pop-title').textContent)).observe($('pop-title'), { childList: true, characterData: true, subtree: true }); 0");
-  w.notice({ id: 'f1', app: 'a.b', appName: 'Mail', title: 'In the film', body: 'x' }); await until(() => js('waiting.length === 1'), 'it waits'); assert.strictEqual(await js("late.length + (mode === 'pop' ? 1 : 0)"), 0, 'not shown to nobody');
+  w.notice({ id: 'f1', app: 'a.b', appName: 'Mail', title: 'In the film', body: 'x' }); if (w.routed()) await until(() => js("unseen.has('f1')"), 'left to the system, and unread here'); else await until(() => js('waiting.length === 1'), 'it waits'); assert.strictEqual(await js("late.length + (mode === 'pop' ? 1 : 0)"), 0, 'not shown to nobody');
   w.full(false);
-  await until(() => win.isVisible(), 'back'); await until(() => js("late.includes('In the film') && !waiting.length"), 'and then it shows');
+  await until(() => win.isVisible(), 'back'); if (w.routed()) assert.strictEqual(await js('waiting.length + late.length'), 0, 'not shown twice'); else await until(() => js("late.includes('In the film') && !waiting.length"), 'and then it shows');
   // While the tray is open they wait too, and show once it has closed; in its Notifications tab they are read already.
   await js("pop = null; waiting = []; clearTimeout(popTimer); inside = false; open('focus')"); await mode('tray'); w.notice({ id: 'f2', app: 'a.b', appName: 'Mail', title: 'Meanwhile', body: 'x' }); await until(() => js('waiting.length === 1'), 'it waits for the tray');
   await js('inside = false; settle(); 0'); await until(() => js("late.includes('Meanwhile')"), 'the tray closes all the same, and it shows');
@@ -763,7 +763,11 @@ async function run() {
   await js("$('reply').onkeydown({ key: 'Enter' })"); await until(() => w.did.some((x) => x[0] === 'nreply' && x[1].id === 'n1' && x[1].text === 'On my way'), 'answered');
   await js("document.querySelector('.alert .head').click(); [...document.querySelectorAll('.alert .quick')].at(-1).click()");
   await until(() => js("document.querySelectorAll('.alert').length === 2"), 'cleared');
-  await set({ private: true }); await until(() => js("!document.querySelector('.alert')"), 'hidden in privacy mode'); await set({ private: false });
+  await set({ private: true }); await until(() => js("!document.querySelector('.alert')"), 'hidden in privacy mode');
+  w.notice({ id: 'pv', app: 'a.b', appName: 'Mail', title: 'Private', body: 'x' }); await until(() => js("waiting.some((x) => x.id === 'pv')"), 'kept for later: nothing of it shows here');
+  await set({ private: false }); await until(() => js("!waiting.some((x) => x.id === 'pv')"), 'read once its row shows');
+  await js("onlyApp = alerts.list.find((x) => x.appName !== 'Mail').appName; drawAlerts()"); w.notice({ id: 'of', app: 'a.b', appName: 'Mail', title: 'Another app', body: 'x' }); await until(() => js("unseen.has('of')"), 'not among those of the app it is kept to');
+  await js("onlyApp = ''; drawAlerts()"); assert.ok(await js("!unseen.has('of') && !waiting.length"), 'all of them: read');
   w.notifs.history = [];
   // Several at once: each has its turn.
   await away(); await mode('rest');

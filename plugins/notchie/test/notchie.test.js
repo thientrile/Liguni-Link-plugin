@@ -59,6 +59,44 @@ test('set very wide on a narrow display, its window stays on it', () => {
 });
 
 const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWINDESK_APP/.test(e.message)) throw e; return null; } })();
+test('a routed phone popup is claimed once, with no second popup from the raw event', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
+  const callbacks = {}, shown = [], unread = [];
+  let seen = true;
+  const display = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
+  const win = { on: (name, f) => { callbacks[name] = f; return () => {}; }, send: (m) => { if (m.t === 'pop') shown.push(m.pop); if (m.t === 'unread') unread.push(m.pop.id); }, close() {}, visible: () => seen, show() {}, hide() {}, shape: () => true, place() {}, keyboard() {} };
+  const w = twin.setup({ windows: () => ({ open: () => win, displays: async () => [display], stop() {} }) });
+  const now = Date.now;
+  const note = { id: 'a', device: 'phone1', app: 'chat', appName: 'Chat', title: 'Hello', text: 'From the phone' };
+  try {
+    assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
+    await twin.tick(200);
+    const routed = fs.readFileSync(path.join(twin.APP, 'shared/plugin-services.js'), 'utf8').includes("'notification.popup'");
+    assert.strictEqual(w.notifs.listenerCount('notchie:popup'), routed ? 1 : 0);
+    assert.strictEqual(w.notificationPopup(note), false, 'the fallback can show while Notchie is starting');
+    Date.now = () => now() + 5000;
+    callbacks.message({ t: 'ready' });
+    assert.strictEqual(w.notice(note), routed);
+    await twin.tick(200);
+    assert.deepStrictEqual(shown.filter((p) => p.kind === 'notify').map((p) => p.id), ['a']);
+    w.full(true);
+    assert.strictEqual(w.notice({ ...note, id: 'b' }), false, 'hidden behind a full screen: the system shows it');
+    await twin.tick(200);
+    if (routed) {
+      assert.deepStrictEqual(unread, ['b'], 'shown by the system it still counts as unread; shown here it is not marked twice');
+      assert.deepStrictEqual(shown.filter((p) => p.kind === 'notify').map((p) => p.id), ['a']);
+    }
+    w.notice({ ...note, id: 'hidden' }); w.notifs.history.shift();
+    await twin.tick(200);
+    if (routed) assert.deepStrictEqual(unread, ['b'], 'an app set to Hide is not told of');
+    w.full(false);
+    assert.strictEqual(w.notificationPopup(note), routed);
+    seen = false;
+    assert.strictEqual(w.notificationPopup(note), false, 'put away behind a question of Liguni Link');
+    seen = true;
+    callbacks.message({ t: 'tuck', on: true });
+    assert.strictEqual(w.notificationPopup(note), false);
+  } finally { Date.now = now; w.done(); }
+});
 test('its window is sized again only when the closed shape needs another size', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
   const placed = [], d = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
   const win = { send: () => true, on: () => () => {}, close() {}, show() {}, hide() {}, shape: () => true, place: (p) => placed.push(p), keyboard() {} };

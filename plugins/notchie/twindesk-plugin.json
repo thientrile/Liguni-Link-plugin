@@ -900,7 +900,7 @@
       "type": "bool",
       "label": "Thông báo",
       "default": true,
-      "hint": "Thông báo từ điện thoại và từ máy tính này nếu đã bật. Bỏ qua thông báo Liguni Link hiển thị dạng viên thuốc."
+      "hint": "Thông báo từ máy tính này nếu đã bật, và dấu chưa đọc của thông báo điện thoại. Chọn Notchie trong mục Pop-up của Liguni Link để hiện thông báo điện thoại."
     },
     {
       "key": "sysNotify",

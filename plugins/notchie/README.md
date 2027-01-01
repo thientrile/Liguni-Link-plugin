@@ -43,6 +43,7 @@ Chọn kiểu tai thỏ, đảo động, chấm nhỏ hoặc tiện ích cạnh 
 
 ![Các thao tác trên thiết bị](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/device.png)
 
+- Để chỉ hiện pop-up điện thoại trong Notchie, chọn **Notchie** trong **Thông báo › Hiển thị tại đây › Pop-up** của Liguni Link.
 - Tin nhắn và thông báo đến kèm biểu tượng ứng dụng và ô trả lời. Trong trang Thông báo, bạn có thể trả lời, dùng các nút đi kèm, lọc theo ứng dụng, xóa và mở ảnh đính kèm.
 - Trả lời hoặc từ chối cuộc gọi. Xem trạng thái cắm sạc, kết nối Bluetooth, tệp đến và thiết bị kết nối hoặc ngắt kết nối.
 - Dùng **ReZume** để tiếp tục nội dung đang mở trên thiết bị khác.

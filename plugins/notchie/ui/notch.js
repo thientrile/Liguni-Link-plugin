@@ -1834,6 +1834,7 @@ function drawAlerts() {
   const every = (alerts && !L.private && alerts.list) || [], writing = document.activeElement && document.activeElement.id === 'reply', apps = [...new Map(every.map((x) => [x.appName, x])).values()];
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
   const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
+  waiting = waiting.filter((x) => x.kind !== 'notify' || !reads(x)); for (const p of [...unseen.values()]) if (reads(p)) saw(p.id);
   $('t-notifs').classList.toggle('empty', !every.length);
   $('n-none').replaceChildren(L.private ? 'Đã ẩn trong chế độ riêng tư' : !alerts ? '' : alerts.system ? alerts.why || 'Không có thông báo' : !alerts.phones ? 'Kết nối điện thoại để xem thông báo' : alerts.off ? 'Thông báo từ điện thoại không hiển thị trên máy tính này' : 'Không có thông báo mới trên điện thoại', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Mở trong Liguni Link', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
@@ -1982,6 +1983,12 @@ function newsLeft() {
 const saw = (id) => { if (id === undefined ? unseen.size : unseen.has(id)) { if (id === undefined) unseen.clear(); else unseen.delete(id); newsLeft(); } };
 const openNews = (p) => { if (!p) return; told = p.id; open('notifs'); saw(); };
 $('rest-news').onclick = (e) => { e.stopPropagation(); inside = true; openNews(newest()); };
+// Its row is there to read: the tab is open, not private, and not kept to another app.
+const reads = (p) => mode === 'tray' && tab === 'notifs' && !L.private && (!onlyApp || onlyApp === p.app);
+function unreadOf(p) {
+  if (!L || reads(p)) return;
+  unseen.delete(p.id); unseen.set(p.id, p); if (unseen.size > 30) unseen.delete(unseen.keys().next().value); newsLeft();
+}
 const SOON = 2200; // a notification shows this long when more are waiting
 // In line for its turn: the same one again takes its own place, and of many the newest stay.
 function line(p) {
@@ -1990,9 +1997,9 @@ function line(p) {
   waiting.push(p);
 }
 function news(p) {
-  if (p.kind === 'notify' && L && !(mode === 'tray' && tab === 'notifs')) { unseen.delete(p.id); unseen.set(p.id, p); if (unseen.size > 30) unseen.delete(unseen.keys().next().value); newsLeft(); }
+  if (p.kind === 'notify') unreadOf(p);
   if (tucked && p.kind !== 'call') return; // put away: only a call brings it out
-  if (L && p.kind === 'notify' && (full || (BUSY.includes(mode) && !(mode === 'tray' && tab === 'notifs')))) return void line(p);
+  if (L && p.kind === 'notify' && (full || (BUSY.includes(mode) && !reads(p)))) return void line(p);
   if (!L || !NEWS[p.kind] || BUSY.includes(mode)) { if (p.kind === 'call' && L && mode === 'tray') { go(home()); popNow(p); } return; }
   if (p.kind === 'call') return void popNow(p);
   // Each notification has its turn; only the same one, changed, takes the place of the one before.
@@ -2212,6 +2219,7 @@ const HEAR = {
   rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); reglance(); drawHome(); },
   focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else if (mode === 'peek') reglance(); else tick(); rehome(); if (ownPage(tab)) drawBoard(true); drawHome(); },
   pop: (m) => news(m.pop),
+  unread: (m) => unreadOf(m.pop),
   step: (m) => {
     if (stepped === m.on) return;
     stepped = m.on;
