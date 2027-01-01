@@ -1153,10 +1153,12 @@ async function run() {
     await js("saw(); clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled();
     w.notice({ id: 'm5', app: 'com.mail', appName: 'Mail', title: 'Tickets', text: '', body: 'Two seats, row nine', reply: false, at: Date.now(), actions: [] }); await mode('pop'); await settled(); await shot('next-mail'); assert.ok(await js("!!document.querySelector('#pop-icon .app-sign svg')"), 'a drawn sign, no letter');
     assert.strictEqual(await js('pop.opensApp'), w.canOpenNotification);
+    await js('openPop()');
+    await mode('tray');
+    assert.strictEqual(await js('tab'), 'notifs', 'the notification stays accessible while the phone wakes');
+    await js("inside = false; go('rest')");
     if (w.canOpenNotification) {
-      await js('openPop()');
       assert.deepStrictEqual(w.did.find((x) => x[0] === 'notified'), ['notified', 'com.mail', 'Mail']);
-      await until(() => js("mode !== 'pop'"), 'the pop-up closes');
       w.notice({ id: 'm5-offline', app: 'com.mail', appName: 'Mail', title: 'Offline', body: 'An update' });
       await mode('pop');
       assert.strictEqual(await js('pop.opensApp'), true);
@@ -1166,11 +1168,6 @@ async function run() {
       assert.strictEqual(await js('tab'), 'notifs');
       assert.strictEqual(w.did.filter((x) => x[0] === 'notified').length, 1);
       w.connectPhone(true);
-      await js("inside = false; go('rest')");
-    } else {
-      await js('openPop()');
-      await mode('tray');
-      assert.strictEqual(await js('tab'), 'notifs');
       await js("inside = false; go('rest')");
     }
     w.notice({ id: 'm5b', app: 'com.mail', appName: 'Mail', title: 'Tickets', body: 'Another update' });
