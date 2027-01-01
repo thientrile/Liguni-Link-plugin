@@ -1,5 +1,5 @@
-// TwinDesk plugins, Crossing animations. GPL-3.0, see LICENSE.
-// Gives TwinDesk the frames of the picked style (styles.js) once; TwinDesk draws them itself at each crossing. No
+// Liguni Link plugins, Crossing animations. GPL-3.0, see LICENSE.
+// Gives Liguni Link the frames of the picked style (styles.js) once; Liguni Link draws them itself at each crossing. No
 // timers, no windows, nothing between crossings.
 'use strict';
 
@@ -10,7 +10,7 @@ exports.activate = (ctx) => {
   const apply = () => {
     const s = ctx.settings(), key = [s.style, s.colour, s.second, s.size, s.speed].join();
     if (key === last) return;
-    ctx.crossing.set(make(s)); // null for TwinDesk's own
+    ctx.crossing.set(make(s)); // null for Liguni Link's own
     last = key;
     ctx.ui.refresh();
   };
@@ -18,7 +18,7 @@ exports.activate = (ctx) => {
   let drawn = '', list = [];
   const pictures = (s) => {
     const key = [s.colour, s.second].join();
-    if (key !== drawn) { list = [['none', 'Mặc định của TwinDesk'], ...Object.entries(STYLES).map(([id, x]) => [id, x.name])].map(([value, label]) => ({ value, label, image: picture(value, s) })); drawn = key; }
+    if (key !== drawn) { list = [['none', 'Mặc định của Liguni Link'], ...Object.entries(STYLES).map(([id, x]) => [id, x.name])].map(([value, label]) => ({ value, label, image: picture(value, s) })); drawn = key; }
     return list;
   };
   const rows = () => {

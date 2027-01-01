@@ -1,7 +1,8 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Puts the command where a terminal finds it, for this user only, and takes it away again.
-//   Windows     <data>\bin\twindesk.cmd, and that folder at the end of the user's PATH
-//   Mac, Linux  ~/.local/bin/twindesk; a shell's profile is never edited, the line to add is shown
+//   Windows     <data>\bin\liguni.cmd, and that folder at the end of the user's PATH
+//   Mac, Linux  ~/.local/bin/liguni; a shell's profile is never edited, the line to add is shown
+// It was called twindesk before: one that's there already keeps working beside it, a new one isn't made.
 // The registry is behind `reg` (regWindows below), so tests give one of their own.
 'use strict';
 
@@ -78,7 +79,7 @@ function powershell(script, input) {
   const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   return new Promise((resolve, reject) => {
     const p = execFile(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (e, out) => {
-      if (e) return reject(new Error('Windows không cho TwinDesk đọc hoặc sửa PATH'));
+      if (e) return reject(new Error('Windows không cho Liguni Link đọc hoặc sửa PATH'));
       try { resolve(JSON.parse(Buffer.from(String(out).trim(), 'base64').toString('utf8'))); } catch (_) { reject(new Error('Windows không trả về thông tin PATH')); }
     });
     p.stdin.on('error', () => {});
@@ -122,47 +123,53 @@ function cmdPath(p, env = process.env) {
 const sh = (s) => `'${s.replace(/'/g, "'\\''")}'`;
 
 function shimText({ system, exe, script, dir, env }) {
-  if (/["\r\n]/.test(exe + script)) throw new Error('Không thể dùng tên thư mục TwinDesk trong lệnh');
+  if (/["\r\n]/.test(exe + script)) throw new Error('Không thể dùng tên thư mục Liguni Link trong lệnh');
   if (system === 'win') {
     // From this file's own folder: plugin-data\\twindesk-cli\\bin to plugins\\twindesk-cli
     const rel = path.win32.relative(path.win32.join(dir, 'bin'), script);
     const js = path.win32.isAbsolute(rel) ? cmdPath(script, env) : `%~dp0${rel.replace(/%/g, '%%')}`;
     const run = cmdPath(exe, env);
-    if (/[^\x20-\x7e]/.test(js + run)) throw new Error('Tên thư mục TwinDesk có ký tự không dùng được trong tệp .cmd');
+    if (/[^\x20-\x7e]/.test(js + run)) throw new Error('Tên thư mục Liguni Link có ký tự không dùng được trong tệp .cmd');
     return ['@echo off', `rem ${MARK}.`, 'setlocal DisableDelayedExpansion', 'set "ELECTRON_RUN_AS_NODE=1"',
-      `if not exist "${js}" (`, '  echo TwinDesk CLI is off or was uninstalled. >&2', '  exit /b 3', ')',
-      `if not exist "${run}" (`, '  echo TwinDesk was not found where it was. Start it once, then try again. >&2', '  exit /b 3', ')',
+      `if not exist "${js}" (`, '  echo Liguni CLI is off or was uninstalled. >&2', '  exit /b 3', ')',
+      `if not exist "${run}" (`, '  echo Liguni Link was not found where it was. Start it once, then try again. >&2', '  exit /b 3', ')',
       `"${run}" "${js}" %*`, 'exit /b %ERRORLEVEL%', ''].join('\r\n');
   }
   return ['#!/bin/sh', `# ${MARK}.`,
-    `if [ ! -f ${sh(script)} ]; then echo 'TwinDesk CLI was uninstalled. This file can be deleted: '"$0" >&2; exit 3; fi`,
-    `if [ ! -x ${sh(exe)} ]; then echo 'TwinDesk was not found where it was. Start it once, then try again.' >&2; exit 3; fi`,
+    `if [ ! -f ${sh(script)} ]; then echo 'Liguni CLI was uninstalled. This file can be deleted: '"$0" >&2; exit 3; fi`,
+    `if [ ! -x ${sh(exe)} ]; then echo 'Liguni Link was not found where it was. Start it once, then try again.' >&2; exit 3; fi`,
     `ELECTRON_RUN_AS_NODE=1 exec ${sh(exe)} ${sh(script)} "$@"`, ''].join('\n');
 }
 
 const binOf = (o) => (o.system === 'win' ? path.join(o.dir, 'bin') : path.join(o.home || os.homedir(), '.local', 'bin'));
-const shimOf = (o) => path.join(binOf(o), o.system === 'win' ? 'twindesk.cmd' : 'twindesk');
+const shimOf = (o, name = 'liguni') => path.join(binOf(o), o.system === 'win' ? `${name}.cmd` : name);
 const text = (f) => { try { return fs.readFileSync(f, 'utf8'); } catch (_) { return null; } };
+const ours = (f) => (text(f) || '').includes(MARK);
 
 // o: {system, dir (plugin-data), script, exe, home?, env?, reg?}
 class Install {
   constructor(o) { Object.assign(this, o); this.reg = o.reg || regWindows; this.note = path.join(this.dir, 'install.json'); this.busy = false; }
   get shim() { return shimOf(this); }
   get bin() { return binOf(this); }
-  get on() { const t = text(this.shim); return t !== null && t.includes(MARK); }
+  get old() { return shimOf(this, 'twindesk'); }
+  get on() { return ours(this.shim) || ours(this.old); }
 
-  _write() {
-    const t = shimText(this), had = text(this.shim);
-    if (had !== null && !had.includes(MARK)) throw new Error(`Đã có ${this.shim} khác. Tệp đó được giữ nguyên`);
+  _write(file = this.shim) {
+    const t = shimText(this), had = text(file);
+    if (!(had || '').includes(MARK) && fs.lstatSync(file, { throwIfNoEntry: false })) throw new Error(`Đã có ${file} khác. Tệp đó được giữ nguyên`);
     if (had === t) return false;
     fs.mkdirSync(this.bin, { recursive: true });
-    const tmp = `${this.shim}.${process.pid}.tmp`;
+    const tmp = `${file}.${process.pid}.tmp`;
     fs.writeFileSync(tmp, t, { mode: 0o755 });
-    fs.renameSync(tmp, this.shim);
+    fs.renameSync(tmp, file);
     return true;
   }
   // The app moved or was updated: the file says where it is now. Only one that's there already.
-  refresh() { return this.on ? this._write() : false; }
+  refresh() {
+    if (!this.on) return false;
+    const old = ours(this.old) && this._write(this.old); // first: it still works when someone else's liguni is in the way
+    return this._write() || old;
+  }
 
   async _one(fn) {
     if (this.busy) throw new Error('Vui lòng chờ');
@@ -180,7 +187,7 @@ class Install {
     return this._one(async () => {
       // PATH first: when that fails, the command is still whole.
       if (this.system === 'win') await changePath(this.reg, (v) => withoutEntry(v, this.bin, this.env));
-      if (this.on) fs.rmSync(this.shim, { force: true });
+      for (const f of [this.shim, this.old]) if (ours(f)) fs.rmSync(f, { force: true });
       if (this.system === 'win') { try { fs.rmdirSync(this.bin); } catch (_) { /* something of the person's in it */ } }
     });
   }

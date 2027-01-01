@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The playing (ui/play.js) in a made-up window with its own clock: keys, mouse and controller in, touches out.
 // Run: node plugins/key-mapping/test/play.js
 'use strict';
@@ -53,7 +53,7 @@ function win(controls, o = {}) {
     get capturing() { return !!fn; }, get idle() { return !frame && !jobs.length; },
     down(code, x) { flag(code, true); return w.event({ type: 'keydown', code, repeat: false, ...mods, ...x }); },
     up(code) { flag(code, false); return w.event({ type: 'keyup', code, repeat: false, ...mods }); },
-    // As the browser tells it: a second button while one is held is a move that names it, or (a newer TwinDesk) a press.
+    // As the browser tells it: a second button while one is held is a move that names it, or (a newer Liguni Link) a press.
     mdown(b, x = at.x, y = at.y, raw) { const first = !buttons; buttons |= BIT[b]; at = { x, y }; return w.event({ type: first || !raw ? 'mousedown' : 'mousemove', button: b, buttons, ...at, dx: 0, dy: 0, pointer: 'mouse', ...mods }); },
     mup(b, raw) { buttons &= ~BIT[b]; return w.event({ type: !buttons || !raw ? 'mouseup' : 'mousemove', button: b, buttons, ...at, dx: 0, dy: 0, pointer: 'mouse', ...mods }); },
     move(x, y, dx = 0, dy = 0, more) { at = { x, y }; return w.event({ type: 'mousemove', button: -1, buttons, ...at, dx, dy, pointer: 'mouse', ...mods, ...more }); },
@@ -294,7 +294,7 @@ test('no finger stays: focus lost, the picture turned, typing, the layer gone', 
     assert.ok(w.idle, `${what}: nothing runs`);
   }
 });
-test('typing: TwinDesk’s window has everything again; the same key plays', () => {
+test('typing: Liguni Link’s window has everything again; the same key plays', () => {
   const w = win([tap('KeyE', 0.8, 0.6)]);
   assert.strictEqual(w.down('Backquote'), true); assert.strictEqual(w.capturing, false);
   w.dom('keydown', { code: 'KeyE' }); assert.strictEqual(w.capturing, false);

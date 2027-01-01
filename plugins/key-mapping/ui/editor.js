@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The editor in a phone's window: the picture made smaller beside a panel, the scheme's controls on it. Controls are
 // dragged on, moved and made bigger; a key pressed is the chosen control's. It changes a copy: Save sends it to main.js,
 // which checks it (lib/model.js) and keeps it. Loaded when the editor is opened, gone when it closes.

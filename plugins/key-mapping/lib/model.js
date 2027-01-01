@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // A layout of controls ("scheme"): what each kind of control has, the check of a file that says it is one, and the files
 // NectarLink makes (docs/guide/mirroring.md there describes them). No I/O.
 //   {format: 'twindesk-keymap', version: 1, name, app, note, landscape: [control], portrait: [control]}

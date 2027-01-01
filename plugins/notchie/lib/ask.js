@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Ask: Google's Gemini, with the person's own key. It is told what is typed there and the talk so far, nothing else, and only
 // when Enter is pressed. The talk is in memory until New chat or until Notchie stops.
 'use strict';

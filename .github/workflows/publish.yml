@@ -1,4 +1,4 @@
-# A plugin merged into main: packed, released, and listed in the signed index.json TwinDesk reads.
+# A plugin merged into main: packed, released, and listed in the signed index.json Liguni Link reads.
 # STORE_KEY (the store's private key, a PEM) is a secret of the "store" environment, which only main may use.
 name: Publish
 on:

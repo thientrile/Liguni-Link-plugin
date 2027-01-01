@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Automations: "When this happens, do this". Here the app's plugin API (docs/plugins.md) is handed to the engine, and
 // the page's buttons to both.
 //   lib/defs.js        what automations are made of       lib/model.js     checks, words, import and export
@@ -57,7 +57,7 @@ exports.activate = (ctx) => {
       w.send(o);
     }),
     fetch: (...a) => fetch(...a),
-    shortcut: (id, keys, fn) => (ctx.shortcuts ? ctx.shortcuts.set(id, keys, fn) : { ok: false, why: 'Tính năng này không có trong TwinDesk hiện tại' }),
+    shortcut: (id, keys, fn) => (ctx.shortcuts ? ctx.shortcuts.set(id, keys, fn) : { ok: false, why: 'Tính năng này không có trong Liguni Link hiện tại' }),
     get paused() { return store.paused; }, vars: store.vars, history: store.history, list: () => store.list, save: () => store.save(), changed,
     off: (a, why) => { const x = store.list.find((y) => y.id === a.id); if (!x) return; x.on = false; touched(); if (ctx.notify) ctx.notify(`${x.name} was switched off`, `Because ${why}`); },
     allow: (a) => { const x = store.list.find((y) => y.id === a.id); if (x) { x.allowed = true; touched(); } },
@@ -77,7 +77,7 @@ exports.activate = (ctx) => {
     const why = def.events.filter(() => !t.device).map((e) => ctx.events.why(e)).find(Boolean); // a phone still tells of its own
     let off = false;
     if (def.needs && ctx.control) try { off = ctx.control.get(def.needs) === false; } catch (_) { /* not in this app */ }
-    return [why, off && `${OFF[def.needs]} is off in TwinDesk`].filter(Boolean);
+    return [why, off && `${OFF[def.needs]} is off in Liguni Link`].filter(Boolean);
   }))];
   const plain = () => {
     const n = names(), loopy = loops(store.list);

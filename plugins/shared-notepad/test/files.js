@@ -17,7 +17,7 @@ const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 
 const nodes = new Map();
-// old: a version of the plugin from before files (it drops what it doesn't know); plain: a TwinDesk that can't send files
+// old: a version of the plugin from before files (it drops what it doesn't know); plain: a Liguni Link that can't send files
 function computer(id, { plain = false, old = false, dir = path.join(tmp, id) } = {}) {
   const n = { id, on: new Map(), files: new Map(), h: new Map(), links: new Set(), change: [], stops: [], every: [], after: new Set(), sent: [], spoil: null, no: new Set(), late: [] };
   const strip = (op, d) => { if (old && d && op === 'put') { const { files, ...rest } = d; return rest; } return d; };
@@ -113,7 +113,7 @@ const cut = (a, b) => { a.links.delete(b.id); b.links.delete(a.id); for (const f
   link(C, A);
   await until(() => C.note(n).files[0]?.here, 'told by one that knows');
   assert.strictEqual(O.state().files, false);
-  await assert.rejects(O.call('up', { name: 'x', size: 1 }), /cập nhật TwinDesk/);
+  await assert.rejects(O.call('up', { name: 'x', size: 1 }), /cập nhật Liguni Link/);
 
   // ---- a computer that was away; one that breaks off, sends other bytes, or has none ----
   cut(A, B);

@@ -1,6 +1,6 @@
 # Licenses
 
-Shared canvas is GPL-3.0, as TwinDesk. In it, each under its own license:
+Shared canvas is GPL-3.0, as Liguni Link. In it, each under its own license:
 
 ## Excalidraw
 

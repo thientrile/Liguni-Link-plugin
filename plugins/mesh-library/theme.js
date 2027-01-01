@@ -1,11 +1,11 @@
 // Media Library. GPL-3.0, see LICENSE.
-// The page in TwinDesk's own look: it stands on TwinDesk's background, in the colours TwinDesk has now, whatever its style or theme.
+// The page in Liguni Link's own look: it stands on Liguni Link's background, in the colours Liguni Link has now, whatever its style or theme.
 // Only read, from the window the page is in. Where that can't be read, the page keeps its own light and dark, as the system.
 'use strict';
 
 const NAMES = ['--text', '--muted', '--line', '--control', '--accent', '--accent-text', '--content', '--bad', '--good', '--warn'];
 const read = (names) => {
-  // TwinDesk's own “Starting…” lies under a plugin's page: this page is see-through, so it goes once the page is there.
+  // Liguni Link's own “Starting…” lies under a plugin's page: this page is see-through, so it goes once the page is there.
   for (const x of document.querySelectorAll('.plugin-sheet > .hint')) if (x.offsetParent) x.style.visibility = 'hidden';
   const c = getComputedStyle(document.documentElement), probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden';

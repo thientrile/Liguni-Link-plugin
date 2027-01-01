@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The self-signed certificate LocalSend devices know this computer by, made once, in plain Node (ECDSA P-256, X.509 v3).
 // Its SHA-256 is the fingerprint.
 'use strict';

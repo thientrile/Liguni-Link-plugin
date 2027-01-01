@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Where Notchie's window is, and how big: one window with room for the open tray, at an edge of the display. What shows of
 // it is cut out of it (win.shape), so nothing is moved or sized while it animates. A Mac has no cut: there it is sized.
 'use strict';
@@ -55,7 +55,7 @@ function area(d, s, os) {
   return { x: w.x, y, width: w.width, height: w.y + w.height - y };
 }
 // Its whole window on that display → {x, y, width, height, place, plain}. All of the open tray stays on the display. plain: right at
-// the display's own edge, where TwinDesk keeps it by itself as displays change.
+// the display's own edge, where Liguni Link keeps it by itself as displays change.
 function spot(d, s, notch, os) {
   if (widget(s)) {
     const b = s.bar || bar(d, s, os), height = Math.min(d.height, b.size + BESIDE + Math.round(room4(s).height * scale(s)));

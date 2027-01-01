@@ -1,11 +1,11 @@
 {
   "id": "flick",
   "name": "Flick: Hiệu ứng chuyển tệp",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Chín hiệu ứng khi hất hoặc kéo tệp sang thiết bị khác, từ UFO, tên lửa đến sóng biển và giông sét. Tùy chỉnh màu sắc, kích thước và tốc độ.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/flick",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/flick",
   "engines": { "api": 1, "twindesk": ">=3.6.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",
@@ -13,10 +13,10 @@
   "contributes": { "cards": [{ "id": "style", "page": "files", "tab": "settings", "title": "Hiệu ứng Flick" }] },
   "settings": [
     { "key": "style", "type": "choice", "label": "Hiệu ứng", "hint": "Áp dụng cho máy tính này và các điện thoại đang kết nối", "default": "ufo", "options": [
-      { "value": "none", "label": "Mặc định của TwinDesk" }, { "value": "surprise", "label": "Ngẫu nhiên" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Tên lửa" }, { "value": "hole", "label": "Hố đen" },
+      { "value": "none", "label": "Mặc định của Liguni Link" }, { "value": "surprise", "label": "Ngẫu nhiên" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Tên lửa" }, { "value": "hole", "label": "Hố đen" },
       { "value": "portal", "label": "Cổng dịch chuyển" }, { "value": "comet", "label": "Sao chổi" }, { "value": "plane", "label": "Máy bay giấy" }, { "value": "wave", "label": "Sóng biển" }, { "value": "storm", "label": "Giông sét" }, { "value": "bubble", "label": "Bọt nước" }] },
     { "key": "drag", "type": "choice", "label": "Khi kéo tệp", "hint": "Áp dụng khi kéo tệp qua mép màn hình", "default": "none", "options": [
-      { "value": "none", "label": "Mặc định của TwinDesk" }, { "value": "surprise", "label": "Ngẫu nhiên" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Tên lửa" }, { "value": "hole", "label": "Hố đen" },
+      { "value": "none", "label": "Mặc định của Liguni Link" }, { "value": "surprise", "label": "Ngẫu nhiên" }, { "value": "ufo", "label": "UFO" }, { "value": "rocket", "label": "Tên lửa" }, { "value": "hole", "label": "Hố đen" },
       { "value": "portal", "label": "Cổng dịch chuyển" }, { "value": "comet", "label": "Sao chổi" }, { "value": "plane", "label": "Máy bay giấy" }, { "value": "wave", "label": "Sóng biển" }, { "value": "storm", "label": "Giông sét" }, { "value": "bubble", "label": "Bọt nước" }] },
     { "key": "colour", "type": "color", "label": "Màu sắc", "default": "own", "options": [
       { "value": "own", "label": "Theo hiệu ứng", "colors": ["#7dffcf", "#ff9b3d", "#8f6bff", "#29c4e8"] }, { "value": "#2f8cff", "label": "Xanh dương" }, { "value": "#9b5cff", "label": "Tím" }, { "value": "#ff4f9a", "label": "Hồng" }, { "value": "#ff7a1a", "label": "Cam than hồng" }, { "value": "#58d64b", "label": "Xanh chanh" }, { "value": "#35d6e8", "label": "Xanh băng" }, { "value": "#ffc53d", "label": "Vàng kim" }] },

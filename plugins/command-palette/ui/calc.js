@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // A small calculator: + - * / ^ ( ) and %, read by hand, never run as code. PaletteCalc.sum('2*(3+4)') → '14', or ''
 // for anything that isn't a sum.
 'use strict';

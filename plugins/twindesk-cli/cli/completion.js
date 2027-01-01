@@ -1,36 +1,36 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Completion: each shell hands over the words so far and gets back what may come next, one a line.
 'use strict';
 
 const { COMMANDS, SIDES, Usage, optionsOf } = require('./args.js');
 
 const SCRIPTS = {
-  bash: `# Add to ~/.bashrc: eval "$(twindesk completion bash)"
-_twindesk() {
+  bash: `# Add to ~/.bashrc: eval "$(liguni completion bash)"
+_liguni() {
   local IFS=$'\\n' cur="\${COMP_WORDS[COMP_CWORD]}" i
-  COMPREPLY=($(twindesk __complete "\${COMP_WORDS[@]:1:COMP_CWORD}" 2>/dev/null))
+  COMPREPLY=($(liguni __complete "\${COMP_WORDS[@]:1:COMP_CWORD}" 2>/dev/null))
   for i in "\${!COMPREPLY[@]}"; do COMPREPLY[$i]=$(printf '%q' "\${COMPREPLY[$i]}"); done
 }
-complete -o default -F _twindesk twindesk`,
-  zsh: `# Add to ~/.zshrc after compinit: eval "$(twindesk completion zsh)"
-_twindesk() {
+complete -o default -F _liguni liguni`,
+  zsh: `# Add to ~/.zshrc after compinit: eval "$(liguni completion zsh)"
+_liguni() {
   local -a found
-  found=("\${(@f)$(twindesk __complete "\${(@)words[2,CURRENT]}" 2>/dev/null)}")
+  found=("\${(@f)$(liguni __complete "\${(@)words[2,CURRENT]}" 2>/dev/null)}")
   [[ -n "$found[1]" ]] && compadd -Q -- "\${(@q)found}" || _files
 }
-compdef _twindesk twindesk`,
-  fish: `# Save as ~/.config/fish/completions/twindesk.fish
-function __twindesk_complete
+compdef _liguni liguni`,
+  fish: `# Save as ~/.config/fish/completions/liguni.fish
+function __liguni_complete
   set -l words (commandline -opc) (commandline -ct)
-  twindesk __complete $words[2..-1] 2>/dev/null
+  liguni __complete $words[2..-1] 2>/dev/null
 end
-complete -c twindesk -a '(__twindesk_complete)'`,
-  powershell: `# Add to your $PROFILE: twindesk completion powershell | Out-String | Invoke-Expression
-Register-ArgumentCompleter -Native -CommandName twindesk -ScriptBlock {
+complete -c liguni -a '(__liguni_complete)'`,
+  powershell: `# Add to your $PROFILE: liguni completion powershell | Out-String | Invoke-Expression
+Register-ArgumentCompleter -Native -CommandName liguni -ScriptBlock {
   param($word, $ast, $at)
   $said = @($ast.CommandElements | Select-Object -Skip 1 | Where-Object { $_.Extent.EndOffset -lt $at -or ($word -eq '' -and $_.Extent.EndOffset -le $at) } | ForEach-Object { if ($_ -is [System.Management.Automation.Language.StringConstantExpressionAst]) { $_.Value } else { $_.Extent.Text } })
   $now = if ($word) { $word.Trim([char]39, [char]34) } else { '+' }
-  twindesk __complete @said $now 2>$null | ForEach-Object {
+  liguni __complete @said $now 2>$null | ForEach-Object {
     $text = if ($_ -match '[^\\w.,:/\\\\-]') { [string][char]39 + $_.Replace([string][char]39, [string][char]39 * 2) + [string][char]39 } else { $_ }
     [System.Management.Automation.CompletionResult]::new($text, $_, 'ParameterValue', $_)
   }
@@ -41,7 +41,7 @@ function script(shell) {
   return SCRIPTS[shell];
 }
 
-// words: what stands after twindesk, the last one being typed ('+' from PowerShell: nothing typed yet, which it can't pass on).
+// words: what stands after liguni, the last one being typed ('+' from PowerShell: nothing typed yet, which it can't pass on).
 async function next(words, open) {
   const typed = words.length ? words[words.length - 1] : '', cur = typed === '+' ? '' : typed, before = words.slice(0, -1);
   const fit = (list) => [...new Set(list)].filter((x) => x && x.toLowerCase().startsWith(cur.toLowerCase()) && !/[\u0000-\u001f\u007f-\u009f]/.test(x));

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: the tools. Few of them, each asking lib/gate.js before it touches anything, and answering with a sentence
 // the agent can act on when it can't. What other people wrote is marked as theirs (text.js result()).
 //
@@ -122,7 +122,7 @@ class Tools {
     const names = (l) => l.map((d) => `${line(d.name) || d.id} (${d.id})`).join(', ');
     let d;
     if (q === undefined || q === '') {
-      if (fits.length !== 1) bad(fits.length ? `Which device? Connected: ${names(fits)}` : phones ? 'No phone is connected to TwinDesk now' : 'No device is connected to TwinDesk now');
+      if (fits.length !== 1) bad(fits.length ? `Which device? Connected: ${names(fits)}` : phones ? 'No phone is connected to Liguni Link now' : 'No device is connected to Liguni Link now');
       [d] = fits;
     } else {
       const want = q.trim().toLowerCase();
@@ -134,7 +134,7 @@ class Tools {
       [d] = near;
       if (phones && !isPhone(d)) bad(`${line(d.name)} is a computer; this is for phones`);
     }
-    if (android && d.os === 'ios') bad(`${line(d.name)} is an iPhone, which doesn’t share its ${android} with TwinDesk`);
+    if (android && d.os === 'ios') bad(`${line(d.name)} is an iPhone, which doesn’t share its ${android} with Liguni Link`);
     call.device = line(d.name) || d.id;
     return { id: d.id, name: line(d.name) || d.id, os: d.os };
   }
@@ -197,7 +197,7 @@ class Tools {
   resources(agent) {
     const mine = [...this.got].filter(([, x]) => x.agent === agent.id);
     return [
-      { uri: 'twindesk://devices', name: 'devices', title: 'Connected devices', description: 'The devices connected to TwinDesk and what this agent may do with each', mimeType: 'application/json' },
+      { uri: 'twindesk://devices', name: 'devices', title: 'Connected devices', description: 'The devices connected to Liguni Link and what this agent may do with each', mimeType: 'application/json' },
       ...mine.map(([id, x]) => ({ uri: `twindesk://received/${id}`, name: x.name, description: 'A file this agent saved from a phone' })),
     ];
   }
@@ -236,7 +236,7 @@ class Tools {
     const { ctx, gate } = this;
     const need = (...a) => gate.need(...a);
     const P = ctx.phone;
-    const folders = (call, p) => (inPhone(p, call.agent.folders) ? p : bad(`This agent may only use these folders of phones: ${call.agent.folders.map((f) => f || 'all').join(', ') || 'none'}. The person can add one in TwinDesk, AI agents.`));
+    const folders = (call, p) => (inPhone(p, call.agent.folders) ? p : bad(`This agent may only use these folders of phones: ${call.agent.folders.map((f) => f || 'all').join(', ') || 'none'}. The person can add one in Liguni Link, AI agents.`));
     const inside = (call, p) => (p && !call.agent.folders.some((f) => f.toLowerCase() === p.toLowerCase()) ? folders(call, p) : bad('That is the folder itself, not something in it'));
     // What's at a path of the phone, from the phone: the person is shown what is really there.
     const stat = async (dev, p) => {
@@ -249,7 +249,7 @@ class Tools {
     return [
       {
         name: 'devices', title: 'Devices', reads: true, perms: [],
-        description: 'The phones and computers connected to TwinDesk, their battery, and what you may do with each: allowed, asks_first (the person is asked in a window, so say what you are about to do) or off. Start here. With device, also that phone’s switches (Wi-Fi, torch, Do Not Disturb, volume, ringer).',
+        description: 'The phones and computers connected to Liguni Link, their battery, and what you may do with each: allowed, asks_first (the person is asked in a window, so say what you are about to do) or off. Start here. With device, also that phone’s switches (Wi-Fi, torch, Do Not Disturb, volume, ringer).',
         input: { device: S.text('One device, for its switches', 100) },
         run: async (a, call) => {
           const all = this.overview(call);
@@ -423,7 +423,7 @@ class Tools {
       },
       {
         name: 'photos_save', title: 'Save photos here', same: true, perms: ['photos.save'],
-        description: 'Copies photos or videos from a phone into TwinDesk’s folder of received files on this computer, and waits until they are here. Gives their paths. Ids from photos_list.',
+        description: 'Copies photos or videos from a phone into Liguni Link’s folder of received files on this computer, and waits until they are here. Gives their paths. Ids from photos_list.',
         input: { device: DEVICE, ids: S.list('Ids from photos_list', 100, 20) }, required: ['ids'],
         run: async (a, call) => {
           const dev = this.pick(call, a.device);
@@ -451,7 +451,7 @@ class Tools {
       },
       {
         name: 'files_save', title: 'Save phone files here', same: true, perms: ['files.read'],
-        description: 'Copies files from a phone into TwinDesk’s folder of received files on this computer, and waits until they are here. Gives their paths, and the text of one small text file.',
+        description: 'Copies files from a phone into Liguni Link’s folder of received files on this computer, and waits until they are here. Gives their paths, and the text of one small text file.',
         input: { device: DEVICE, paths: S.list('Full paths on the phone: “Download/a.pdf”', 50) }, required: ['paths'],
         run: async (a, call) => {
           const dev = this.pick(call, a.device);
@@ -611,7 +611,7 @@ class Tools {
       },
       {
         name: 'computer_actions', title: 'List actions of this computer', reads: true, perms: ['actions'],
-        description: 'The actions TwinDesk can do on this computer (volume, brightness, windows, media, lock, open an app or website, run a script, press keys…) with the arguments each takes. Run one with computer_action.',
+        description: 'The actions Liguni Link can do on this computer (volume, brightness, windows, media, lock, open an app or website, run a script, press keys…) with the arguments each takes. Run one with computer_action.',
         input: { search: S.text('A part of the name or group', 60), limit: LIMIT(40, 150), cursor: CURSOR },
         run: async (a, call) => {
           gate.allowed(call, 'actions', null, { change: false });
@@ -635,11 +635,11 @@ class Tools {
         },
       },
       {
-        name: 'twindesk_settings', title: 'See TwinDesk’s settings', reads: true, perms: ['settings.read'],
-        description: 'TwinDesk’s own settings on this computer: path, what it is, its value and choices; and layout, where the other computers are around this one.',
+        name: 'twindesk_settings', title: 'See Liguni Link’s settings', reads: true, perms: ['settings.read'],
+        description: 'Liguni Link’s own settings on this computer: path, what it is, its value and choices; and layout, where the other computers are around this one.',
         input: { search: S.text('A part of the path or label', 60) },
         run: async (a, call) => {
-          await need(call, 'settings.read', null, { title: 'xem cài đặt TwinDesk', always: 'xem cài đặt TwinDesk' });
+          await need(call, 'settings.read', null, { title: 'xem cài đặt Liguni Link', always: 'xem cài đặt Liguni Link' });
           const q = (a.search || '').toLowerCase();
           let layout = null;
           try { layout = await ctx.control.layout.get(); } catch (_) { /* none here */ }
@@ -647,8 +647,8 @@ class Tools {
         },
       },
       {
-        name: 'twindesk_setting_change', title: 'Change a TwinDesk setting', same: true, perms: ['settings.write'],
-        description: 'Changes one of TwinDesk’s settings (path and value from twindesk_settings), or its layout: path “layout” and value the whole layout as it was given, changed. Switches that let another device in can’t be switched on.',
+        name: 'twindesk_setting_change', title: 'Change a Liguni Link setting', same: true, perms: ['settings.write'],
+        description: 'Changes one of Liguni Link’s settings (path and value from twindesk_settings), or its layout: path “layout” and value the whole layout as it was given, changed. Switches that let another device in can’t be switched on.',
         input: { path: S.text('The setting’s path, or “layout”', 60), value: { description: 'The new value' } }, required: ['path', 'value'],
         run: async (a, call) => {
           gate.allowed(call, 'settings.write', null);
@@ -656,9 +656,9 @@ class Tools {
           const s = lay ? { label: 'Layout', value: await ctx.control.layout.get() } : ctx.control.list().find((x) => x.path === a.path) || bad(`No setting “${line(a.path)}”. See twindesk_settings`);
           if (lay ? !a.value || typeof a.value !== 'object' : !['string', 'number', 'boolean'].includes(typeof a.value)) bad(lay ? 'value: the layout, as twindesk_settings gives it' : 'value: true or false, a number, or one of its options');
           const show = (v) => plain(typeof v === 'object' ? JSON.stringify(v, null, 1) : String(v));
-          await need(call, 'settings.write', null, { title: 'đổi một cài đặt của TwinDesk', detail: `${plain(s.label)} (${plain(a.path)})\nHiện tại: ${show(s.value)}\nThành: ${show(a.value)}`, always: gate.agents.level(call.agent, 'settings.write') === 'allow' ? 'đổi bất kỳ cài đặt nào của TwinDesk' : `đổi “${plain(s.label)}”`, target: a.path });
+          await need(call, 'settings.write', null, { title: 'đổi một cài đặt của Liguni Link', detail: `${plain(s.label)} (${plain(a.path)})\nHiện tại: ${show(s.value)}\nThành: ${show(a.value)}`, always: gate.agents.level(call.agent, 'settings.write') === 'allow' ? 'đổi bất kỳ cài đặt nào của Liguni Link' : `đổi “${plain(s.label)}”`, target: a.path });
           const r = await (lay ? ctx.control.layout.set(a.value) : ctx.control.set(a.path, a.value));
-          return r && r.ok ? result({ done: true, value: r.value }) : bad(line(r && r.why, 300) || 'TwinDesk didn’t take it');
+          return r && r.ok ? result({ done: true, value: r.value }) : bad(line(r && r.why, 300) || 'Liguni Link didn’t take it');
         },
       },
       {
@@ -716,7 +716,7 @@ class Tools {
     call.progress(`Asking ${dev.name} for the files`);
     const got = await this.arrive(call, dev, names, ask);
     this.gate.check(call);
-    if (!got) return result({ saved: 0, note: `Nothing arrived from ${dev.name} within 10 minutes. It may still come: the person can look in TwinDesk’s received files.` });
+    if (!got) return result({ saved: 0, note: `Nothing arrived from ${dev.name} within 10 minutes. It may still come: the person can look in Liguni Link’s received files.` });
     const files = this.keep(call, got.paths);
     const links = files.slice(0, 20).map((f) => ({ type: 'resource_link', uri: f.uri, name: path.basename(f.path) }));
     const text = files.length === 1 ? this._text(files[0].path, INLINE_MAX) : null;

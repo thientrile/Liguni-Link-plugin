@@ -10,7 +10,7 @@ const path = require('path');
 const { norm, kind } = require('./tags.js');
 
 const API = 'https://musicbrainz.org/ws/2/recording', ART = 'https://coverartarchive.org/release-group';
-const HEADERS = { 'User-Agent': 'MediaLibrary/3.0.2 ( https://github.com/InukaAsith/twindesk-plugins )', Accept: 'application/json' };
+const HEADERS = { 'User-Agent': 'MediaLibrary/3.0.2 ( https://github.com/thientrile/Liguni-Link-plugin )', Accept: 'application/json' };
 const PACE = 1100, AGAIN = 60 * 864e5; // ms between two questions; a song not found is asked for again after
 const MAX_REVIEW = 2000;
 

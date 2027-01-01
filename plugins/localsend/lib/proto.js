@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The LocalSend protocol's data (github.com/localsend/protocol, v2.2 and v1): what another device says, checked and
 // cut to size, and file names made safe for every system. No I/O. Everything that comes in here is untrusted.
 'use strict';

@@ -1,8 +1,8 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// Without TwinDesk running: its settings files read and changed through TwinDesk's own code (its settings.js, layout-sync.js
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// Without Liguni Link running: its settings files read and changed through Liguni Link's own code (its settings.js, layout-sync.js
 // and plugin-services.js, all plain Node), so a value is checked and a layout edited just as in the app.
-//   A change: our own lock → nothing of TwinDesk runs → read → change → still nothing runs and the files are as they were read →
-//   backup → written whole beside and renamed over. TwinDesk takes its lock first thing at start and reads the files well after.
+//   A change: our own lock → nothing of Liguni Link runs → read → change → still nothing runs and the files are as they were read →
+//   backup → written whole beside and renamed over. Liguni Link takes its lock first thing at start and reads the files well after.
 'use strict';
 
 const fs = require('fs');
@@ -14,7 +14,7 @@ const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const fail = (exit, why, vi) => { throw Object.assign(new Error(why), { exit, vi }); };
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; } };
 
-// Does TwinDesk run on this profile? Chromium's single-instance lock says: on Windows a file held open (and gone when the
+// Does Liguni Link run on this profile? Chromium's single-instance lock says: on Windows a file held open (and gone when the
 // app ends, however it ends), else a link named after the process.
 function running(userData) {
   if (process.platform === 'win32') {
@@ -46,7 +46,7 @@ async function locked(dir, fn) {
         try { fs.renameSync(f, mine); fs.rmSync(mine, { force: true }); } catch (_) { /* the other one did */ }
         continue;
       }
-      if (Date.now() > until) fail(4, 'Another twindesk command is changing the settings. Try again', 'Một lệnh twindesk khác đang sửa cài đặt. Hãy thử lại');
+      if (Date.now() > until) fail(4, 'Another liguni command is changing the settings. Try again', 'Một lệnh liguni khác đang sửa cài đặt. Hãy thử lại');
       await pause(15 + Math.random() * 25);
     }
   }
@@ -72,7 +72,7 @@ function writeWhole(f, text, mode = 0o600) {
 }
 
 class Files {
-  // o: {userData, dir (plugin-data), app (TwinDesk's own code), system, info (cli.json)}
+  // o: {userData, dir (plugin-data), app (Liguni Link's own code), system, info (cli.json)}
   constructor(o) { Object.assign(this, o); this.mode = 'files'; this.notes = new Set(); this.held = false; this.load(); }
 
   file(name) { return path.join(this.userData, name); }
@@ -84,7 +84,7 @@ class Files {
     const t = this.texts.get(name);
     if (t === null) return fallback;
     let v;
-    try { v = JSON.parse(t); } catch (_) { fail(4, `${name} is damaged. Nothing was changed. Start TwinDesk, or put back a copy from ${path.join(this.dir, 'backup')}`, `${name} bị hỏng. Các tệp được giữ nguyên. Hãy khởi động TwinDesk hoặc khôi phục từ ${path.join(this.dir, 'backup')}`); }
+    try { v = JSON.parse(t); } catch (_) { fail(4, `${name} is damaged. Nothing was changed. Start Liguni Link, or put back a copy from ${path.join(this.dir, 'backup')}`, `${name} bị hỏng. Các tệp được giữ nguyên. Hãy khởi động Liguni Link hoặc khôi phục từ ${path.join(this.dir, 'backup')}`); }
     return v === null || typeof v !== 'object' ? fallback : v;
   }
 
@@ -219,21 +219,21 @@ class Files {
     const backup = path.join(this.dir, 'backup');
     fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
     for (const [n] of todo) if (this.texts.get(n)) writeWhole(path.join(backup, n), this.texts.get(n));
-    if (running(this.userData) || !same()) fail(4, 'TwinDesk started just now. Nothing was changed; try again', 'TwinDesk vừa khởi động. Các tệp được giữ nguyên. Hãy thử lại');
+    if (running(this.userData) || !same()) fail(4, 'Liguni Link started just now. Nothing was changed; try again', 'Liguni Link vừa khởi động. Các tệp được giữ nguyên. Hãy thử lại');
     for (const [n, t] of todo) {
       let mode = 0o600;
       try { mode = fs.statSync(this.file(n)).mode & 0o777; } catch (_) { /* new */ }
       try { writeWhole(this.file(n), t, mode); } catch (e) { fail(4, `${n} couldn’t be written (${e.code || e.message})`, `Không ghi được ${n} (${e.code || e.message})`); }
       this.texts.set(n, t);
     }
-    if (running(this.userData)) fail(4, 'TwinDesk started at the same moment and may not have seen the change. Run it again', 'TwinDesk khởi động cùng lúc và có thể chưa nhận thay đổi. Hãy chạy lại lệnh');
+    if (running(this.userData)) fail(4, 'Liguni Link started at the same moment and may not have seen the change. Run it again', 'Liguni Link khởi động cùng lúc và có thể chưa nhận thay đổi. Hãy chạy lại lệnh');
   }
 
   // Several changes written as one, or none.
   async batch(fn) {
     if (this.held) return fn();
     return locked(this.dir, async () => {
-      if (running(this.userData)) fail(4, 'TwinDesk started just now. Try again', 'TwinDesk vừa khởi động. Hãy thử lại');
+      if (running(this.userData)) fail(4, 'Liguni Link started just now. Try again', 'Liguni Link vừa khởi động. Hãy thử lại');
       this.held = true;
       try { this.load(); const r = await fn(); this.save(); return r; } catch (e) { this.load(); throw e; } finally { this.held = false; }
     });
@@ -252,7 +252,7 @@ class Files {
       case 'set': return this.batch(() => this.control.set(...a));
       case 'layout.set': return this.batch(() => this.control.layout.set(...a));
       case 'layout.move': return this.batch(() => this.control.layout.move(...a));
-      default: return fail(3, 'This needs TwinDesk running. Start it with: twindesk start --hidden', 'Cần TwinDesk đang chạy. Dùng twindesk start --hidden để khởi động');
+      default: return fail(3, 'This needs Liguni Link running. Start it with: liguni start --hidden', 'Cần Liguni Link đang chạy. Dùng liguni start --hidden để khởi động');
     }
   }
   close() {}

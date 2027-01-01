@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // Neko's window on Windows: a small click-through window that draws the cat, above every window or (level
 // desktop) on the desktop: over the wallpaper and its icons, under every window.
 // Talks to the plugin through stdin / stdout, one JSON object per line.

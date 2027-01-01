@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // To look at and click: Notchie on this screen with a made-up song and devices. electron test/try.js (it closes after 10 minutes)
 'use strict';
 

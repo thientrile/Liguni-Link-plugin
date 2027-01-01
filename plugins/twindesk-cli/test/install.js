@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The PATH edit on a made-up registry, never this computer's; the command's file in temp folders. node test/install.js
 'use strict';
 
@@ -64,7 +64,7 @@ const make = (r, name = 'd') => new I.Install({ system: 'win', dir: path.join(tm
     assert.strictEqual(r.value, `C:\\a;C:\\new;${i.bin}`);
   }
   for (const [v, k] of [['a', 'MultiString'], [7, 'DWord']]) { const r = reg(v, k); await assert.rejects(make(r, k).add(), /được giữ nguyên/); assert.strictEqual(r.writes, 0); }
-  { // two presses at once, and someone else's twindesk
+  { // two presses at once, and someone else's liguni
     const r = reg('', 'String'), i = make(r, 'twice');
     const [a, b] = await Promise.allSettled([i.add(), i.add()]);
     assert.ok(a.status === 'fulfilled' && b.status === 'rejected');
@@ -73,6 +73,31 @@ const make = (r, name = 'd') => new I.Install({ system: 'win', dir: path.join(tm
     await assert.rejects(i.add(), /Đã có/);
     await i.remove();
     assert.strictEqual(fs.readFileSync(i.shim, 'utf8'), '@echo mine');
+  }
+  for (const system of ['win', 'linux']) { // added when the command was twindesk: both work after an update, and both go
+    const r = reg('', 'String'), i = make(r, `old-${system}`);
+    Object.assign(i, { system, home: path.join(tmp, `old-${system}`) });
+    fs.mkdirSync(i.bin, { recursive: true });
+    fs.writeFileSync(i.old, `${I.MARK}, where it was`);
+    assert.ok(i.on && i.refresh());
+    assert.strictEqual(fs.readFileSync(i.old, 'utf8'), fs.readFileSync(i.shim, 'utf8'));
+    assert.strictEqual(i.refresh(), false, 'nothing to write');
+    await i.remove();
+    assert.ok(!i.on && !fs.existsSync(i.old) && !fs.existsSync(i.shim));
+    // Someone else's liguni stays, and the old one still follows the app.
+    fs.mkdirSync(i.bin, { recursive: true });
+    fs.writeFileSync(i.old, I.MARK); fs.writeFileSync(i.shim, 'mine');
+    assert.throws(() => i.refresh(), /Đã có/);
+    assert.ok(fs.readFileSync(i.old, 'utf8').length > 200 && fs.readFileSync(i.shim, 'utf8') === 'mine');
+    if (HERE !== 'win') { // a link to nowhere is someone's too
+      fs.rmSync(i.shim); fs.symlinkSync('gone', i.shim);
+      assert.throws(() => i.refresh(), /Đã có/);
+      assert.strictEqual(fs.readlinkSync(i.shim), 'gone');
+      fs.rmSync(i.shim); fs.writeFileSync(i.shim, 'mine');
+    }
+    fs.writeFileSync(i.old, 'mine too');
+    await i.remove();
+    assert.ok(!i.on && fs.existsSync(i.old) && fs.existsSync(i.shim));
   }
 
   // ---- Mac and Linux: a file in ~/.local/bin of a made-up home ----

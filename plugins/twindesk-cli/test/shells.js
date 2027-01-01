@@ -1,6 +1,6 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The command's own file from cmd and PowerShell, with awkward words, and the completions. Prints how long status takes
-// and its memory. node test/shells.js   (with TWINDESK_TEST_EXE an Electron: as in TwinDesk)
+// and its memory. node test/shells.js   (with TWINDESK_TEST_EXE an Electron: as in Liguni Link)
 'use strict';
 
 const assert = require('assert');
@@ -31,17 +31,17 @@ async function measure(p, what) {
   const p = T.profile("it's 100% a & b"); // the folder's own name is awkward too
   T.left(p);
   p.put('settings.json', {}); p.put('device.json', { id: 'me' }); p.put('multi.json', { on: true, layout: { rev: 1, by: 'me', cells: { me: { x: 0, y: 0 } } } });
-  await measure(p, 'TwinDesk not running');
+  await measure(p, 'Liguni Link not running');
   if (process.platform === 'win32') {
     const shim = T.added(p).shim, names = () => Object.keys(JSON.parse(fs.readFileSync(path.join(p.dir, 'layouts.json'), 'utf8')));
     const env = { ...process.env, PATH: `${path.dirname(shim)};${process.env.PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' };
     delete env.Path;
     const bat = path.join(p.user, 't.cmd'); // cmd reads the line itself, as typed
-    fs.writeFileSync(bat, '@echo off\r\ncall twindesk layout save "a b & c | d"\r\ncall twindesk layout save "bang! (x)"\r\ncall twindesk nope\r\nexit /b %ERRORLEVEL%\r\n');
+    fs.writeFileSync(bat, '@echo off\r\ncall liguni layout save "a b & c | d"\r\ncall liguni layout save "bang! (x)"\r\ncall liguni nope\r\nexit /b %ERRORLEVEL%\r\n');
     const r = spawnSync('cmd.exe', ['/d', '/c', '.\\t.cmd'], { cwd: p.user, env, encoding: 'utf8' });
     assert.strictEqual(r.status, 2, r.stderr);
     assert.deepStrictEqual(names(), ['a b & c | d', 'bang! (x)']);
-    const ps = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "twindesk layout save 'p s $x; y'; twindesk completion powershell | Out-String | Invoke-Expression; (TabExpansion2 'twindesk layo' 13).CompletionMatches.CompletionText; twindesk nope 2>$null; exit $LASTEXITCODE"], { env, encoding: 'utf8' });
+    const ps = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "liguni layout save 'p s $x; y'; liguni completion powershell | Out-String | Invoke-Expression; (TabExpansion2 'liguni layo' 11).CompletionMatches.CompletionText; liguni nope 2>$null; exit $LASTEXITCODE"], { env, encoding: 'utf8' });
     assert.strictEqual(ps.status, 2, ps.stderr);
     assert.ok(names().includes('p s $x; y') && /^layout\r?$/m.test(ps.stdout), ps.stdout + ps.stderr);
   }
@@ -49,7 +49,7 @@ async function measure(p, what) {
   T.added(q);
   T.app(q, { system: 'win', state: {} });
   await T.listening(q);
-  await measure(q, 'TwinDesk running');
+  await measure(q, 'Liguni Link running');
   console.log('shells: ok');
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

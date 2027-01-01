@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Notchie's face, drawn from a few numbers (how open the eyes are, how much the mouth smiles…), each on a spring of its own:
 // a mood is only a set of them, so any mood flows into any other. The springs run while something moves and stop when it's
 // still: asleep, or not to be seen, nothing runs and no timer waits.

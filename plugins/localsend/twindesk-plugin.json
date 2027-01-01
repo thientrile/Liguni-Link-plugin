@@ -1,11 +1,11 @@
 {
   "id": "localsend",
   "name": "LocalSend",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Gửi và nhận tệp, thư mục và văn bản với các thiết bị ở gần chạy LocalSend. Dữ liệu chỉ đi qua mạng nội bộ, và tệp đến cần được bạn chấp nhận trừ khi bạn đã tin cậy thiết bị gửi.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/localsend",
   "engines": { "api": 1, "twindesk": ">=3.4.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",

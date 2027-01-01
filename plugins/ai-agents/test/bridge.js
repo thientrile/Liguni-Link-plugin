@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// AI agents over stdio: the real bridge.js as a program, with both kinds of client; an agent that asks to be added; TwinDesk
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// AI agents over stdio: the real bridge.js as a program, with both kinds of client; an agent that asks to be added; Liguni Link
 // away, back and on another port; and another program on its port. Run: node plugins/ai-agents/test/bridge.js
 'use strict';
 
@@ -72,7 +72,7 @@ function stdio(w, { token, name } = {}) {
   m.write('{nonsense');
   await m.until((x) => x.error && x.error.code === -32700, 'not JSON');
 
-  // ---- TwinDesk away, then back on another port ----
+  // ---- Liguni Link away, then back on another port ----
   const was = w.port();
   await w.set({ on: false });
   assert.match((await m.modern('tools/list')).error.message, /isn’t running on this computer, or AI agents is off/);
@@ -81,7 +81,7 @@ function stdio(w, { token, name } = {}) {
   assert.ok(w.port() && w.port() !== was, 'another port');
   assert.ok((await m.modern('tools/list')).result.tools.length);
 
-  // ---- another program where TwinDesk was: the key never goes to it ----
+  // ---- another program where Liguni Link was: the key never goes to it ----
   await w.set({ on: false });
   const got = [];
   const thief = http.createServer((q, s) => { got.push([q.url, JSON.stringify(q.headers)]); s.end('{"proof":"x"}'); });
@@ -96,7 +96,7 @@ function stdio(w, { token, name } = {}) {
   await w.set({ on: true, port: 0 });
 
   // ---- a wrong key ----
-  assert.match((await stdio(w, { token: 'x'.repeat(43) }).modern('tools/list')).error.message, /isn’t known to TwinDesk/);
+  assert.match((await stdio(w, { token: 'x'.repeat(43) }).modern('tools/list')).error.message, /isn’t known to Liguni Link/);
 
   // ---- an agent asks to be added ----
   assert.match((await stdio(w, { name: 'Cursor' }).modern('tools/list')).error.message, /isn’t known/, 'only while the person lets them');
@@ -108,7 +108,7 @@ function stdio(w, { token, name } = {}) {
   w.person = () => new Promise((ok) => { press = ok; });
   r = await a.tool('connect');
   const q = w.asked[w.asked.length - 1];
-  assert.ok(/^\d{4}$/.test(r.structuredContent.code) && q.body.includes(`mã ${r.structuredContent.code}`) && q.title === 'Thêm “Cursor” vào TwinDesk?' && q.always === false);
+  assert.ok(/^\d{4}$/.test(r.structuredContent.code) && q.body.includes(`mã ${r.structuredContent.code}`) && q.title === 'Thêm “Cursor” vào Liguni Link?' && q.always === false);
   press('once');
   assert.ok((await a.tool('connect')).structuredContent.connected);
   assert.ok((await a.modern('tools/list')).result.tools.length > 12);

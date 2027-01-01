@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// The twindesk command. It runs in TwinDesk's own program as plain Node (ELECTRON_RUN_AS_NODE: no window, no Chromium),
-// started by the file install.js wrote. It asks the running TwinDesk (client.js), or without one works on its settings
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// The liguni command. It runs in Liguni Link's own program as plain Node (ELECTRON_RUN_AS_NODE: no window, no Chromium),
+// started by the file install.js wrote. It asks the running Liguni Link (client.js), or without one works on its settings
 // files (offline.js).
 'use strict';
 
@@ -18,7 +18,7 @@ const need = (why, vi, exit = 3) => Object.assign(new Error(why), { vi, exit });
 const json = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (_) { return null; } };
 const isOn = () => { const p = json(path.join(USER, 'plugins.json')); const me = p && p.installed && p.installed['twindesk-cli']; return !me || me.on !== false; };
 
-// TwinDesk's own code: where the app said it is, else beside the program this runs in (an AppImage mounts elsewhere each time).
+// Liguni Link's own code: where the app said it is, else beside the program this runs in (an AppImage mounts elsewhere each time).
 function appOf(info) {
   const here = [info.app, process.resourcesPath && path.join(process.resourcesPath, 'app.asar'), process.resourcesPath && path.join(process.resourcesPath, 'app')];
   return here.find((d) => d && fs.existsSync(path.join(d, 'shared', 'plugin-control.js'))) || '';
@@ -39,31 +39,31 @@ async function open(quick) {
   const c = await online(0);
   if (c) return c;
   const info = json(path.join(DIR, 'cli.json'));
-  if (!info) throw need('Press Add for the command on its page in TwinDesk’s sidebar first', 'Hãy mở TwinDesk CLI trong thanh bên TwinDesk và bấm Thêm trước');
-  if (!isOn()) throw need('TwinDesk CLI is switched off. Switch it on in Plugins & Modules', 'TwinDesk CLI đang tắt. Hãy bật trong Plugin & mô-đun');
+  if (!info) throw need('Press Add for the command on its page in Liguni Link’s sidebar first', 'Hãy mở Liguni CLI trong thanh bên Liguni Link và bấm Thêm trước');
+  if (!isOn()) throw need('Liguni CLI is switched off. Switch it on in Plugins & Modules', 'Liguni CLI đang tắt. Hãy bật trong Plugin & mô-đun');
   const { Files, running } = require('./offline.js');
   if (running(USER)) {
-    const late = quick ? null : await online(8); // plugins start a few seconds after TwinDesk
+    const late = quick ? null : await online(8); // plugins start a few seconds after Liguni Link
     if (late) return late;
-    if (running(USER)) throw need('TwinDesk is running but doesn’t answer. Is TwinDesk CLI on in Plugins & Modules, and added on its page there?', 'TwinDesk đang chạy nhưng chưa phản hồi. Hãy kiểm tra plugin đã bật trong Plugin & mô-đun và lệnh đã được thêm trên trang TwinDesk CLI');
+    if (running(USER)) throw need('Liguni Link is running but doesn’t answer. Is Liguni CLI on in Plugins & Modules, and added on its page there?', 'Liguni Link đang chạy nhưng chưa phản hồi. Hãy kiểm tra plugin đã bật trong Plugin & mô-đun và lệnh đã được thêm trên trang Liguni CLI');
   }
   const app = appOf(info);
-  if (!app) throw need('TwinDesk isn’t where it was. Start it once, then try again', 'Không tìm thấy TwinDesk ở vị trí cũ. Hãy khởi động TwinDesk một lần rồi thử lại');
+  if (!app) throw need('Liguni Link isn’t where it was. Start it once, then try again', 'Không tìm thấy Liguni Link ở vị trí cũ. Hãy khởi động Liguni Link một lần rồi thử lại');
   return new Files({ userData: USER, dir: DIR, app, system: info.system, info });
 }
 
-// Starts TwinDesk as the person's own click would; the command doesn't wait for it to end.
+// Starts Liguni Link as the person's own click would; the command doesn't wait for it to end.
 async function launch(wait, show) {
   const info = json(path.join(DIR, 'cli.json')) || {};
-  if (!info.start) throw need('TwinDesk isn’t where it was. Start it once, then try again', 'Không tìm thấy TwinDesk ở vị trí cũ. Hãy khởi động TwinDesk một lần rồi thử lại');
+  if (!info.start) throw need('Liguni Link isn’t where it was. Start it once, then try again', 'Không tìm thấy Liguni Link ở vị trí cũ. Hãy khởi động Liguni Link một lần rồi thử lại');
   const env = { ...process.env };
   delete env.ELECTRON_RUN_AS_NODE;
   const child = require('child_process').spawn(info.start, [...(info.args || []), ...(show ? [] : ['--hidden'])], { detached: true, stdio: 'ignore', env, windowsHide: false });
-  await new Promise((ok, no) => { child.once('spawn', ok); child.once('error', () => no(need('TwinDesk didn’t start. Start it once by hand, then try again', 'Không khởi chạy được TwinDesk. Hãy tự mở TwinDesk một lần rồi thử lại'))); });
+  await new Promise((ok, no) => { child.once('spawn', ok); child.once('error', () => no(need('Liguni Link didn’t start. Start it once by hand, then try again', 'Không khởi chạy được Liguni Link. Hãy tự mở Liguni Link một lần rồi thử lại'))); });
   child.unref();
   if (!wait) return null;
   const c = await online(wait);
-  if (!c) throw need(`TwinDesk didn’t answer in ${wait} seconds`, `TwinDesk không phản hồi trong ${wait} giây`);
+  if (!c) throw need(`Liguni Link didn’t answer in ${wait} seconds`, `Liguni Link không phản hồi trong ${wait} giây`);
   return c;
 }
 
@@ -94,7 +94,7 @@ async function main(argv) {
     later: (v, text) => {
       const files = c.mode === 'files';
       for (const n of files ? c.notes : []) t.note(n);
-      if (files) t.note('TwinDesk isn’t running: this applies when it starts.', 'TwinDesk chưa chạy. Thay đổi sẽ có hiệu lực khi ứng dụng khởi động.');
+      if (files) t.note('Liguni Link isn’t running: this applies when it starts.', 'Liguni Link chưa chạy. Thay đổi sẽ có hiệu lực khi ứng dụng khởi động.');
       t.out(opts.json && !Array.isArray(v) ? { ...v, applies: files ? 'start' : 'now', ...(notes.length ? { notes } : {}) } : v, () => text);
     },
     launch: async (wait, show) => { const n = await launch(wait, show); if (n) { c = t.api = n; t.info = await n.call('info'); } },
@@ -106,17 +106,17 @@ async function main(argv) {
   }
   t.api = c;
   t.info = c ? await c.call('info') : { running: true };
-  if (c && c.mode === 'files' && A.COMMANDS[name].app === true && !(name === 'share' && args[0] === 'start')) throw need('This needs TwinDesk running. Start it with: twindesk start --hidden', 'Cần TwinDesk đang chạy. Dùng twindesk start --hidden để khởi động');
+  if (c && c.mode === 'files' && A.COMMANDS[name].app === true && !(name === 'share' && args[0] === 'start')) throw need('This needs Liguni Link running. Start it with: liguni start --hidden', 'Cần Liguni Link đang chạy. Dùng liguni start --hidden để khởi động');
   const stop = () => process.exit(0);
   if (name === 'watch') process.once('SIGINT', stop).once('SIGTERM', stop);
   try { return await require('./commands.js').RUN[name](t); } finally { await Promise.all(waiting); if (t.api) t.api.close(); }
 }
 
-// `twindesk settings list | head`: the reader left, and that's fine.
+// `liguni settings list | head`: the reader left, and that's fine.
 process.stdout.on('error', (e) => process.exit(e.code === 'EPIPE' ? 0 : 1));
 main(process.argv.slice(2)).then((code) => { process.exitCode = typeof code === 'number' ? code : 0; }, (e) => {
   const exit = e instanceof A.Usage ? 2 : e.exit || (e.gone ? 3 : 1);
   const why = String((e && e.message) || e);
-  process.stderr.write((process.argv.includes('--json') ? JSON.stringify({ error: why, exit }) : `twindesk: ${String(e.vi || why).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ')}`) + '\n');
+  process.stderr.write((process.argv.includes('--json') ? JSON.stringify({ error: why, exit }) : `liguni: ${String(e.vi || why).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ')}`) + '\n');
   process.exitCode = exit;
 });

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Checks, packs and lists the plugins (plugins/<id>/). No dependencies.
 //   node tools/build.js check             every plugin's manifest and files (run on each pull request)
 //   node tools/build.js pack              dist/<id>-<version>.tdplugin for versions index.json doesn't have yet
@@ -12,13 +12,13 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const M = require('./plugin-model.js'); // a copy of TwinDesk's shared/plugin-model.js
+const M = require('./plugin-model.js'); // a copy of Liguni Link's shared/plugin-model.js
 
 const ROOT = process.env.STORE_ROOT || path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const INDEX = path.join(ROOT, 'index.json');
-const RELEASES = process.env.STORE_RELEASES || 'https://github.com/InukaAsith/twindesk-plugins/releases/download';
-const RELEASES_API = process.env.STORE_RELEASES_API || 'https://api.github.com/repos/InukaAsith/twindesk-plugins/releases';
+const RELEASES = process.env.STORE_RELEASES || 'https://github.com/thientrile/Liguni-Link-plugin/releases/download';
+const RELEASES_API = process.env.STORE_RELEASES_API || 'https://api.github.com/repos/thientrile/Liguni-Link-plugin/releases';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const readIndex = () => (fs.existsSync(INDEX) ? JSON.parse(fs.readFileSync(INDEX, 'utf8')) : { format: 1, serial: 0, plugins: [] });
 
@@ -61,12 +61,12 @@ function plugins() {
     if (!r.ok) throw new Error(`${id}: ${r.why}`);
     const { m } = r;
     if (m.id !== id) throw new Error(`${id}: its manifest says ${m.id}`);
-    // Its permissions, and the TwinDesk they came with: an older one then doesn't offer to install it.
+    // Its permissions, and the Liguni Link they came with: an older one then doesn't offer to install it.
     for (const c of [...m.needs, ...m.wants]) {
       const { since } = M.CAPS[c];
-      if (since && !M.satisfies(M.from(m.twindesk) || '0.0.0', `>=${since}`)) throw new Error(`${id}: ${c} came with TwinDesk ${since}: "engines": {"twindesk": ">=${since}"}`);
+      if (since && !M.satisfies(M.from(m.twindesk) || '0.0.0', `>=${since}`)) throw new Error(`${id}: ${c} came with Liguni Link ${since}: "engines": {"twindesk": ">=${since}"}`);
     }
-    // In the sidebar a plugin is known by its own icon, not one of TwinDesk's.
+    // In the sidebar a plugin is known by its own icon, not one of Liguni Link's.
     if (((m.contributes && m.contributes.pages) || []).some((p) => typeof p.icon !== 'object')) throw new Error(`${id}: contributes.pages: icon: its own drawing, {"line": "M…"} on 64 × 64 (the lines of media/${id}/icon.svg)`);
     for (const k of ['description', 'author', 'license']) if (!m[k]) throw new Error(`${id}: ${k} is missing`);
     const list = files(at);
@@ -125,7 +125,7 @@ function pack() {
   for (const { m, data } of check()) fs.writeFileSync(path.join(DIST, `${nameOf(m)}.tdplugin`), data);
 }
 
-// The store's order, which TwinDesk keeps: featured.json's plugins first, as listed there, then the most downloaded
+// The store's order, which Liguni Link keeps: featured.json's plugins first, as listed there, then the most downloaded
 // (a plugin's releases together, as GitHub counts them), then by name.
 function featured() {
   const list = JSON.parse(fs.readFileSync(path.join(ROOT, 'featured.json'), 'utf8'));

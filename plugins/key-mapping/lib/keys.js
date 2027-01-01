@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The keys a control can have, by where they sit on a keyboard (KeyboardEvent.code), so a layout works on any keyboard,
 // and the mouse's, the wheel's and a controller's. A key together with others is written "Ctrl+Digit1" or "KeyL+Digit6":
 // the last one is pressed while the others are held.

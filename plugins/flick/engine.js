@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // What every scene draws with: easing, colours, soft dots made once per colour, particles and the files themselves.
 'use strict';
 

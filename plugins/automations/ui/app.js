@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The page: the automations, the ready-made ones, what ran, the variables, and the editor. It draws what main.js says
 // (TwinDesk.onState) and asks it for everything (TwinDesk.call); the fields come from lib/defs.js. Text only: whatever
 // comes from a file or a message goes in as textContent.
@@ -88,7 +88,7 @@ function row(a, i) {
     el('div', { className: 'name', textContent: a.name }), sub(`${t} → ${a.doText.join(', ') || 'chưa có hành động'}`.slice(0, 260)),
     a.problems.length ? sub(a.problems.join('. '), 'warn') : null,
     a.on ? a.warn.map((w) => sub(w, 'warn')) : null,
-    a.on && a.loops ? sub('Các bước có thể kích hoạt lại tự động hóa này. TwinDesk sẽ ngăn lần chạy lặp đó.', 'warn') : null,
+    a.on && a.loops ? sub('Các bước có thể kích hoạt lại tự động hóa này. Liguni Link sẽ ngăn lần chạy lặp đó.', 'warn') : null,
     a.from === 'import' && a.risks.length ? sub(a.allowed ? 'Đã nhập và được phép làm tất cả các bước' : 'Đã nhập và cần xác nhận trước một số bước', a.allowed ? '' : 'warn') : null,
     a.running ? sub('Đang chạy') : a.last ? sub(`${when(a.last.at)}: ${resultText(a.last)}`, a.last.result === 'failed' ? 'bad' : '') : null,
     a.on && !S.paused && Number.isFinite(a.next) ? sub(`Tiếp theo · ${when(a.next)}`) : null,
@@ -129,7 +129,7 @@ function importing() {
   const risky = review.items.some((x) => x.risks.length);
   return [
     el('h2', { textContent: `${review.items.length} mục tự động hóa trong tệp này` }),
-    sub('Đây là toàn bộ nội dung. Khi thêm, các mục này mặc định tắt.'), risky ? sub('Các bước được đánh dấu có thể gây hại nếu bị lạm dụng. TwinDesk sẽ hỏi mỗi lần đến khi bạn cho phép tự động hóa đó.', 'warn') : null, el('p'),
+    sub('Đây là toàn bộ nội dung. Khi thêm, các mục này mặc định tắt.'), risky ? sub('Các bước được đánh dấu có thể gây hại nếu bị lạm dụng. Liguni Link sẽ hỏi mỗi lần đến khi bạn cho phép tự động hóa đó.', 'warn') : null, el('p'),
     ...review.items.map((x) => el('div', { className: 'card' }, el('div', { className: 'part' }, [
       el('div', { className: 'name', textContent: x.name }), el('ul', { className: 'lines' }, x.lines.map((l) => el('li', { className: `in${Math.min(6, l.in)}`, textContent: l.text }))), sub(x.limits),
       ...x.risks.map((r) => sub(`${r.why}: ${r.text}`, 'warn')), ...(x.problems.length ? [sub(`Cần xử lý trước khi bật · ${x.problems.join('. ')}`)] : []),

@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // The pages as the person wants them: their order and names, the parts of each, and pages of their own with the Deck's widgets and
 // actions on them. Kept in a file of its own (layout.json); whatever is in it is checked as it is read.
 'use strict';

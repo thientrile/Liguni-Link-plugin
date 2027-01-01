@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // What glows and moves behind each scene: first a little shade, so that light shows on a bright screen too, then its own sky.
 // Only soft dots made beforehand (engine.js), thin lines and a few wedges of light: nothing that a slow graphics chip feels.
 'use strict';

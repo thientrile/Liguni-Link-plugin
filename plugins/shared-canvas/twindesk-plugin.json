@@ -1,11 +1,11 @@
 {
   "id": "shared-canvas",
   "name": "Bảng vẽ dùng chung",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Bảng trắng dùng chung giữa các máy tính. Vẽ, viết và chú thích ảnh trên một máy, các máy khác thấy ngay.",
   "author": "Inuka Asith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-canvas",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/shared-canvas",
   "engines": { "api": 1, "twindesk": ">=3.5.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",

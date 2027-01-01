@@ -1,6 +1,6 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// Plays one scheme in one phone window: its keys, mouse and controller become fingers. A layer of TwinDesk's
-// (docs/plugins.md, phonewindow), put in the window only while a scheme is on there; `layer` is all it has of TwinDesk.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// Plays one scheme in one phone window: its keys, mouse and controller become fingers. A layer of Liguni Link's
+// (docs/plugins.md, phonewindow), put in the window only while a scheme is on there; `layer` is all it has of Liguni Link.
 //   layer.data {scheme: {landscape, portrait}, chips: {landscape, portrait}, prefs, fingers}
 // A key presses its finger in the key's own event. Moves wait for the next animation frame, one for each finger. With no
 // key held and no controller in use nothing runs: no timer, no frame. Every way out (the window loses the focus, the picture
@@ -24,7 +24,7 @@ const px = (d) => (d * S) / W, py = (d) => (d * S) / H; // shorter sides → par
 const into = (v) => Math.max(0, Math.min(0.9995, v));
 
 // ---- fingers ----
-// TwinDesk's own window counts a touchscreen's fingers and a pinch from 0 up: these go from the top down.
+// Liguni Link's own window counts a touchscreen's fingers and a pinch from 0 up: these go from the top down.
 
 const free = D.fingers === 1 ? [0] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const held = new Map(); // pointer id → finger
@@ -482,7 +482,7 @@ function release(all = true) {
 const BIT = [1, 4, 2, 8, 16];
 let own = null; // the left button's own finger, where nothing is mapped to it
 let seen = 0; // the mouse buttons whose press we saw
-let passed = false; // the mouse button now down went to TwinDesk's window: so does the rest of it
+let passed = false; // the mouse button now down went to Liguni Link's window: so does the rest of it
 let wheel = 0, wheelAt = 0;
 
 function event(e) {
@@ -495,7 +495,7 @@ function event(e) {
   if (e.type === 'wheel') return turned(e);
   const bit = BIT[e.button] || 0, code = 'Mouse' + e.button;
   const pressing = !!(e.buttons & bit) && !(seen & bit);
-  // A button pressed before we were here is TwinDesk's window's: it gets the rest of it too, or its finger would stay.
+  // A button pressed before we were here is Liguni Link's window's: it gets the rest of it too, or its finger would stay.
   if (e.buttons & ~(seen | bit) || (bit && !(e.buttons & bit) && !(seen & bit))) passed = true;
   if (pressing) seen |= bit;
   // Buttons go by what is held: a release that was missed is found at the next event.
@@ -642,7 +642,7 @@ function load() {
 const leave = () => { for (const c of controls) if (c.watch) c.watch(true); };
 const back = (e) => { if (e.code === P.typeKey && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); e.stopImmediatePropagation(); play(true); eaten.add(e.code); } };
 let shown = null;
-// Playing, or typing: then the window's own keys and mouse are TwinDesk's again, and only the switch's key is looked for.
+// Playing, or typing: then the window's own keys and mouse are Liguni Link's again, and only the switch's key is looked for.
 function play(on) {
   const some = controls.length > 0;
   if (!on) release();

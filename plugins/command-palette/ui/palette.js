@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // The palette's window. It holds the entries only while it is open: 'clear' empties it. It draws one of four things: the
 // results, what can be done with one entry (Tab), one thing an entry asks for, or the question before something is sent.
 // All text is put in as text. main.js runs things; here is only which one, and what was answered.
@@ -253,7 +253,7 @@
   });
 
   // Files are looked for once the typing rests. On a Mac only after "?": the first look there makes macOS ask whether
-  // TwinDesk may see the folders.
+  // Liguni Link may see the folders.
   let wait = 0;
   function files() {
     clearTimeout(wait);

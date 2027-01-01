@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Restart, shut down, sign out and hibernate, by the system's own program for it and nothing else: a fixed path and
 // fixed words, no shell. None is forced, so an app with unsaved work can still stop it. The palette always asks first.
 //   of(os, env) → [{id, t, k, title, run()}]      Lock, Sleep and Displays off are the Deck's (sources.js)

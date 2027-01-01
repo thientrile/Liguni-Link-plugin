@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // Neko's window on the Mac (JavaScript for Automation: osascript -l JavaScript neko-mac.js).
 // A small click-through window that draws the cat, above every window or (level desktop) on the desktop: just
 // above the desktop's icons, under every window. Same protocol as neko-win.cs.txt:

@@ -1,6 +1,6 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // One window at an edge of the screen (ui/notch.html), and what it shows: music (lib/music.js), the shelf (lib/shelf.js), the
-// other devices (lib/devices.js), ReZume and a focus timer. Everything comes from TwinDesk's events: at rest nothing here
+// other devices (lib/devices.js), ReZume and a focus timer. Everything comes from Liguni Link's events: at rest nothing here
 // runs, no timer and no look at anything.
 'use strict';
 
@@ -52,7 +52,7 @@ exports.activate = (ctx) => {
   let tucked = false; // put away with a right click, till the pointer is held at the edge
   let win = null, notch = null, at = null, displays = [], covered = false, shown = '', sound = null, stopTimer = null;
   let focus = null; // {kind: 'focus' | 'rest', ends, left (paused), whole}, or the stopwatch: {kind: 'watch', since, left (so far, paused)}
-  let quiet = Date.now() + 4000; // what TwinDesk says as it starts isn't news
+  let quiet = Date.now() + 4000; // what Liguni Link says as it starts isn't news
   const shelf = new Shelf(path.join(ctx.dataDir(), 'shelf.json'));
   let up = false; // its page is there: as it starts it is told everything, so nothing before that but news
   const say = (m) => { if (win && (up || m.t === 'pop')) win.send(m); if (m.t === 'shelf') sayInfo(); };
@@ -65,7 +65,7 @@ exports.activate = (ctx) => {
   let detail = ''; // the device whose page is open
   const sayDetail = () => { if (detail) say({ t: 'detail', id: detail, device: devices.detail(detail) }); };
   const rezume = () => { const o = ctx.control.rezume.offer(); return o && { kind: o.kind, title: o.title || o.name || o.app, app: o.app, icon: o.icon }; };
-  const rezumeOn = () => { try { return ctx.control.get('rezume.on') === true; } catch (_) { return true; } }; // TwinDesk without that switch
+  const rezumeOn = () => { try { return ctx.control.get('rezume.on') === true; } catch (_) { return true; } }; // Liguni Link without that switch
   const style = () => G.styleOf(s, notch);
   // What Notchie has on, put on in its own tab.
   const wearFile = path.join(ctx.dataDir(), 'wear.json'), wearable = (v) => (Array.isArray(v) ? [...new Set(v)].filter((x) => typeof x === 'string' && /^[a-z]{1,12}$/.test(x)).slice(0, 4) : []);
@@ -109,7 +109,7 @@ exports.activate = (ctx) => {
     const info = {}, quiet2 = (fn) => { try { return fn(); } catch (_) { return null; } };
     if (wants('device')) {
       const all = ctx.control.devices.list().filter((d) => d.connected), d = all.find((x) => x.id === s.wDevice) || (!s.wDevice && all.sort((a, b) => b.phone - a.phone)[0]) || null, known = s.wDevice && ctx.control.devices.list().find((x) => x.id === s.wDevice);
-      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', đang sạc' : ''}` : 'Không rõ mức pin', state: 'Đã kết nối', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'Đang sạc' : 'Đã kết nối'].filter(Boolean).join(', '), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Chưa kết nối', state: 'Chưa kết nối', title: known ? known.name : 'TwinDesk', text: known ? 'Chưa kết nối' : 'Chưa kết nối thiết bị', icon: known && !known.phone ? 'computer' : 'phone' };
+      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', đang sạc' : ''}` : 'Không rõ mức pin', state: 'Đã kết nối', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'Đang sạc' : 'Đã kết nối'].filter(Boolean).join(', '), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Chưa kết nối', state: 'Chưa kết nối', title: known ? known.name : 'Liguni Link', text: known ? 'Chưa kết nối' : 'Chưa kết nối thiết bị', icon: known && !known.phone ? 'computer' : 'phone' };
     }
     if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Đang sạc' : 'Đang dùng pin', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'Không có pin', text: 'Đang dùng nguồn điện', icon: 'bolt' };
     if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Bộ nhớ ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Bộ nhớ ${l.memory}%`, icon: 'chip' }; }
@@ -141,7 +141,7 @@ exports.activate = (ctx) => {
   let bars = null;
   // Has this computer a battery? Asked once, the first time its ring is wanted; how full it is the page knows itself.
   let cell = null;
-  // The batteries of the connected devices, as TwinDesk has them: said while the tray is open.
+  // The batteries of the connected devices, as Liguni Link has them: said while the tray is open.
   const cells = () => ctx.control.devices.list().filter((d) => d.connected && d.battery !== null).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone, level: d.battery / 100, charging: !!d.charging })).sort((a, b) => b.phone - a.phone);
   const sayCells = () => { if (shown) say({ t: 'cells', cells: cells() }); };
   const sayCell = () => {
@@ -154,7 +154,7 @@ exports.activate = (ctx) => {
 
   // ---- the window ----
   const where = () => { const d = G.displayOf(displays, s); s.facts = bars; s.bar = d && G.widget(s) ? G.bar(d, s, os) : null; notch = G.notchOf(d, s); at = d ? G.spot(d, s, notch, os) : { ...G.full(s, notch), place: G.place(s), plain: true, x: 0, y: 0 }; return d; };
-  // Right at the display's edge TwinDesk keeps it there; anywhere else it has a point of its own.
+  // Right at the display's edge Liguni Link keeps it there; anywhere else it has a point of its own.
   const spot = () => (at.plain ? at.place : { x: at.x, y: at.y });
   async function open() {
     displays = await ctx.window.displays();
@@ -270,7 +270,7 @@ exports.activate = (ctx) => {
     const n = JSON.stringify(notch); where();
     if (JSON.stringify(notch) === n) settle(); else reopen();
   }
-  // As the displays change TwinDesk gives its windows the size they opened with: on Wayland to the one it has once more.
+  // As the displays change Liguni Link gives its windows the size they opened with: on Wayland to the one it has once more.
   if (wayland.moves) try {
     const { screen } = require('electron'), again = () => ctx.after(400, () => { if (win) { free(); check().then(() => shape(hadShape)).catch(() => {}); } }), all2 = ['display-added', 'display-removed', 'display-metrics-changed'];
     for (const e of all2) screen.on(e, again);
@@ -338,7 +338,7 @@ exports.activate = (ctx) => {
     }
   }
 
-  // ---- Bluetooth devices that connect or leave. One that TwinDesk is connected to as well says so itself ----
+  // ---- Bluetooth devices that connect or leave. One that Liguni Link is connected to as well says so itself ----
   const windowOf = () => { try { return require('electron').BrowserWindow.getAllWindows().find((w) => !w.isDestroyed() && /notchie\/ui\/notch\.html/.test(w.webContents.getURL())) || null; } catch (_) { return null; } };
   const blue = new Blue({ os, log: ctx.log, window: windowOf, read: async () => (await ctx.computer.bluetooth.get()).devices, said: (d) => {
     if (d.audio) readSound().catch(() => {});
@@ -351,19 +351,40 @@ exports.activate = (ctx) => {
   const system = new System({ os, log: ctx.log, changed: () => alerts(), heard: (x) => { if (s.popNotify && !tucked && Date.now() > quiet) say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, id: x.id, icon2: s.private ? '' : x.icon } }); } });
   const useSystem = () => { if (s.sysNotify && System.on(os)) system.start(); else system.stop(); };
 
-  // ---- TwinDesk's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
+  // ---- Liguni Link's own pill at the top (Notifications › Pop-ups): what it shows isn't shown twice, and Notchie makes way for it ----
   const capsules = new Capsules(() => step());
+  let aside = false;
   function step() {
     const d = displays.find((x) => x.primary), here = at && d && (G.displayOf(displays, s) || {}).id === d.id;
-    say({ t: 'step', on: !!here && capsules.on && at.place === 'top' });
+    aside = !!here && capsules.on && at.place === 'top';
+    say({ t: 'step', on: aside });
   }
   const NOTICE_MS = 150; // its window is there by then
 
   // The picture of the app it is from, as the phone gave it.
   const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
   const opensApp = (device) => !!ctx.phone.notifications.open && ctx.phone.devices().some((p) => p.id === device && p.os === 'android');
+  const routedPopups = ctx.events.names?.includes('notification.popup');
+  // As Liguni Link keeps it; null for one it doesn't (its app is set to Hide).
+  const listed = (x) => { try { return ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { return null; } };
+  function phoneNotice(x) {
+    const full = listed(x);
+    return { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) };
+  }
+  const popped = []; // claimed just now, one each: counted as unread already, and perhaps read since
+  const LINE_MAX = 6;
+  let claims = 0, heard = 0, lined = 0; // claimed, those its page has heard of, and how many of them wait their turn there
+  // true: Notchie shows it. Out of sight (a full screen, a dialog of Liguni Link's, its own pill) it declines, and the system's pop-up shows instead.
+  function phonePopup(x) {
+    if (!win || !up || tucked || covered || aside || !win.visible() || Date.now() < quiet || lined + claims - heard >= LINE_MAX) return false;
+    const pop = { ...phoneNotice(x), claimed: true }, mine = { id: pop.id, title: pop.title, text: pop.text };
+    claims++;
+    popped.push(mine); ctx.after(1000, () => { const i = popped.indexOf(mine); if (i >= 0) popped.splice(i, 1); });
+    say({ t: 'pop', pop });
+    return true;
+  }
 
-  // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
+  // ---- the phones' notifications: Liguni Link keeps them, and they are read while their tab shows ----
   function alerts() {
     if (shown !== 'notifs' && shown !== 'home') return;
     let off = 0;
@@ -615,6 +636,7 @@ exports.activate = (ctx) => {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': {
+        claims = heard = lined = popped.length = 0; // a new page: what the one before claimed is gone with it
         up = true; all(); say({ t: 'full', on: covered });
         const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
         if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
@@ -659,6 +681,7 @@ exports.activate = (ctx) => {
       case 'focus': return timer(m.a, Number(m.minutes));
       case 'output': await ctx.computer.sound.output(String(m.id)); return readSound();
       case 'bluetooth': return connectBlue(String(m.id), m.on === true, String(m.name || ''));
+      case 'line': lined = Number(m.n) || 0; heard = Number(m.heard) || 0; return undefined;
       case 'pending': return watch(Array.isArray(m.list) ? m.list.slice(0, 40) : []);
       case 'press': { const why = await board.run(String(m.page), String(m.item)); if (why) tell(new Error(why)); return undefined; }
       case 'bright': return board.bright(m.level, m.id);
@@ -720,7 +743,7 @@ exports.activate = (ctx) => {
     return arm();
   }
 
-  // ---- files on their way: TwinDesk says when one starts and ends; how far it is is asked only in between ----
+  // ---- files on their way: Liguni Link says when one starts and ends; how far it is is asked only in between ----
   let going = [], stopAsking = null, ended = null, lastGot = ''; // ended: the transfers that were over before
   function transfers() {
     const all = ctx.control.transfers(), was = going, over = all.filter((x) => ['done', 'failed', 'cancelled'].includes(x.state)), before = ended || new Set(over.map((x) => x.id));
@@ -774,13 +797,17 @@ exports.activate = (ctx) => {
         else if (!x.charging && before.level > LOW && x.level <= LOW) say({ t: 'pop', pop: { kind: 'low', level: x.level } });
       }));
     }
+    if (routedPopups) ends.push(ctx.events.on('notification.popup', phonePopup));
     if (s.popNotify) ends.push(ctx.events.on('notification', (x) => {
       if (Date.now() < quiet) return;
-      ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) {
-        let full = null;
-        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { /* off there */ }
-        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
-      } });
+      const before = popped.slice();
+      ctx.after(NOTICE_MS, () => {
+        if (!s.popNotify || tucked || (!routedPopups && capsules.on)) return;
+        if (routedPopups && !listed(x)) return;
+        const pop = phoneNotice(x);
+        const mine = popped.findIndex((c) => c.id === pop.id && c.text === pop.text && (c.title === pop.title || !pop.title)); // this very update of it (one with no title at all has the device's name there)
+        if (mine >= 0) popped.splice(mine, 1); else if (!popped.some((c) => c.id === pop.id && !before.includes(c))) say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread, unless a newer one of it does
+      });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
     ends.push(ctx.events.on('battery', () => ctx.after(0, sayCells)));
@@ -788,7 +815,7 @@ exports.activate = (ctx) => {
     if (s.carry && canCarry()) ends.push(ctx.events.on('computer.windowDrag', carry));
   }
 
-  // ---- its page in TwinDesk: ui/settings.html, from lib/pages.js ----
+  // ---- its page in Liguni Link: ui/settings.html, from lib/pages.js ----
   const pages = () => require('./lib/pages.js').pages({
     s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
@@ -796,7 +823,7 @@ exports.activate = (ctx) => {
   });
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());
-  // Its page stands on TwinDesk's own background, in the colours TwinDesk has now (its style, a theme): only read, from its window.
+  // Its page stands on Liguni Link's own background, in the colours Liguni Link has now (its style, a theme): only read, from its window.
   ctx.handle('theme', () => Theme.of(windows(), ctx.log));
   ctx.handle('set', ({ key, value }) => {
     if (Widget.DEF.has(key)) {

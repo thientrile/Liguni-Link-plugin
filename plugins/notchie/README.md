@@ -2,13 +2,13 @@
 
 **Đảo động, tai thỏ hoặc tiện ích cạnh thanh tác vụ và Dock. Điều khiển nhạc, cửa sổ và điện thoại, quản lý tệp, lịch, ghi chú và hỏi Gemini.**
 
-![Giới thiệu Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/overview.png)
+![Giới thiệu Notchie](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/overview.png)
 
 Chọn kiểu tai thỏ, đảo động, chấm nhỏ hoặc tiện ích cạnh thanh tác vụ hay Dock. Bấm để mở và cuộn để chuyển trang.
 
 ## Xem nhanh
 
-![Di chuột và cuộn](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/glance.png)
+![Di chuột và cuộn](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/glance.png)
 
 - Xem giờ, thông báo chưa đọc, bài hát, bộ hẹn giờ, tiến độ truyền tệp, ReZume và tệp trên kệ. Cuộn để chuyển mục. Mục trống tự ẩn.
 - Khi rảnh, Notchie chào bạn rồi hiện giờ. Biểu tượng nhỏ trên Notchie báo có thông báo chưa đọc.
@@ -16,7 +16,7 @@ Chọn kiểu tai thỏ, đảo động, chấm nhỏ hoặc tiện ích cạnh 
 
 ## Tiện ích cạnh thanh tác vụ hoặc Dock
 
-![Tiện ích cạnh thanh tác vụ hoặc Dock](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/widget.png)
+![Tiện ích cạnh thanh tác vụ hoặc Dock](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/widget.png)
 
 - Chọn giao diện thanh tác vụ Windows, ô kính cạnh Dock trên macOS hoặc tiện ích thanh bảng của GNOME hay KDE Plasma. Mọi kiểu đều dùng được trên các hệ điều hành hỗ trợ.
 - Hiện bài hát, pin thiết bị, sự kiện sắp tới, ngày giờ, CPU, bộ nhớ, thông báo mới, kệ tệp hoặc văn bản của bạn. Có thể luân phiên nhiều mục.
@@ -24,11 +24,11 @@ Chọn kiểu tai thỏ, đảo động, chấm nhỏ hoặc tiện ích cạnh 
 - Di chuột để mở rộng tại chỗ với màu thanh tác vụ, Acrylic hoặc Mica. Đặt bên trái, bên phải hoặc kéo dọc thanh.
 - Đặt bên trái hoặc phải màn hình để Notchie dựng dọc và mở thành bảng bên.
 
-![Bảng bên của Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/side.png)
+![Bảng bên của Notchie](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/side.png)
 
 ## Cửa sổ và màn hình nền
 
-![Cửa sổ và màn hình nền](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/windows.png)
+![Cửa sổ và màn hình nền](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/windows.png)
 
 - Xem ứng dụng cùng các cửa sổ đang mở. Bấm để chuyển sang, thu nhỏ hoặc đóng cửa sổ.
 - Kéo cửa sổ lên hình thu nhỏ của màn hình để xếp vào một nửa, một phần tư, một phần ba hoặc toàn màn hình.
@@ -36,41 +36,42 @@ Chọn kiểu tai thỏ, đảo động, chấm nhỏ hoặc tiện ích cạnh 
 
 ## Điện thoại và máy tính
 
-![Điều khiển điện thoại](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/devices.png)
+![Điều khiển điện thoại](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/devices.png)
 
 - Bấm vào thiết bị để phản chiếu màn hình, điều khiển bằng bàn phím và chuột, đổ chuông, khóa, gửi nội dung đã sao chép, bật tắt Wi-Fi, đèn pin hoặc Không làm phiền, hay chiếu màn hình máy tính lên thiết bị.
 - Chọn đầu ra âm thanh, chỉnh âm lượng từng ứng dụng và quản lý Bluetooth bên cạnh mục Thiết bị.
 
-![Các thao tác trên thiết bị](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/device.png)
+![Các thao tác trên thiết bị](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/device.png)
 
+- Để chỉ hiện pop-up điện thoại trong Notchie, chọn **Notchie** trong **Thông báo › Hiển thị tại đây › Pop-up** của Liguni Link.
 - Tin nhắn và thông báo đến kèm biểu tượng ứng dụng và ô trả lời. Trong trang Thông báo, bạn có thể trả lời, dùng các nút đi kèm, lọc theo ứng dụng, xóa và mở ảnh đính kèm.
 - Trả lời hoặc từ chối cuộc gọi. Xem trạng thái cắm sạc, kết nối Bluetooth, tệp đến và thiết bị kết nối hoặc ngắt kết nối.
 - Dùng **ReZume** để tiếp tục nội dung đang mở trên thiết bị khác.
 - Bật thông báo cục bộ trên Windows hoặc Linux nếu muốn xem cả thông báo của máy này. Trên Windows, Notchie dùng ảnh từ thông báo hoặc biểu tượng ứng dụng.
 - Bấm vòng pin cạnh ngày để xem pin các thiết bị. Trên máy tính để bàn, vòng pin dùng pin điện thoại.
 
-![Tin nhắn và trả lời](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notifications.png)
+![Tin nhắn và trả lời](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/notifications.png)
 
 ## Tệp
 
-![Kệ tệp](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/shelf.png)
+![Kệ tệp](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/shelf.png)
 
 Thả tệp vào kệ để giữ sẵn. Kéo ra, gửi sang thiết bị, dùng AirDrop trên Mac hoặc Chia sẻ trên Windows. Kệ hiện tiến độ, nút hủy truyền và nút mở tệp đến.
 
 ## Nhạc
 
-![Xem bài hát](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/music.png)
+![Xem bài hát](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/music.png)
 
 - Xem ảnh bìa, điều khiển phát, tua, chỉnh âm lượng và chọn đầu ra trên máy tính hoặc điện thoại.
 - Xem lời bài hát theo từng dòng. Bấm vào dòng để phát từ đó. Khi thu gọn, Notchie hiện dòng đang hát.
 - Khi thu gọn, ảnh bìa, Notchie và sóng âm có thể hiện cùng lúc hoặc luân phiên. Cuộn để chỉnh âm lượng. Các mục tự ẩn khi tạm dừng một lúc.
 - Bấm nút góc trên bên phải để chỉ hiện nhạc từ máy tính này.
 
-![Lời bài hát](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/lyrics.png)
+![Lời bài hát](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/lyrics.png)
 
 ## Hôm nay
 
-![Trang Hôm nay](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/today.png)
+![Trang Hôm nay](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/today.png)
 
 - **Hôm nay** có danh sách việc cần làm, lịch tháng và sự kiện từ liên kết lịch bạn thêm, kèm nhắc giờ và nút tham gia. Gõ giờ như 14:00 khi thêm việc để đặt giờ cho việc đó.
 - **Hẹn giờ tập trung** có giờ nghỉ, thời lượng tùy chỉnh và đồng hồ bấm giờ. Ngày, giờ và pin máy tính xách tay nằm trên cùng.
@@ -82,15 +83,15 @@ Thả tệp vào kệ để giữ sẵn. Kéo ra, gửi sang thiết bị, dùng
 
 ## Nhân vật Notchie
 
-![Tùy chỉnh nhân vật Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/notchie.png)
+![Tùy chỉnh nhân vật Notchie](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/notchie.png)
 
 Notchie nhảy, xoay và lộn theo nhạc, ngủ đội mũ ngủ và giật mình khi cắm sạc. Bấm để mở trang riêng, vuốt ve hoặc thay phụ kiện. Bấm thêm để nhận lại một nụ hôn hoặc cái chạm. Bạn có thể tắt từng hiệu ứng hoặc ẩn nhân vật.
 
 ## Tùy chỉnh
 
-![Các tiện ích và trang](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/pages.png)
+![Các tiện ích và trang](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/pages.png)
 
-![Ẩn và mở lại Notchie](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/hide.png)
+![Ẩn và mở lại Notchie](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/hide.png)
 
 - Chọn đảo động, tai thỏ, tiện ích, chấm nhỏ hoặc ẩn đến khi con trỏ dừng ở mép màn hình.
 - Căn trái, giữa hoặc phải ở cạnh trên hay dưới, hoặc đặt dọc ở cạnh trái hay phải. Dời bằng thanh trượt hoặc kéo đến chỗ bạn muốn rồi khóa vị trí. Đặt cạnh hoặc đè lên thanh tác vụ.
@@ -103,19 +104,19 @@ Notchie nhảy, xoay và lộn theo nhạc, ngủ đội mũ ngủ và giật m�
 - Di chuột để xem thẻ nhỏ, bấm để mở trang tương ứng. Chọn thao tác mở từng kiểu xem hoặc tắt thẻ nhỏ trong cài đặt.
 - Bấm chuột phải để đánh dấu thông báo là đã đọc hoặc bỏ bài hát khỏi Notchie. Khi rảnh hoặc sau khi nhấn giữ, Notchie có thể ẩn vào mép và chỉ nhận cuộc gọi. Dừng con trỏ giữa mép để gọi lại thẻ hoặc menu. Trên Mac, nhân vật ló ra từ tai thỏ. Khi ẩn nhân vật, một đường viền báo tiến độ hiện ra.
 
-![Notchie trên Linux](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/notchie/linux.png)
+![Notchie trên Linux](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/notchie/linux.png)
 
 ## Cài đặt
 
-Trong TwinDesk 3.4.2 trở lên, mở Chung › Plugin và mô-đun › Mở › Duyệt, rồi bấm Cài đặt. Khởi động lại TwinDesk để hoàn tất.
+Trong Liguni Link 3.4.2 trở lên, mở Chung › Plugin và mô-đun › Mở › Duyệt, rồi bấm Cài đặt. Khởi động lại Liguni Link để hoàn tất.
 
 ## Tương thích và quyền riêng tư
 
 - Khi rảnh, Notchie dùng rất ít CPU. Cửa sổ dùng khoảng 30 đến 75 MB bộ nhớ. Khi dùng pin, hiệu ứng chỉ chạy lúc bạn tương tác hoặc khi có sự kiện. Bạn có thể ẩn Notchie lúc dùng pin.
 - Không cần tài khoản hay máy chủ của Notchie. Gemini nhận câu hỏi bạn gửi. Khi bật lời bài hát trực tiếp, [LRCLIB](https://lrclib.net) nhận tên bài, nghệ sĩ, album và thời lượng để tìm lời. Notchie đọc sự kiện từ liên kết lịch bạn thêm. Lịch sử bảng nhớ tạm chỉ nằm trong bộ nhớ.
-- Máy tính khác chỉ cần TwinDesk để chia sẻ pin, âm lượng, màn hình và đổ chuông. Để xem nhạc từ máy đó, cài Notchie trên cả hai máy. Notchie nhận diện tai nghe qua tên thiết bị đầu ra khi mở trang nhạc hoặc bắt đầu phát.
+- Máy tính khác chỉ cần Liguni Link để chia sẻ pin, âm lượng, màn hình và đổ chuông. Để xem nhạc từ máy đó, cài Notchie trên cả hai máy. Notchie nhận diện tai nghe qua tên thiết bị đầu ra khi mở trang nhạc hoặc bắt đầu phát.
 - Windows 11 tự vẽ Mica và Acrylic. Trên hệ khác, Mica dùng hình thu nhỏ của hình nền. macOS 26 trở lên có kính lỏng do hệ điều hành vẽ.
-- Hiệu ứng kính mô phỏng chụp một vùng nhỏ quanh Notchie khi nghỉ, khi con trỏ đến hoặc ứng dụng khác lên trước. Ảnh chỉ nằm trong bộ nhớ và chỉ được chụp khi dùng nền kính hay kiểu macOS. Trên Mac, kính động dùng hình màn hình khi TwinDesk có quyền Ghi màn hình và dùng kính của Apple khi thiếu quyền. Wayland và Windows với trình điều khiển Intel trước năm 2022 dùng hình nền cho cả hai hiệu ứng kính.
+- Hiệu ứng kính mô phỏng chụp một vùng nhỏ quanh Notchie khi nghỉ, khi con trỏ đến hoặc ứng dụng khác lên trước. Ảnh chỉ nằm trong bộ nhớ và chỉ được chụp khi dùng nền kính hay kiểu macOS. Trên Mac, kính động dùng hình màn hình khi Liguni Link có quyền Ghi màn hình và dùng kính của Apple khi thiếu quyền. Wayland và Windows với trình điều khiển Intel trước năm 2022 dùng hình nền cho cả hai hiệu ứng kính.
 - Notchie canh theo vị trí Dock. Nếu lệch, kéo tiện ích đến chỗ bạn muốn.
 - Windows hỗ trợ ẩn khi ứng dụng chạy toàn màn hình. Linux không hiện ảnh bìa từ liên kết web và không có nút Chia sẻ của hệ thống.
 - KDE Plasma, Sway và Hyprland hỗ trợ định vị Notchie trên Wayland. Với GNOME, dùng phiên X11 để định vị.

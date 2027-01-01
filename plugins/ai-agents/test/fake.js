@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// For the tests: TwinDesk's real plugin host and services (from a checkout of the app: TWINDESK_APP, or beside this one)
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// For the tests: Liguni Link's real plugin host and services (from a checkout of the app: TWINDESK_APP, or beside this one)
 // with made-up devices behind them, a made-up person who answers the questions, and an MCP client.
 'use strict';
 
@@ -11,7 +11,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '../../../..');
 const APP = [process.env.TWINDESK_APP, path.join(ROOT, 'app-agents'), path.join(ROOT, 'TwinDesk')].filter(Boolean).find((d) => fs.existsSync(path.join(d, 'shared/plugin-host.js')));
-if (!APP) { console.log('Set TWINDESK_APP to a checkout of TwinDesk'); process.exit(1); }
+if (!APP) { console.log('Set TWINDESK_APP to a checkout of Liguni Link'); process.exit(1); }
 const { PluginHost } = require(path.join(APP, 'shared/plugin-host.js'));
 const { PluginServices } = require(path.join(APP, 'shared/plugin-services.js'));
 const { T } = require(path.join(APP, 'shared/protocol.js'));
@@ -23,7 +23,7 @@ const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
 function world(o = {}) {
   const tmp = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'td-agents-')));
   const w = Object.assign(new EventEmitter(), { tmp, sent: [], asked: [], did: [], windows: [], notes: [], saves: 0 });
-  // The plugin where TwinDesk keeps it, so that the bridge finds its data as it will there.
+  // The plugin where Liguni Link keeps it, so that the bridge finds its data as it will there.
   const dir = path.join(tmp, 'plugins'), here = path.join(__dirname, '..');
   fs.cpSync(here, path.join(dir, 'ai-agents'), { recursive: true, filter: (s) => path.basename(s) !== 'test' });
   w.outbox = path.join(tmp, 'outbox');

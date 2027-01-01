@@ -1,11 +1,11 @@
 {
   "id": "neko",
   "name": "Neko",
-  "version": "1.7.2",
+  "version": "1.7.3",
   "description": "Một chú mèo pixel đuổi theo con trỏ của bạn qua màn hình của nhiều máy tính. Mỗi máy vẽ mèo trong một cửa sổ nhỏ bằng PowerShell trên Windows, osascript trên macOS hoặc python3 với GTK 3 trên Linux.",
   "author": "icariantk",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/neko",
   "engines": {
     "api": 1,
     "twindesk": ">=3.4.0"

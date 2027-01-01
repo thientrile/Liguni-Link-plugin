@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // The Today tab: what a calendar link (iCal, .ics) says of the next day or two, repeated events too, and the meeting's link.
 'use strict';
 

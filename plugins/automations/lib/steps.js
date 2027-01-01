@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Carries out one step of a run. run.fill() puts values into text, and is used here only where that text is shown, copied,
 // stored or sent as text: never for a program, script, file, key or typing, whatever the step says (defs.js fill).
 //   DO[type](step, env, run)     throws a sentence when it couldn't
@@ -14,7 +14,7 @@ const FILL = { 'phone.notify': ['title', 'text'] };
 
 const fail = (why) => { throw new Error(why); };
 const phoneOf = (s, env, run) => s.device || (run.device && env.phones().some((p) => p.id === run.device) ? run.device : '') || undefined;
-const thePhone = (env) => env.phone || fail('Tính năng này không có trong TwinDesk hiện tại');
+const thePhone = (env) => env.phone || fail('Tính năng này không có trong Liguni Link hiện tại');
 const number = (v) => { const n = String(v).trim(); return /^\+?[\d\s().-]{3,30}$/.test(n) ? n : fail('Số điện thoại không hợp lệ'); };
 
 function sms(env, run, to, text, device) {
@@ -56,7 +56,7 @@ const DO = {
     const r = await env.action(s.id, args);
     if (!r || !r.ok) fail((r && r.why) || 'Không thực hiện được');
   },
-  notify: (s, env, run) => { if (!env.notify) fail('Tính năng này không có trong TwinDesk hiện tại'); env.notify(run.fill(s.title) || 'Tự động hóa', run.fill(s.text)); },
+  notify: (s, env, run) => { if (!env.notify) fail('Tính năng này không có trong Liguni Link hiện tại'); env.notify(run.fill(s.title) || 'Tự động hóa', run.fill(s.text)); },
   async ask(s, env, run) {
     const a = await env.confirm({ title: run.fill(s.title, 120), body: run.fill(s.text, 1000), allow: 'Tiếp tục', deny: 'Dừng', always: false, timeout: 300000 });
     if (a !== 'once' && a !== 'always') run.end('nothing', 'Bạn chưa đồng ý');
@@ -108,9 +108,9 @@ const DO = {
   },
   phonemedia: (s, env, run) => thePhone(env).media.act(s.what, {}, phoneOf(s, env, run)),
   toggle: (s, env, run) => thePhone(env).toggles.set(s.name, s.on, phoneOf(s, env, run)),
-  home: (_s, env) => (env.control || fail('Tính năng này không có trong TwinDesk hiện tại')).kvm.home(),
+  home: (_s, env) => (env.control || fail('Tính năng này không có trong Liguni Link hiện tại')).kvm.home(),
   async setting(s, env) {
-    const r = await (env.control || fail('Tính năng này không có trong TwinDesk hiện tại')).set(s.path, s.value);
+    const r = await (env.control || fail('Tính năng này không có trong Liguni Link hiện tại')).set(s.path, s.value);
     if (!r.ok) fail(r.why || 'Không thực hiện được');
   },
   web,

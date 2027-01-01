@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // An automation as data: checked and cleaned (from the editor, the disk or somebody's file, all the same way), described
 // in words, what is missing, what in it deserves a second look, values put into text, and import and export. No I/O.
 //

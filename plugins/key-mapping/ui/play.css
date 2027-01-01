@@ -1,4 +1,4 @@
-/* TwinDesk plugins. GPL-3.0, see LICENSE. The keys over the picture while a scheme is on (ui/play.js). */
+/* Liguni Link plugins. GPL-3.0, see LICENSE. The keys over the picture while a scheme is on (ui/play.js). */
 .tdkm-keys { position: fixed; pointer-events: none; }
 .tdkm-keys[hidden] { display: none; }
 .tdkm-keys span {

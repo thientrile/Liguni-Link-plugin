@@ -2,11 +2,11 @@
 
 **Chơi game điện thoại bằng bàn phím, chuột hoặc tay cầm.**
 
-![Trình chỉnh sửa với bố cục bắn súng trên hình minh họa](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/editor.png)
+![Trình chỉnh sửa với bố cục bắn súng trên hình minh họa](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/key-mapping/editor.png)
 
 ## Cài đặt
 
-Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt và khởi động lại TwinDesk.
+Trong Liguni Link 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt và khởi động lại Liguni Link.
 
 ## Dùng trong cửa sổ điện thoại
 
@@ -16,8 +16,8 @@ Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đ
 
 Phím `` ` `` (bên trái phím 1) chuyển giữa chơi và nhập văn bản. Có thể đổi trong Máy ảnh và điều khiển › Tay cầm.
 
-![Bắt đầu bố cục cho ứng dụng mới](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/start.png)
-![Khi chơi, phím hiện trên hình ảnh điện thoại](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/playing.png)
+![Bắt đầu bố cục cho ứng dụng mới](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/key-mapping/start.png)
+![Khi chơi, phím hiện trên hình ảnh điện thoại](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/key-mapping/playing.png)
 
 ## Điều khiển và chia sẻ
 
@@ -33,4 +33,4 @@ Tệp bố cục là JSON với `"format": "twindesk-keymap", "version": 1`. V�
 
 ## Kiểm thử
 
-`node test/play.js`, `APP=<TwinDesk checkout> node test/model.js`, `APP=<TwinDesk checkout> <electron> test/editor-window.js [windows|linux|mac]`
+`node test/play.js`, `APP=<Liguni Link checkout> node test/model.js`, `APP=<Liguni Link checkout> <electron> test/editor-window.js [windows|linux|mac]`

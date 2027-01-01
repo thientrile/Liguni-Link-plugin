@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Finding devices: LocalSend's multicast announcement and its answers, and, only when the person presses Search, asking
 // every address of the local networks. There is no timer that looks for devices.
 //   new Discovery({udp, me(announce), seen(device), answers(), log})

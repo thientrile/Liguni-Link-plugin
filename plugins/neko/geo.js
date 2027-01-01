@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // Screens and edges: where the pointer leaves one computer's desktop and where it comes in on the next one,
 // and the route the cat takes through the computers it has learned.
 'use strict';

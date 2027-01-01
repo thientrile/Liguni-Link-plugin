@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Running an entry: what it still needs is asked for one thing at a time, then, for what sends, calls or can't be
 // undone, whether to go on. The window only says which entry, which of its ops and what was answered; all of it is
 // checked again here.

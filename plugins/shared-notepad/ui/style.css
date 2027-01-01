@@ -1,4 +1,4 @@
-/* Shared notepad. GPL-3.0, see LICENSE. TwinDesk's own colours and controls. */
+/* Shared notepad. GPL-3.0, see LICENSE. Liguni Link's own colours and controls. */
 :root{
   --acc:#0a84ff;--bg:#f2f2f5;--card:#fff;--ctl:#fff;--fg:#1d1d1f;--mut:#64646a;--line:rgba(0,0,0,.14);
   --good:#1f7a35;--warn:#8a5300;--bad:#c9252d;--badFill:#c9252d;
@@ -156,9 +156,9 @@ button.file:disabled{cursor:default;border-style:dashed;border-color:var(--line)
   *{animation:none!important;transition:none!important}
 }
 
-/* on TwinDesk's own background, in its colours (app.js, theme) */
+/* on Liguni Link's own background, in its colours (app.js, theme) */
 .dressed,.dressed body{background:transparent}
-/* as TwinDesk's own tabs: in line with the heading over it, and its cards, buttons, fields and lists */
+/* as Liguni Link's own tabs: in line with the heading over it, and its cards, buttons, fields and lists */
 .dressed #app{padding:0 2px 12px 0;gap:20px}
 .dressed :is(#edwrap,#empty,.tools,#toast,#find){background:var(--card-bg);border:var(--card-border);border-radius:var(--card-r);box-shadow:var(--card-sh)}
 .dressed #edwrap:focus-within{border-color:var(--acc)}
@@ -169,7 +169,7 @@ button.file:disabled{cursor:default;border-style:dashed;border-color:var(--line)
 .dressed #sort{background:var(--sel-bg);border:var(--sel-border);border-radius:var(--sel-r);box-shadow:var(--sel-sh);color:var(--sel-fg)}
 /* the list the system draws takes solid colours only */
 .dressed #sort option{background-color:var(--opt-bg);color:var(--opt-fg)}
-/* what lies over the page isn't see-through, whatever TwinDesk's cards are */
+/* what lies over the page isn't see-through, whatever Liguni Link's cards are */
 .dressed #viewer{background:var(--opt-bg)}
 .dressed #dropHere{background:color-mix(in srgb,var(--opt-bg) 82%,transparent)}
 

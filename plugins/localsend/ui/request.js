@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Who wants to send what, with a tick at each file. Everything another device said is only ever text here. Decline has
 // the focus, and Accept waits a moment: a key pressed for whatever was there before accepts nothing.
 'use strict';

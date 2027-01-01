@@ -1,7 +1,7 @@
 // Shared notepad's pictures and files. GPL-3.0, see LICENSE.
 // A note lists its files as {sha, name, size}. The bytes are kept once in <data>/files/<SHA-256>, whichever notes list
 // them. A computer that has a note but not its file asks the others for it, one file at a time (ctx.peer.sendFile, in a
-// TwinDesk that has it). A file no note lists any more is deleted a while later, so that Undo can bring it back.
+// Liguni Link that has it). A file no note lists any more is deleted a while later, so that Undo can bring it back.
 'use strict';
 
 const fs = require('fs');
@@ -88,7 +88,7 @@ exports.open = (ctx, { refresh, list, sharing, mayHave }) => {
   const alive = (t, u) => { if (u.timer) u.timer(); u.timer = ctx.after(UPLOAD_MS, () => drop(t)); };
 
   function up(a) {
-    if (!can) throw new Error('Hãy cập nhật TwinDesk để dùng ảnh và tệp.');
+    if (!can) throw new Error('Hãy cập nhật Liguni Link để dùng ảnh và tệp.');
     if (!Number.isSafeInteger(a.size) || a.size < 0) throw new Error('Không thể thêm mục này.');
     if (a.size > MAX_FILE) throw new Error('Tệp quá lớn. Giới hạn là 100 MB.');
     if (ups.size >= 4) throw new Error('Hãy chờ các tệp đang được thêm.');

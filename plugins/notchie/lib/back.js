@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What is behind Notchie. Windows 11 draws its Mica and Acrylic only on a whole window: so an empty one stands behind Notchie's,
 // just as big as its shape, and the system does the rest. For Liquid glass, one small look at the screen where it is, when asked.
 'use strict';

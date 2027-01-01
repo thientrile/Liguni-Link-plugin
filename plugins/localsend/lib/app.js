@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The plugin itself: what is on and when, the devices, the favourites, the transfers and its page.
 // On the network only while there's a reason: receiving is on, the page can be seen, or files are shared by link.
 //   start(ctx, net)   net: where it listens (the tests' is this computer alone)
@@ -59,7 +59,7 @@ function start(ctx, net = NET) {
   let settings = ctx.settings();
   let off = false; // the plugin stopped
 
-  const name = () => Proto.line(settings.name, 40) || Proto.line(ctx.system.name(), 40) || 'TwinDesk';
+  const name = () => Proto.line(settings.name, 40) || Proto.line(ctx.system.name(), 40) || 'Liguni Link';
   const hello = () => ({
     alias: name(), version: Proto.VERSION, deviceModel: { win: 'Windows', mac: 'macOS', linux: 'Linux' }[ctx.system.os] || null, deviceType: 'desktop',
     fingerprint: identity().fp, port: up ? up.port : settings.port, protocol: 'https', download: !!share,
@@ -495,16 +495,16 @@ function start(ctx, net = NET) {
     }
 
     const where = up && up.port ? `${net.udp.nets().map((n) => n.address).slice(0, 3).join(', ') || 'Chưa có mạng'}, cổng ${up.port}` : '';
-    const wall = { win: 'cho phép TwinDesk qua Tường lửa Windows trên mạng riêng', mac: 'cho phép kết nối đến TwinDesk trong Cài đặt hệ thống › Mạng › Tường lửa', linux: 'mở các cổng trong tường lửa' }[ctx.system.os];
+    const wall = { win: 'cho phép Liguni Link qua Tường lửa Windows trên mạng riêng', mac: 'cho phép kết nối đến Liguni Link trong Cài đặt hệ thống › Mạng › Tường lửa', linux: 'mở các cổng trong tường lửa' }[ctx.system.os];
     out.push({
       title: 'Nhận', note: problem ? { kind: 'warn', text: problem } : note ? { kind: '', text: note } : null,
       rows: [
         { setting: 'receive' },
-        { label: 'Lưu vào', hint: folder(), buttons: [...(ctx.open ? [{ label: 'Mở', op: 'folderOpen' }] : []), { label: 'Chọn', op: 'folder' }, ...(st.folder ? [{ label: 'Dùng thư mục của TwinDesk', op: 'folderOwn' }] : [])] },
+        { label: 'Lưu vào', hint: folder(), buttons: [...(ctx.open ? [{ label: 'Mở', op: 'folderOpen' }] : []), { label: 'Chọn', op: 'folder' }, ...(st.folder ? [{ label: 'Dùng thư mục của Liguni Link', op: 'folderOwn' }] : [])] },
         { label: 'PIN', hint: 'Thiết bị khác phải nhập mã trước khi gửi. Để trống nếu không cần mã.', input: { op: 'setPin', value: pin, placeholder: 'Không có', max: 20 } },
         { setting: 'name' }, { setting: 'port' },
         ...(where ? [{ label: 'Máy tính này', hint: settings.receive ? '' : 'Thiết bị khác có thể thấy máy này khi trang đang mở, nhưng chưa thể gửi tới đây.', value: where }] : []),
-        { label: 'Thiết bị khác không tìm thấy máy này?', hint: `Tường lửa có thể chặn kết nối. Hãy ${wall}, mở cổng TCP ${up && up.port ? up.port : settings.port} và cổng UDP 53317. TwinDesk không tự thay đổi tường lửa. Mạng khách và một số mạng công cộng không cho thiết bị thấy nhau.` },
+        { label: 'Thiết bị khác không tìm thấy máy này?', hint: `Tường lửa có thể chặn kết nối. Hãy ${wall}, mở cổng TCP ${up && up.port ? up.port : settings.port} và cổng UDP 53317. Liguni Link không tự thay đổi tường lửa. Mạng khách và một số mạng công cộng không cho thiết bị thấy nhau.` },
       ],
     });
     note = '';

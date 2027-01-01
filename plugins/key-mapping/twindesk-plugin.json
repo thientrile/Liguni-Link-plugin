@@ -1,11 +1,11 @@
 {
   "id": "key-mapping",
   "name": "Gán phím",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Chơi game điện thoại bằng bàn phím, chuột hoặc tay cầm. Đặt các nút điều khiển trên màn hình điện thoại và lưu bố cục cho từng trò chơi. Chỉ đọc thao tác nhập trong cửa sổ điện thoại.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/key-mapping",
   "engines": { "api": 1, "twindesk": ">=3.4.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",

@@ -1,4 +1,4 @@
-/* TwinDesk plugins, Command palette. GPL-3.0, see LICENSE. TwinDesk's own colours, Simple and Glass. */
+/* Liguni Link plugins, Command palette. GPL-3.0, see LICENSE. Liguni Link's own colours, Simple and Glass. */
 :root {
   --accent: #0a84ff; --base: #f2f2f5; --back: var(--base); --pane: #fff; --line: rgba(0, 0, 0, 0.1); --text: #1d1d1f; --muted: #64646a;
   --bad: #c9252d; --control: #fff; --control-line: rgba(0, 0, 0, 0.16); --sel: var(--accent); --sel-text: #fff; --sel-muted: rgba(255, 255, 255, 0.85); --rim: none;

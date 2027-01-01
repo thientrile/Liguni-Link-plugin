@@ -36,7 +36,7 @@ class Phones {
       if (!isPhone(ctx.peer.devices().find((d) => d.id === from))) throw new Error('unknown');
       return this.page(obj(a), from);
     });
-    if (ctx.phonePage) { // it may be used there: TwinDesk has seen to that
+    if (ctx.phonePage) { // it may be used there: Liguni Link has seen to that
       ctx.phonePage.handle('page', (a, from) => { a = obj(a); if (!PAGE.has(a.op)) throw new Error('unknown'); return this.page(a, from); });
       ctx.phonePage.state((from) => (this.off ? null : this.view(null, from)));
     }

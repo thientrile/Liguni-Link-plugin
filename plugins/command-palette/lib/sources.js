@@ -1,6 +1,6 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // What the palette finds. Each source is asked when the palette opens and forgotten when it closes; one that fails or is
-// switched off in TwinDesk only leaves out its own entries.
+// switched off in Liguni Link only leaves out its own entries.
 //
 //   SOURCES  [{id, label, setting, kinds, later, load(x)}]   later: it asks a phone, and only once something is typed
 //            load → entries, or {entries, why} when a part of it failed. x: {ctx, used, close}
@@ -97,7 +97,7 @@ function fileEntry(ctx, f, what) {
 
 // ---- what plays on a phone ----
 
-// Its buttons only: asking what plays would leave the phone telling it from then on. With media controls off in TwinDesk, that is said when one is pressed.
+// Its buttons only: asking what plays would leave the phone telling it from then on. With media controls off in Liguni Link, that is said when one is pressed.
 function playing({ ctx }) {
   return phones(ctx).flatMap((d) => {
     const on = d.name || 'điện thoại';
@@ -111,7 +111,7 @@ function playing({ ctx }) {
 function devices({ ctx }) {
   const out = [];
   const { mesh } = ctx.system;
-  const page = { label: 'Mở trang thiết bị trong TwinDesk', after: true, run: () => ctx.control.pages.open('overview') };
+  const page = { label: 'Mở trang thiết bị trong Liguni Link', after: true, run: () => ctx.control.pages.open('overview') };
   for (const d of ctx.control.devices.list()) {
     const name = d.name || 'Thiết bị';
     const one = [];
@@ -159,7 +159,7 @@ function layouts({ ctx, used }) {
   return out;
 }
 
-// ---- TwinDesk's settings and pages ----
+// ---- Liguni Link's settings and pages ----
 
 const PAGE = { kvm: 'cursor', keys: 'keyboard', clipboard: 'clipboard', audio: 'audio', notifs: 'notifications', files: 'files', rezume: 'rezume', phone: 'mirror', net: 'connection' };
 const LABELS = {
@@ -172,8 +172,8 @@ const labelOf = (p, v) => (typeof v === 'boolean' ? (v ? 'Bật' : 'Tắt') : (L
 function settings({ ctx }) {
   const pages = ctx.control.pages.list();
   const known = new Set(pages.map((p) => p.id));
-  const open = (id) => ({ label: 'Mở trong TwinDesk', after: true, run: () => ctx.control.pages.open(id) });
-  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Trang', k: `${p.id} open page twindesk`, ic: 'page', ops: [open(p.id)] }));
+  const open = (id) => ({ label: 'Mở trong Liguni Link', after: true, run: () => ctx.control.pages.open(id) });
+  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Trang', k: `${p.id} open page liguni link twindesk`, ic: 'page', ops: [open(p.id)] }));
   for (const x of ctx.control.list()) {
     const change = async (v) => { const r = await ctx.control.set(x.path, v); if (!r.ok) throw new Error(r.why); return { stay: true, v: labelOf(x.path, r.value), note: `${x.label}: ${labelOf(x.path, r.value)}` }; };
     const group = x.path.split('.')[0];
@@ -182,8 +182,8 @@ function settings({ ctx }) {
     if (x.type === 'switch') {
       op.label = 'Bật hoặc tắt';
       op.run = () => change(!ctx.control.get(x.path));
-      if (x.offOnly && !x.value) off = 'Bạn có thể bật mục này trong TwinDesk';
-      else if (x.offOnly) op.ask = () => (ctx.control.get(x.path) ? { title: `Tắt ${x.label}?`, text: 'Chỉ có thể bật lại trong TwinDesk.', yes: 'Tắt', danger: true } : null);
+      if (x.offOnly && !x.value) off = 'Bạn có thể bật mục này trong Liguni Link';
+      else if (x.offOnly) op.ask = () => (ctx.control.get(x.path) ? { title: `Tắt ${x.label}?`, text: 'Chỉ có thể bật lại trong Liguni Link.', yes: 'Tắt', danger: true } : null);
     } else {
       op.fields = [x.type === 'select' ? { key: 'v', type: 'choice', label: x.label, options: x.options.map((o) => ({ value: o, label: labelOf(x.path, o) })) }
         : x.type === 'number' ? { key: 'v', type: 'number', label: x.label, min: x.min, max: x.max, value: String(x.value) }

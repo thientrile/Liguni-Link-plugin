@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What it costs: its own process, seen on the screen (percent of one processor core, some 40 s). electron test/cost.js
 'use strict';
 

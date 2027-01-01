@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // "Choose from a list": the question and a button for each choice. Arrows move, Escape closes.
 'use strict';
 

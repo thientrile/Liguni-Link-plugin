@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Its logic, without a window. Run: node --test test/
 'use strict';
 
@@ -59,6 +59,80 @@ test('set very wide on a narrow display, its window stays on it', () => {
 });
 
 const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWINDESK_APP/.test(e.message)) throw e; return null; } })();
+test('a routed phone popup is claimed once, with no second popup from the raw event', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
+  const callbacks = {}, shown = [], unread = [];
+  let seen = true;
+  const display = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
+  const win = { on: (name, f) => { callbacks[name] = f; return () => {}; }, send: (m) => { if (m.t === 'pop') shown.push(m.pop); if (m.t === 'unread') unread.push(m.pop.id); }, close() {}, visible: () => seen, show() {}, hide() {}, shape: () => true, place() {}, keyboard() {} };
+  const w = twin.setup({ windows: () => ({ open: () => win, displays: async () => [display], stop() {} }) });
+  const now = Date.now;
+  const note = { id: 'a', device: 'phone1', app: 'chat', appName: 'Chat', title: 'Hello', text: 'From the phone', body: 'From the phone' };
+  try {
+    assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
+    await twin.tick(200);
+    const routed = fs.readFileSync(path.join(twin.APP, 'shared/plugin-services.js'), 'utf8').includes("'notification.popup'");
+    assert.strictEqual(w.notifs.listenerCount('notchie:popup'), routed ? 1 : 0);
+    assert.strictEqual(w.notificationPopup(note), false, 'the fallback can show while Notchie is starting');
+    Date.now = () => now() + 5000;
+    callbacks.message({ t: 'ready' });
+    assert.strictEqual(w.notice(note), routed);
+    await twin.tick(200);
+    assert.deepStrictEqual(shown.filter((p) => p.kind === 'notify').map((p) => p.id), ['a']);
+    w.full(true);
+    assert.strictEqual(w.notice({ ...note, id: 'b' }), false, 'hidden behind a full screen: the system shows it');
+    await twin.tick(200);
+    if (routed) {
+      assert.deepStrictEqual(unread, ['b'], 'shown by the system it still counts as unread; shown here it is not marked twice');
+      assert.deepStrictEqual(shown.filter((p) => p.kind === 'notify').map((p) => p.id), ['a']);
+    }
+    w.notice({ ...note, id: 'hidden' }); w.notifs.history.shift();
+    await twin.tick(200);
+    if (routed) assert.deepStrictEqual(unread, ['b'], 'an app set to Hide is not told of');
+    w.full(false);
+    assert.strictEqual(w.notificationPopup(note), routed);
+    seen = false;
+    assert.strictEqual(w.notificationPopup(note), false, 'put away behind a question of Liguni Link');
+    seen = true;
+    if (routed) {
+      // As many as can wait their turn on its page; the next go to the system until the page says there is room.
+      callbacks.message({ t: 'ready' });
+      assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((n) => w.notificationPopup({ ...note, id: `q${n}` })), [true, true, true, true, true, true, false]);
+      callbacks.message({ t: 'line', n: 6, heard: 6 });
+      assert.strictEqual(w.notificationPopup(note), false, 'all heard, all still waiting');
+      callbacks.message({ t: 'line', n: 5, heard: 6 });
+      unread.length = 0;
+      assert.deepStrictEqual([w.notice({ ...note, id: 'c' }), w.notice({ ...note, id: 'c', title: 'Hello again' })], [true, false], 'the same one changed: claimed, then left to the system');
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['c'], 'the one the system showed is unread');
+      // The other way round: no room for the first, and room again by the next. Liguni Link may tell of either event first.
+      const both = (o, popupFirst) => { const x = { ...note, ...o }; if (!popupFirst) return w.notice(x); const ok = w.notificationPopup(x); w.notice(x, false); return ok; };
+      for (const popupFirst of [false, true]) {
+        const id = `d${popupFirst}`; unread.length = shown.length = 0;
+        callbacks.message({ t: 'ready' });
+        callbacks.message({ t: 'line', n: 6, heard: 0 });
+        assert.strictEqual(both({ id, title: 'One' }, popupFirst), false);
+        callbacks.message({ t: 'line', n: 5, heard: 0 });
+        assert.strictEqual(both({ id, title: 'Two' }, popupFirst), true);
+        await twin.tick(200);
+        assert.deepStrictEqual([shown.filter((p) => p.id === id).map((p) => p.title), unread], [['Two'], []], 'the newer one is unread already: the older is not told of after it');
+      }
+      // Its window made again before it was told: what the old one claimed is unread in the new one.
+      unread.length = 0;
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'e' }), true); callbacks.message({ t: 'ready' });
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['e'], 'claimed by a window that is gone');
+      // And a newer one claimed by the new window still comes before the older one.
+      unread.length = 0;
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'g' }), true);
+      callbacks.message({ t: 'line', n: 6, heard: 1 }); assert.strictEqual(w.notice({ ...note, id: 'f', title: 'One' }), false);
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'f', title: 'Two' }), true);
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['g'], 'the order holds over a new window');
+    }
+    callbacks.message({ t: 'tuck', on: true });
+    assert.strictEqual(w.notificationPopup(note), false);
+  } finally { Date.now = now; w.done(); }
+});
 test('its window is sized again only when the closed shape needs another size', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
   const placed = [], d = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
   const win = { send: () => true, on: () => () => {}, close() {}, show() {}, hide() {}, shape: () => true, place: (p) => placed.push(p), keyboard() {} };
@@ -286,7 +360,7 @@ test('Wayland: Hyprland in Lua and before it, larger text, and a window no bigge
   const { Wayland } = require('../lib/wayland.js'), G = require('../lib/geo.js');
   // As in TwinDesk #871: a display at scale 1, text at 1.3636, Notchie at the top middle.
   const display = { x: 0, y: 1105, width: 1920, height: 1080 }, full = { x: 707, y: 1105, width: 506, height: 375, place: 'top', dpr: 1.3636, display };
-  const hypr = (answer, scale = 1) => { const did = [], w = new Wayland({ platform: 'linux', pid: 7, env: { WAYLAND_DISPLAY: 'w', HYPRLAND_INSTANCE_SIGNATURE: 'x' }, exec: async (file, args) => { did.push(args); return args[0] === 'clients' ? JSON.stringify([{ pid: 7, title: 'TwinDesk', address: '0x1' }, { pid: 7, title: 'Notchie', address: '0xa' }]) : args[0] === 'monitors' ? JSON.stringify([{ ...display, scale, transform: 0 }]) : answer(args); } }); return [w, did]; };
+  const hypr = (answer, scale = 1) => { const did = [], w = new Wayland({ platform: 'linux', pid: 7, env: { WAYLAND_DISPLAY: 'w', HYPRLAND_INSTANCE_SIGNATURE: 'x' }, exec: async (file, args) => { did.push(args); return args[0] === 'clients' ? JSON.stringify([{ pid: 7, title: 'Liguni Link', address: '0x1' }, { pid: 7, title: 'Notchie', address: '0xa' }]) : args[0] === 'monitors' ? JSON.stringify([{ ...display, scale, transform: 0 }]) : answer(args); } }); return [w, did]; };
   const idle = async (w) => { for (let i = 0; i < 50 && (w.busy || w.next); i++) await new Promise((ok) => { setTimeout(ok, 2); }); };
   const [w, did] = hypr((a) => (a[0] === 'eval' ? 'ok\n' : 'error')); w.put(full); await idle(w);
   let lua = did.at(-1)[1];

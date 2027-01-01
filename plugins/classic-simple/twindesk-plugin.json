@@ -1,11 +1,11 @@
 {
   "id": "classic-simple",
   "name": "Đơn giản cổ điển",
-  "version": "1.0.1",
-  "description": "Giao diện phẳng của TwinDesk trước khi thiết kế lại, với các thẻ đơn giản, ô màu và nền đồng màu. Có chế độ sáng và tối.",
+  "version": "1.0.2",
+  "description": "Giao diện phẳng của Liguni Link trước khi thiết kế lại, với các thẻ đơn giản, ô màu và nền đồng màu. Có chế độ sáng và tối.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-simple",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/classic-simple",
   "engines": {
     "api": 1,
     "twindesk": ">=3.5.0"

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Puts what arrives in its folder: written to a part file first, then given a free name in one step, never over a file
 // and never through a link. A folder that's sent gets a new folder of its own, so nothing lands in one that was there.
 'use strict';

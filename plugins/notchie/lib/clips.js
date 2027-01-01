@@ -1,5 +1,5 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// What was copied, while Keep what I copy is on: in memory only, gone with TwinDesk, after a day or when it's cleared.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// What was copied, while Keep what I copy is on: in memory only, gone with Liguni Link, after a day or when it's cleared.
 'use strict';
 
 const KEEP = 50, MAX = 100000, DAY = 86400000;

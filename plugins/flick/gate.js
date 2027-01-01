@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // The gate each scene comes through: a tunnel that opens in the edge, half on this screen and half on the other device's, in rings
 // of the scene's own colours, with another place inside it and small worlds floating round it. Held, it turns and breathes; once
 // the file is through, it bursts into thin rings that run over the screen.

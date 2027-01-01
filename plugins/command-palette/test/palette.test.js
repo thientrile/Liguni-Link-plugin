@@ -1,6 +1,6 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Finding and ranking, the sum, running an entry step by step, sources that are off or fail, what is kept and what is
-// let go. Run: TWINDESK_APP=<a TwinDesk checkout> node plugins/command-palette/test/palette.test.js
+// let go. Run: TWINDESK_APP=<a Liguni Link checkout> node plugins/command-palette/test/palette.test.js
 'use strict';
 
 const assert = require('assert');
@@ -113,6 +113,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'clip', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
   assert.deepStrictEqual(got.failed, []);
   assert.ok(![...got.values()].some((e) => e.t === 'Terminal' && e.kind === 'page'), 'a module that is off has no page');
+  for (const q of ['#liguni link', '#twindesk']) assert.ok(S.find([...got.values()].map(S.prep), q, {}).length, `${q}: the app’s pages, by its old name too`);
   assert.ok(!/550 ?0100.*function|"run"/.test(JSON.stringify([...got.values()])), 'the window gets text only');
   assert.ok(!got.size || JSON.stringify([...got.values()]).length < 400000);
 

@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What its settings page shows (ui/settings.html), as data: [{id, title, cards: [{title, note, rows}]}]. A row is one of its
 // settings as the control that changes it, or a control of its own: {label, hint, kind, op, args, value, …}.
 'use strict';

@@ -148,7 +148,7 @@ const { tmp, wait, until, put, all, computer, link, body } = require('./mesh.js'
   await until('scan over', () => !a2.sum().scan); await wait(100); assert.strictEqual(a2.sum().songs, before.length);
   await a2.lib('removeFolder', root); await until('none of its own', () => a2.sum().folders.length === 0 && a2.sum().songs < before.length);
   await assert.rejects(a2.lib('forget'), /./).catch(() => {}); await a2.lib('forget', 'b'); await until('forgotten', () => a2.sum().songs === 0);
-  assert.throws(() => require('../main.js').activate({ ...a.ctx, stream: undefined }), /TwinDesk mới hơn/);
+  assert.throws(() => require('../main.js').activate({ ...a.ctx, stream: undefined }), /Liguni Link mới hơn/);
   await a2.stop(); await b.stop();
   assert.ok(![...a.logs, ...a2.logs, ...b.logs].some((x) => /stopped:|TypeError|undefined/.test(x)), [...a.logs, ...a2.logs, ...b.logs].join('\n'));
   fs.rmSync(tmp, { recursive: true, force: true });

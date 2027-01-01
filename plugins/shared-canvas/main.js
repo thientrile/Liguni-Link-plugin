@@ -1,6 +1,6 @@
 // Shared canvas. GPL-3.0, see LICENSE.
 // A whiteboard shared by the computers that have this plugin on, and by the phones connected to them (their page is ui/ too,
-// shown by TwinDesk's app). The page reaches this file only through the ops below. boards.js keeps the boards and settles two
+// shown by Liguni Link's app). The page reaches this file only through the ops below. boards.js keeps the boards and settles two
 // changes of the same thing; ui/engine.js draws them by hand, from Excalidraw's own sources.
 'use strict';
 
@@ -189,7 +189,7 @@ exports.activate = (ctx) => {
     outs.delete('x');
     const b = Buffer.concat(had);
     if (a.to === 'copy') {
-      if (!ctx.clipboard) throw new Error('Bảng tạm TwinDesk không có sẵn ở đây. Hãy lưu ảnh.');
+      if (!ctx.clipboard) throw new Error('Bảng tạm Liguni Link không có sẵn ở đây. Hãy lưu ảnh.');
       const { clipboard, nativeImage } = require('electron'), img = nativeImage.createFromBuffer(b);
       if (img.isEmpty()) throw new Error('Không tạo được ảnh.');
       clipboard.writeImage(img);
@@ -204,14 +204,14 @@ exports.activate = (ctx) => {
     if (ctx.open) try { await ctx.open(folder); } catch (e) { ctx.log(`Couldn't open the folder: ${e.message}`); }
     return { file };
   });
-  // A picture of this computer's screen, once the person allowed it: TwinDesk asks, not this plugin.
+  // A picture of this computer's screen, once the person allowed it: Liguni Link asks, not this plugin.
   ctx.handle('screen', async () => {
-    if (!ctx.screen) throw new Error('Cần TwinDesk 3.5 trở lên.');
+    if (!ctx.screen) throw new Error('Cần Liguni Link 3.5 trở lên.');
     const p = await ctx.screen.capture({ why: 'Để thêm ảnh chụp màn hình của bạn lên bảng', format: 'jpeg', quality: 88, maxSide: 2400, maxBytes: 4 * 1024 * 1024 });
     return { id: store.addFile(p.data), width: p.width, height: p.height };
   });
 
-  // ---- the page on a phone (TwinDesk 3.5.2): the same ops, and nothing else ----
+  // ---- the page on a phone (Liguni Link 3.5.2): the same ops, and nothing else ----
   if (ctx.phonePage) {
     for (const [op, fn] of Object.entries(ops)) ctx.phonePage.handle(op, (a) => fn(obj(a)));
     ctx.phonePage.state(() => state(true));

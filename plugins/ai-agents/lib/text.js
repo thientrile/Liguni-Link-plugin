@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: text and paths that come from outside. No state, no I/O but looking at a file that is to be sent.
 'use strict';
 
@@ -79,7 +79,7 @@ const fold = (p) => p.normalize('NFC').toLowerCase();
 const inPhone = (p, folders) => folders.some((f) => f === '' || fold(p) === fold(f) || fold(p).startsWith(`${fold(f)}/`));
 
 const within = (dir, p) => { const r = path.relative(dir, p); return !!r && r !== '..' && !r.startsWith(`..${path.sep}`) && !path.isAbsolute(r) ? r : ''; };
-const OUTSIDE = 'That file isn’t in a folder this agent may send from. The person can add the folder in TwinDesk, AI agents.';
+const OUTSIDE = 'That file isn’t in a folder this agent may send from. The person can add the folder in Liguni Link, AI agents.';
 
 // Where a local path may not point whatever the folders: other computers, devices, a file's hidden streams.
 function localPath(v) {

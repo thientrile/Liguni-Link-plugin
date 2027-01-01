@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The schemes on this computer: one readable file each in <plugin data>/schemes, so they can be copied, shared and put
 // there by hand; and which one each app uses (chosen.json). A file that isn't a scheme is left alone and not listed.
 'use strict';

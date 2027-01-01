@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// The command with TwinDesk running: the plugin in TwinDesk's real plugin host and services, over made-up devices; the
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// The command with Liguni Link running: the plugin in Liguni Link's real plugin host and services, over made-up devices; the
 // command as its own program over the real pipe. node test/online.js
 'use strict';
 
@@ -43,7 +43,7 @@ const talk = (address, say) => new Promise((resolve) => {
   T.added(p);
   const pc = { id: 'pc2', name: 'Work PC', os: 'win' };
   const a = T.app(p, { system: 'win', up: [pc], state: { paired: { macId: 'pc2', macName: 'Work PC', os: 'win', token: 'SECRETTOKEN' }, guests: [{ id: 'ph', name: 'Pi\u001b[31mxel', os: 'android' }], pcScreen: { mode: 'off' } },
-    plugins: () => ({ list: () => [{ id: 'twindesk-cli', name: 'TwinDesk CLI', version: '1.0.0', on: true, running: true }], set: (id, on) => { if (!on) setImmediate(() => a.host.stop(id)); return { ok: true }; } }),
+    plugins: () => ({ list: () => [{ id: 'twindesk-cli', name: 'Liguni CLI', version: '1.0.0', on: true, running: true }], set: (id, on) => { if (!on) setImmediate(() => a.host.stop(id)); return { ok: true }; } }),
     actions: ({ state, up, calls }) => ({ connectPhone: (id) => { calls.push(['connectPhone', id]); up.push({ id, name: 'Pixel', os: 'android' }); a.link.current = { deviceId: id, name: 'Pixel', os: 'android' }; }, setLayout: (s) => { calls.push(['setLayout', s]); a.settings.kvm.pcSide = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[s]; }, setPcScreenMode: (m) => { state.pcScreen.mode = m; } }) });
   await T.listening(p);
   const cli = (...x) => T.run(p, x);
@@ -60,7 +60,7 @@ const talk = (address, say) => new Promise((resolve) => {
   assert.strictEqual(a.settings.kvm.speed, 1.5);
   assert.deepStrictEqual(await js('settings', 'set', 'keys.hotkey', 'controlright'), { path: 'keys.hotkey', value: 'ControlRight', applies: 'now' });
   for (const [x, code, why] of [[['mouse', 'speed', '9'], 2, /0.25 to 3/], [['settings', 'set', 'clipboard.receive', 'on'], 1, /Only you/], [['settings', 'get', 'ui.token'], 1, /Không có cài đặt/], [['mouse', 'acceleration'], 1, /no setting for acceleration/], [['mouse', 'corners', 'on'], 1, /no setting for corners/],
-    [['nope'], 2, /Không có lệnh/], [['status', 'x'], 2, /Thừa đối số/], [['connect', 'zz'], 1, /Không có thiết bị/], [['kvm', 'to', 'Work PC'], 1, /nhiều thiết bị/], [['layout', 'reset'], 1, /nhiều thiết bị/], [['layout', 'set', 'Work PC', '--cell', '1,0'], 1, /no grid/], [['pair', 'new'], 1, /cửa sổ TwinDesk/]]) {
+    [['nope'], 2, /Không có lệnh/], [['status', 'x'], 2, /Thừa đối số/], [['connect', 'zz'], 1, /Không có thiết bị/], [['kvm', 'to', 'Work PC'], 1, /nhiều thiết bị/], [['layout', 'reset'], 1, /nhiều thiết bị/], [['layout', 'set', 'Work PC', '--cell', '1,0'], 1, /no grid/], [['pair', 'new'], 1, /cửa sổ Liguni Link/]]) {
     const r = await cli(...x);
     assert.strictEqual(r.code, code, `${x.join(' ')}: ${r.err}`);
     assert.match(r.err, why); assert.strictEqual(r.out, '', 'errors on stderr only');
@@ -162,12 +162,13 @@ const talk = (address, say) => new Promise((resolve) => {
     fs.writeFileSync(path.join(q.dir, 'link.json'), JSON.stringify({ address: at, key: 'c'.repeat(64), pid: 1 }));
     const r = await T.run(q, ['clipboard', 'set', 'private']);
     assert.strictEqual(r.code, 1);
-    assert.match(r.err, /không phải từ TwinDesk/);
+    assert.match(r.err, /không phải từ Liguni Link/);
     assert.ok(!heard.includes('private') && !heard.includes('cccc'));
     s.close();
   }
 
   // ---- it stops itself, and answers first ----
+  for (const name of ['Liguni CLI', 'TwinDesk CLI']) assert.match(await ok('plugins', 'on', name), /^Liguni CLI đã bật/, 'by its old name too');
   assert.match(await ok('plugins', 'off', 'twindesk-cli'), /đã tắt/);
   await T.wait(() => !fs.existsSync(path.join(p.dir, 'link.json')), 'the link gone');
   assert.strictEqual(await talk(address, () => {}), '', 'nobody listens');

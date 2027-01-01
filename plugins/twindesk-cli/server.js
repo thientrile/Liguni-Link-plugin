@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The app's end of the pipe: listens while the plugin is on and the command is set up, answers what CALLS lists and
 // nothing else. No timers of its own while nobody is connected.
 'use strict';
@@ -80,7 +80,7 @@ function serve(ctx, dir) {
 
   async function answer(m, s, offs) {
     if (Array.isArray(m.watch)) {
-      if (!ctx.can('events')) throw new Error('TwinDesk CLI wasn’t allowed Events');
+      if (!ctx.can('events')) throw new Error('Liguni CLI wasn’t allowed Events');
       if (offs.length) throw new Error('Already watching');
       for (const name of m.watch.slice(0, 40)) {
         // A terminal that stopped reading isn't kept fed.
@@ -91,7 +91,7 @@ function serve(ctx, dir) {
     }
     const c = table.get(m.call);
     if (!c) throw new Error('Not something it does');
-    if (!ctx.can(c[0])) throw new Error(`TwinDesk CLI wasn’t allowed ${c[0]}`);
+    if (!ctx.can(c[0])) throw new Error(`Liguni CLI wasn’t allowed ${c[0]}`);
     return c[1](...(Array.isArray(m.args) ? m.args.slice(0, 8) : []));
   }
 

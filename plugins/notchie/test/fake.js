@@ -1,5 +1,5 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// For the tests: the real plugin host and services of a TwinDesk checkout (TWINDESK_APP), with everything else made up: a
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// For the tests: the real plugin host and services of a Liguni Link checkout (TWINDESK_APP), with everything else made up: a
 // phone, another computer, a player, the sound and the files.
 'use strict';
 
@@ -10,7 +10,7 @@ const path = require('path');
 
 const near = [process.env.TWINDESK_APP, path.join(__dirname, '../../../../app-notchie'), path.join(__dirname, '../../../../TwinDesk')].filter(Boolean);
 const APP = near.find((d) => fs.existsSync(path.join(d, 'shared/plugin-computer.js')));
-if (!APP) throw new Error('Set TWINDESK_APP to a TwinDesk checkout, 3.4.2 or later');
+if (!APP) throw new Error('Set TWINDESK_APP to a Liguni Link checkout, 3.4.2 or later');
 const shared = (f) => require(path.join(APP, 'shared', f));
 const T = shared('protocol.js').T;
 const svg = (body) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 84">${body}</svg>`).toString('base64')}`;
@@ -46,7 +46,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
     if (cmd === 'deckMediaCtl') { w.did.push(['media', a.a, a.pos]); return {}; }
     return {};
   } });
-  shared('web/pcmedia.js').PcMedia.useHelper((cmd, a) => helper.request(cmd, a)); // as TwinDesk does on Windows
+  shared('web/pcmedia.js').PcMedia.useHelper((cmd, a) => helper.request(cmd, a)); // as Liguni Link does on Windows
   const settings = { kvm: {}, clipboard: {}, notifs: { receive: true }, audio: {}, files: {}, ui: {}, modules: { off: [] }, rezume: { on: true }, hub: { calls: true, messages: true, media: true, files: true } };
   const act = (n) => (...a) => { w.did.push([n, ...a]); return true; };
   const actions = { getState: () => ({}), notifReply: act('nreply'), rezumeDo: act('rezume'), openMonitor: act('openMonitor'), remoteScreen: act('remoteScreen'), selectPeer: act('selectPeer'), setActivePeer: act('setActivePeer'), sendFiles: act('sendFiles'), sendClipboard: act('sendClipboard') };
@@ -56,7 +56,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   const views = { openScreen: act('screen'), openApp: act('app'), openNotified: act('notified') };
   const deps = { settings, t: (s) => s, actions, helper, goTab: act('page'), discovery: { list: () => [] }, state: () => ({ rezume: { on: true, incoming: w.offer }, files: { transfers: queue.view } }),
     devctl: { byId: new Map([['phone1', { do: act('ctl'), remote: { can: { ring: true, lock: true }, qs: { volume: 0.4, wifi: true, bluetooth: true, data: true, hotspot: false, torch: false, dnd: false, rotate: true, saver: false, ringer: 'normal' } } }], ['pc2', { do: act('ctl2'), remote: { can: { ring: true, volume: true }, volume: 0.6, battery: 55, charging: true } }]]) },
-    notifs: w.notifs = { history: [], act: act('nact'), dismiss: (id) => { w.did.push(['ndismiss', id]); w.notifs.history = w.notifs.history.filter((x) => x.id !== id); return true; } }, hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
+    notifs: w.notifs = Object.assign(new EventEmitter(), { history: [], act: act('nact'), dismiss: (id) => { w.did.push(['ndismiss', id]); w.notifs.history = w.notifs.history.filter((x) => x.id !== id); return true; } }), hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
   const { PluginServices } = shared('plugin-services.js');
   const services = w.services = new PluginServices({
     system, net: () => host.net, log() {}, windows: () => windows(() => host), electron: { powerMonitor: new EventEmitter(), nativeImage: {}, globalShortcut: { isRegistered: () => false, register: () => true, unregister() {} } }, deps: () => deps,
@@ -84,10 +84,17 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
     store: { settings: () => w.settings, saveSettings: (_id, v) => { w.settings = v; }, secret: () => '', saveSecret() {} },
   });
   host.attach({ hub: { bus, peers: () => Object.entries(peers).map(([id, p]) => ({ id, ...p })) } });
-  // Somebody presses play here: Windows' helper says something changed, and TwinDesk reads it.
+  // Somebody presses play here: Windows' helper says something changed, and Liguni Link reads it.
   w.play = (x) => { w.playing = x; helper.emit('event', 'sys', { who: 'media' }); };
   w.phonePlay = (x) => { w.phonePlays = x; bus.emit(T.PHONE_MEDIA, { t: T.PHONE_MEDIA, ...x }, 'phone1'); };
-  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x, id: x.key || x.id }, 'phone1'); };
+  // offered: the person chose Notchie for Pop-ups, so a Liguni Link that can offers it first; true: Notchie took it.
+  w.notice = (x, offered = true) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x, id: x.key || x.id }, 'phone1'); return offered && w.notificationPopup({ id: x.id, device: 'phone1', app: x.app, appName: x.appName, title: x.title, text: x.body, reply: !!x.reply }); };
+  w.routed = () => w.notifs.listenerCount('notchie:popup') > 0;
+  w.notificationPopup = (notice) => {
+    let accepted = false;
+    w.notifs.emit('notchie:popup', notice, () => { accepted = true; });
+    return accepted;
+  };
   w.rezume = (o) => { w.offer = o; shared('rezume.js').heard.emit('offer', o); };
   w.full = (on) => helper.emit('event', 'sys', { who: 'fullscreen', on });
   w.inside = () => require(path.join(dir, 'plugins/notchie/main.js')).inside;

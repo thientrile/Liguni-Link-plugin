@@ -1,11 +1,11 @@
-// Two computers and a page, without TwinDesk: node test/canvas.js
+// Two computers and a page, without Liguni Link: node test/canvas.js
 'use strict';
 const assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const { Boards, element, newer } = require('../boards.js');
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const until = async (fn, what) => { for (let i = 0; i < 300; i++) { if (fn()) return; await wait(10); } throw new Error(`never: ${what}`); };
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'canvas-'));
-const MAX = 256 * 1024; // TwinDesk's own limit for a message
+const MAX = 256 * 1024; // Liguni Link's own limit for a message
 
 const net = new Map();
 function computer(id, os2 = 'win') {

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The ready-made ones. Added switched off, to be changed first where something of yours is missing.
 'use strict';
 

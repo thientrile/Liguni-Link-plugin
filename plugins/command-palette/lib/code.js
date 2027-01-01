@@ -1,5 +1,5 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
-// A one-time code in a notification's text, as TwinDesk finds it (its shared/otp.js): the digits, only next to a word
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
+// A one-time code in a notification's text, as Liguni Link finds it (its shared/otp.js): the digits, only next to a word
 // that says it's a code. otpOf(text) → '482913' or ''.
 'use strict';
 

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk (TwinDesk #497).
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk (TwinDesk #497).
 // Ping, the example plugin: asks the same plugin on each connected computer to answer, times the round trip, and
 // shows it on its page.
 'use strict';

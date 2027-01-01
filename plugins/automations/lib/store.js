@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The plugin's file: {v, paused, automations, vars, names, history}, in its own folder. Written a moment after a change,
 // beside the old one first, so a crash leaves one of the two. What messages say is never in it, only what ran and how
 // it went; variables are, as they are set.

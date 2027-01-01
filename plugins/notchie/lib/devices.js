@@ -1,5 +1,5 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// The Devices tab: the connected phones and computers, with what plays there and their volume. A phone tells TwinDesk; a
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// The Devices tab: the connected phones and computers, with what plays there and their volume. A phone tells Liguni Link; a
 // computer is asked by its own Notchie (peer), and only while the tab is open. This computer answers the others the same way.
 'use strict';
 
@@ -65,7 +65,7 @@ class Devices {
     else if (a === 'sleep') await ctx.control.devices.do(id, 'sleep');
     else if (a === 'share') { if (v === 'off') await ctx.control.share.stop(id); else await ctx.control.share.start({ mode: v === 'extend' ? 'extend' : 'mirror', device: id }); }
     else if (a === 'control') { if (await ctx.control.kvm.to(id) === false) return 'Hiện không thể dùng bàn phím và chuột trên thiết bị này'; }
-    else if (a === 'sharing') { const x = SHARING.includes(v.path) && await ctx.control.set(v.path, v.on === true); if (x && x.ok === false) return x.why || 'TwinDesk không chấp nhận thao tác'; }
+    else if (a === 'sharing') { const x = SHARING.includes(v.path) && await ctx.control.set(v.path, v.on === true); if (x && x.ok === false) return x.why || 'Liguni Link không chấp nhận thao tác'; }
     else if (a === 'disconnect') await ctx.control.disconnect(id);
     return '';
   }

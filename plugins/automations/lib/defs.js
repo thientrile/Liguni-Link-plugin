@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // What an automation can be made of: when (TRIGGERS), only if (CONDITIONS), do (STEPS). Each has its fields, which is all
 // the editor, the checks (model.js) and the review of an import know of it, so a new one is added here and in one place
 // that carries it out (hit() below, conditions.js, steps.js).
@@ -183,8 +183,8 @@ const STEPS = [
     type: 'toggle', group: 'Điện thoại', label: 'Bật hoặc tắt cài đặt điện thoại', risk: 'Thay đổi cài đặt điện thoại', fields: [PHONE,
       f('name', 'select', 'Cài đặt', { def: 'wifi', ...opts(['wifi', 'Wi-Fi'], ['bluetooth', 'Bluetooth'], ['data', 'Dữ liệu di động'], ['hotspot', 'Điểm phát sóng'], ['rotate', 'Tự động xoay'], ['saver', 'Tiết kiệm pin']) }), f('on', 'bool', 'Bật', { def: true })],
   },
-  { type: 'home', group: 'TwinDesk', label: 'Đưa chuột và bàn phím trở về đây', fields: [] },
-  { type: 'setting', group: 'TwinDesk', label: 'Đổi cài đặt TwinDesk', risk: 'Thay đổi cài đặt TwinDesk', fields: [f('path', 'setting', 'Cài đặt', need)] }, // and value
+  { type: 'home', group: 'Liguni Link', label: 'Đưa chuột và bàn phím trở về đây', fields: [] },
+  { type: 'setting', group: 'Liguni Link', label: 'Đổi cài đặt Liguni Link', risk: 'Thay đổi cài đặt Liguni Link', fields: [f('path', 'setting', 'Cài đặt', need)] }, // and value
   {
     type: 'web', group: 'Mở và gửi', label: 'Gửi yêu cầu tới địa chỉ web', risk: 'Kết nối tới một địa chỉ', hint: 'Phản hồi được lưu trong {answer}',
     fields: [f('url', 'url', 'Địa chỉ', { hint: 'Có thể chèn giá trị sau dấu ?', ...need }), f('method', 'select', 'Phương thức', { def: 'GET', ...opts(['GET', 'GET'], ['POST', 'POST']) }),

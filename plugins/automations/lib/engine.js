@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Runs the automations that are on. It listens only to the events they use, from the first that needs one to the last;
 // with all of them off there is no listener, no timer and no shortcut.
 //
@@ -293,7 +293,7 @@ class Engine {
   }
 
   dispose() {
-    this.stop(undefined, 'TwinDesk or the plugin was closed');
+    this.stop(undefined, 'Liguni Link or the plugin was closed');
     for (const h of this.heard.values()) h.stop();
     this.heard.clear();
     if (this.times) this.times.stop();

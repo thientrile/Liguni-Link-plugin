@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Files for any browser on the network (the protocol's download API): a link, a PIN and a page of its own, over plain
 // HTTP as the protocol says, because browsers refuse a self-signed certificate. It ends by itself.
 //   new Share({files, pin, gate, me(), changed()})   .page(req, res) → for http.createServer   .api(what, req, res, q, ip) → handled?

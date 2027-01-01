@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // How a command line is read, and the values of settings. node test/args.js
 'use strict';
 
@@ -19,7 +19,7 @@ assert.strictEqual(p('--version').name, 'version');
 assert.strictEqual(p('phone', 'ring', '-d', 'Pixel').opts.device, 'Pixel');
 for (const bad of [['nope'], ['__proto__'], ['constructor'], ['status', '--nope'], ['status', '--constructor'], ['status', '--json=1'], ['send', 'x', '--to'], ['send', 'x', '--to', '--json'], ['status', '--json', '--json'], ['status', '-x'], ['--device', 'x', 'phone'], ['status', '--device', 'x']])
   assert.throws(() => p(...bad), A.Usage, bad.join(' '));
-for (const n of Object.keys(A.COMMANDS)) { assert.ok(A.help(n).includes(`twindesk ${n}`)); assert.ok(n === 'completion' || n === 'help' || n === 'doctor' || C.RUN[n], n); }
+for (const n of Object.keys(A.COMMANDS)) { assert.ok(A.help(n).includes(`liguni ${n}`)); assert.ok(n === 'completion' || n === 'help' || n === 'doctor' || C.RUN[n], n); }
 assert.throws(() => A.help('__proto__'), A.Usage);
 
 const sw = { path: 'a.b', type: 'switch' }, num = { path: 'a.b', type: 'number', min: 0, max: 1 }, sel = { path: 'a.b', type: 'select', options: ['', 'Alt', 24] }, col = { path: 'a.b', type: 'color' };
