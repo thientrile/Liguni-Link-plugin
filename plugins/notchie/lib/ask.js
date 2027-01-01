@@ -13,11 +13,11 @@ const plain = (t) => t.replace(/\*\*(.+?)\*\*/g, '$1').replace(/^#{1,6}\s+/gm, '
 // What went wrong, in words to act on.
 function why(status, body) {
   const said = String((body && body.error && body.error.message) || '');
-  if (/API key/i.test(said) || status === 401 || status === 403) return 'Gemini didn’t take the key. Check it in Notchie’s settings';
-  if (status === 404) return 'Gemini doesn’t know that model. Check it in Notchie’s settings';
-  if (status === 429) return 'That was too much for your Gemini plan. Try again in a while';
-  if (status >= 500) return 'Gemini is busy. Try again';
-  return said.slice(0, 200) || `Gemini said ${status}`;
+  if (/API key/i.test(said) || status === 401 || status === 403) return 'Gemini không chấp nhận khóa API. Hãy kiểm tra khóa trong cài đặt Notchie.';
+  if (status === 404) return 'Gemini không nhận ra mô hình này. Hãy kiểm tra mô hình trong cài đặt Notchie.';
+  if (status === 429) return 'Đã vượt giới hạn gói Gemini. Hãy thử lại sau.';
+  if (status >= 500) return 'Gemini đang bận. Hãy thử lại.';
+  return said.slice(0, 200) || `Gemini trả về mã ${status}`;
 }
 
 class Ask {
@@ -35,7 +35,7 @@ class Ask {
     this.error = '';
     this.talk.push({ who: 'me', text: q });
     this.changed();
-    const late = setTimeout(() => mine.abort(new Error('Gemini took too long. Try again')), WAIT_MS);
+    const late = setTimeout(() => mine.abort(new Error('Gemini phản hồi quá lâu. Hãy thử lại.')), WAIT_MS);
     try {
       const contents = o.translate ? [{ role: 'user', parts: [{ text: q }] }] : this.talk.slice(1 - 2 * TURNS).map((x) => ({ role: x.who === 'me' ? 'user' : 'model', parts: [{ text: x.text }] }));
       while (contents[0].role !== 'user') contents.shift();
@@ -48,15 +48,15 @@ class Ask {
       if (this.busy !== mine) return;
       if (!r.ok) throw new Error(why(r.status, b));
       const c = (b && b.candidates && b.candidates[0]) || {}, said = plain(((c.content && c.content.parts) || []).filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join(''));
-      if (!said) throw new Error((b && b.promptFeedback && b.promptFeedback.blockReason) || c.finishReason === 'SAFETY' ? 'Gemini won’t answer that' : 'Gemini had no answer. Try again');
+      if (!said) throw new Error((b && b.promptFeedback && b.promptFeedback.blockReason) || c.finishReason === 'SAFETY' ? 'Gemini từ chối trả lời câu hỏi này' : 'Gemini không có câu trả lời. Hãy thử lại.');
       const g = c.groundingMetadata || {};
-      const from = (g.groundingChunks || []).map((x) => x.web).filter((x) => x && /^https:\/\//.test(x.uri)).slice(0, 3).map((x) => ({ title: String(x.title || 'Source').slice(0, 60), url: x.uri }));
+      const from = (g.groundingChunks || []).map((x) => x.web).filter((x) => x && /^https:\/\//.test(x.uri)).slice(0, 3).map((x) => ({ title: String(x.title || 'Nguồn').slice(0, 60), url: x.uri }));
       const looked = (g.webSearchQueries || []).filter((x) => typeof x === 'string').slice(0, 2).map((x) => ({ title: x.slice(0, 60), url: `https://www.google.com/search?q=${encodeURIComponent(x)}`, search: true }));
       this.talk.push({ who: 'it', text: said, links: [...looked, ...from] });
     } catch (e) {
       if (this.busy !== mine) return; // stopped, or a new chat
       this.talk.pop(); // the question goes back to be sent again
-      this.error = /fetch failed|network/i.test(e.message) ? 'No connection to Gemini' : e.message;
+      this.error = /fetch failed|network/i.test(e.message) ? 'Không thể kết nối với Gemini' : e.message;
       this.back = q;
     } finally {
       clearTimeout(late);

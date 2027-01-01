@@ -106,8 +106,8 @@ exports.activate = (ctx) => {
 
   // ---- what its window asks ----
 
-  const mine = (a) => { if (!cur || a.n !== cur.n) throw new Error('The palette was closed'); return cur; };
-  const entry = (x, a) => x.entries.get(a.i) || (() => { throw new Error('That is gone'); })();
+  const mine = (a) => { if (!cur || a.n !== cur.n) throw new Error('Bảng lệnh đã đóng'); return cur; };
+  const entry = (x, a) => x.entries.get(a.i) || (() => { throw new Error('Mục này không còn'); })();
 
   ctx.handle('ready', () => {
     ready = true;
@@ -143,7 +143,7 @@ exports.activate = (ctx) => {
     const x = mine(a);
     const e = entry(x, a);
     const op = e.ops[a.op];
-    if (!op) throw new Error('That is gone');
+    if (!op) throw new Error('Mục này không còn');
     if (e.off && e.kind === 'action') throw new Error(e.off);
     const r = await x.steps.next(op, a.i, a.vals && typeof a.vals === 'object' ? a.vals : {}, a.token);
     if (!r.go) return r;
@@ -166,7 +166,7 @@ exports.activate = (ctx) => {
   // The system's own window to choose files; the palette steps aside meanwhile.
   ctx.handle('pick', async (a) => {
     const x = mine(a);
-    if (!ctx.pickFiles || picking) throw new Error('Not here');
+    if (!ctx.pickFiles || picking) throw new Error('Thao tác này không có sẵn ở đây');
     picking = true;
     win.hide();
     let list = [];
@@ -178,7 +178,7 @@ exports.activate = (ctx) => {
 
   ctx.handle('pin', (a) => { const e = entry(mine(a), a); used.pin(e.key, a.on === true); return shown([a.i, e]); });
   ctx.handle('forget', (a) => { const e = entry(mine(a), a); used.forget(e.key); return shown([a.i, e]); });
-  ctx.handle('copy', (a) => { mine(a); if (typeof a.text !== 'string' || a.text.length > 100) throw new Error('Nothing to copy'); ctx.control.clipboard.set(a.text); close(); });
+  ctx.handle('copy', (a) => { mine(a); if (typeof a.text !== 'string' || a.text.length > 100) throw new Error('Không có nội dung để sao chép'); ctx.control.clipboard.set(a.text); close(); });
 
   // ---- the shortcut and its settings ----
 
@@ -202,15 +202,15 @@ exports.activate = (ctx) => {
   const draw = () => {
     const wayland = !!taken && /Wayland/.test(taken);
     const out = [];
-    if (!wayland) out.push({ label: 'Shortcut', hint: `Opens the palette over any app. At first ${SHORTCUT[ctx.system.os]}.`, keys: { op: 'shortcut', value: shortcut() }, buttons: used.shortcut === null ? [] : [{ label: 'As at first', op: 'default' }] });
-    else if (command) out.push({ label: 'Command for a shortcut of your system', hint: `In your system’s settings, under Keyboard, add a shortcut of your own that runs: ${command}`, button: { label: 'Copy it', op: 'command' } });
-    out.push({ label: 'Open the palette', button: { label: 'Open', op: 'open' } });
-    const learned = { label: 'History', hint: 'What you ran, to show it first. What you pinned stays.', button: { label: 'Clear history', op: 'clear', confirm: 'Clear what the palette learned from use?' } };
-    const text = !taken ? '' : wayland ? (command ? 'Wayland lets no app have a shortcut that works everywhere. Your system can have one that opens the palette.' : 'Wayland lets no app have a shortcut that works everywhere, so the palette opens only from here.') : `${shortcut()} doesn’t work: ${taken}. Record another one.`;
+    if (!wayland) out.push({ label: 'Phím tắt', hint: `Mở bảng lệnh trên mọi ứng dụng. Phím tắt mặc định là ${SHORTCUT[ctx.system.os]}.`, keys: { op: 'shortcut', value: shortcut() }, buttons: used.shortcut === null ? [] : [{ label: 'Khôi phục mặc định', op: 'default' }] });
+    else if (command) out.push({ label: 'Lệnh dùng cho phím tắt hệ thống', hint: `Trong cài đặt Bàn phím của hệ thống, thêm phím tắt để chạy lệnh ${command}`, button: { label: 'Sao chép', op: 'command' } });
+    out.push({ label: 'Mở bảng lệnh', button: { label: 'Mở', op: 'open' } });
+    const learned = { label: 'Lịch sử', hint: 'Ưu tiên hiển thị các mục bạn đã chạy. Các mục đã ghim được giữ lại.', button: { label: 'Xóa lịch sử', op: 'clear', confirm: 'Xóa lịch sử sử dụng bảng lệnh?' } };
+    const text = !taken ? '' : wayland ? (command ? 'Wayland không hỗ trợ phím tắt toàn cục do ứng dụng đặt. Bạn có thể tạo phím tắt hệ thống để mở bảng lệnh.' : 'Wayland không hỗ trợ phím tắt toàn cục do ứng dụng đặt. Bạn có thể mở bảng lệnh tại đây.') : `Không dùng được ${shortcut()} · ${taken}. Hãy đặt phím tắt khác.`;
     return [
-      { title: 'Shortcut', note: text ? { kind: 'warn', text } : null, rows: out },
-      { title: 'What it finds', rows: ['actions', 'programs', 'files', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips'].map((key) => ({ setting: key })) },
-      { title: 'Look and history', rows: [{ setting: 'size' }, learned] },
+      { title: 'Phím tắt', note: text ? { kind: 'warn', text } : null, rows: out },
+      { title: 'Mục có thể tìm', rows: ['actions', 'programs', 'files', 'devices', 'settings', 'people', 'apps', 'notifs', 'clips'].map((key) => ({ setting: key })) },
+      { title: 'Giao diện và lịch sử', rows: [{ setting: 'size' }, learned] },
     ];
   };
   ctx.ui.page('main', draw);

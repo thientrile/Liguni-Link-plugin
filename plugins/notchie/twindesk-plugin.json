@@ -1,8 +1,8 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "2.4.2",
-  "description": "A dynamic island, a notch, or a widget in your taskbar or by your Dock. Music, windows and desktops, phone control, files, calendar, notes and Gemini.",
+  "version": "2.4.6",
+  "description": "Đảo động, tai thỏ hoặc tiện ích trên thanh tác vụ hay cạnh Dock. Dùng để nghe nhạc, quản lý cửa sổ và màn hình nền, điều khiển điện thoại, chuyển tệp, xem lịch, ghi chú và dùng Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
@@ -31,7 +31,7 @@
       {
         "id": "main",
         "title": "Notchie",
-        "desc": "A notch for your devices, media, windows and files.",
+        "desc": "Tai thỏ để quản lý thiết bị, nội dung đang phát, cửa sổ và tệp.",
         "icon": {
           "fill": "M32 56.3C48.9 56.3 56.2 51.8 56.2 38.6C55.7 25 52.8 8.6 46.2 8.6C39.3 8.6 38 18.1 32 18.1C26 18.1 24.7 8.6 17.8 8.6C11.2 8.6 8.3 25 7.8 38.6C7.8 51.8 15.1 56.3 32 56.3ZM17.1 36.5Q22.6 27.8 28.1 36.5Q26.6 38 25.4 36.5Q22.6 33.2 19.8 36.5Q18.6 38 17.1 36.5ZM35.9 36.5Q41.4 27.8 46.9 36.5Q45.4 38 44.2 36.5Q41.4 33.2 38.6 36.5Q37.4 38 35.9 36.5ZM27.9 41.7Q32 44.6 36.1 41.7Q36.9 43 35.6 43.8Q32 49.2 28.4 43.8Q27.1 43 27.9 41.7Z"
         },
@@ -44,49 +44,49 @@
     {
       "key": "style",
       "type": "choice",
-      "label": "Type",
+      "label": "Kiểu",
       "default": "auto",
       "options": [
         {
           "value": "auto",
-          "label": "Automatic"
+          "label": "Tự động"
         },
         {
           "value": "notch",
-          "label": "Notch"
+          "label": "Tai thỏ"
         },
         {
           "value": "island",
-          "label": "Dynamic island"
+          "label": "Đảo động"
         },
         {
           "value": "widget",
-          "label": "Widget"
+          "label": "Tiện ích"
         },
         {
           "value": "spot",
-          "label": "Dynamic spot"
+          "label": "Chấm động"
         },
         {
           "value": "hidden",
-          "label": "Hidden"
+          "label": "Ẩn"
         }
       ]
     },
     {
       "key": "widget",
       "type": "choice",
-      "label": "Widget style",
-      "hint": "Automatic: as this system",
+      "label": "Kiểu tiện ích",
+      "hint": "Tự động theo hệ thống",
       "default": "auto",
       "options": [
         {
           "value": "auto",
-          "label": "Automatic"
+          "label": "Tự động"
         },
         {
           "value": "windows",
-          "label": "Windows taskbar"
+          "label": "Thanh tác vụ Windows"
         },
         {
           "value": "mac",
@@ -105,29 +105,29 @@
     {
       "key": "widgetAt",
       "type": "choice",
-      "label": "Widget position",
-      "hint": "In the taskbar or panel, or beside the Dock",
+      "label": "Vị trí tiện ích",
+      "hint": "Trên thanh tác vụ, trên bảng điều khiển hoặc cạnh Dock",
       "default": "left",
       "options": [
         {
           "value": "left",
-          "label": "Left"
+          "label": "Trái"
         },
         {
           "value": "right",
-          "label": "Right"
+          "label": "Phải"
         },
         {
           "value": "manual",
-          "label": "Custom"
+          "label": "Tùy chỉnh"
         }
       ]
     },
     {
       "key": "widgetX",
       "type": "number",
-      "label": "Widget horizontal position",
-      "hint": "Percent of the screen",
+      "label": "Vị trí ngang của tiện ích",
+      "hint": "Phần trăm kích thước màn hình",
       "default": 1,
       "min": 0,
       "max": 100
@@ -135,70 +135,70 @@
     {
       "key": "place",
       "type": "choice",
-      "label": "Position",
+      "label": "Vị trí",
       "default": "top",
       "options": [
         {
           "value": "top-left",
-          "label": "Top left"
+          "label": "Trên cùng bên trái"
         },
         {
           "value": "top",
-          "label": "Top middle"
+          "label": "Giữa cạnh trên"
         },
         {
           "value": "top-right",
-          "label": "Top right"
+          "label": "Trên cùng bên phải"
         },
         {
           "value": "left",
-          "label": "Left side"
+          "label": "Cạnh trái"
         },
         {
           "value": "right",
-          "label": "Right side"
+          "label": "Cạnh phải"
         },
         {
           "value": "bottom-left",
-          "label": "Bottom left"
+          "label": "Dưới cùng bên trái"
         },
         {
           "value": "bottom",
-          "label": "Bottom middle"
+          "label": "Giữa cạnh dưới"
         },
         {
           "value": "bottom-right",
-          "label": "Bottom right"
+          "label": "Dưới cùng bên phải"
         },
         {
           "value": "manual",
-          "label": "Custom"
+          "label": "Tùy chỉnh"
         }
       ],
-      "hint": "Left and right side: upright, and opens as a side pane"
+      "hint": "Ở cạnh trái hoặc phải, Notchie nằm dọc và mở thành bảng bên."
     },
     {
       "key": "taskbar",
       "type": "choice",
-      "label": "Taskbar and dock",
-      "hint": "Beside: stays clear of them. Over: covers them",
+      "label": "Thanh tác vụ và Dock",
+      "hint": "Đặt Notchie cạnh hoặc đè lên thanh tác vụ và Dock.",
       "default": "above",
       "options": [
         {
           "value": "above",
-          "label": "Beside"
+          "label": "Đặt cạnh"
         },
         {
           "value": "over",
-          "label": "Over"
+          "label": "Đè lên"
         }
       ]
     },
     {
       "key": "moveX",
       "type": "number",
-      "label": "Horizontal offset",
-      "hint": "From the selected position",
+      "label": "Độ lệch ngang",
+      "hint": "Tính từ vị trí đã chọn",
       "default": 0,
       "min": -8000,
       "max": 8000
@@ -206,8 +206,8 @@
     {
       "key": "moveY",
       "type": "number",
-      "label": "Vertical offset",
-      "hint": "Distance from the edge",
+      "label": "Độ lệch dọc",
+      "hint": "Khoảng cách tới cạnh màn hình",
       "default": 0,
       "min": 0,
       "max": 8000
@@ -215,8 +215,8 @@
     {
       "key": "atX",
       "type": "number",
-      "label": "Horizontal position",
-      "hint": "Percent of the screen",
+      "label": "Vị trí ngang",
+      "hint": "Phần trăm kích thước màn hình",
       "default": 50,
       "min": 0,
       "max": 100
@@ -224,8 +224,8 @@
     {
       "key": "atY",
       "type": "number",
-      "label": "Vertical position",
-      "hint": "Percent of the screen",
+      "label": "Vị trí dọc",
+      "hint": "Phần trăm kích thước màn hình",
       "default": 0,
       "min": 0,
       "max": 100
@@ -233,56 +233,56 @@
     {
       "key": "lock",
       "type": "bool",
-      "label": "Lock position",
-      "hint": "It can’t be dragged by accident",
+      "label": "Khóa vị trí",
+      "hint": "Tránh vô tình kéo lệch vị trí",
       "default": false
     },
     {
       "key": "display",
       "type": "text",
-      "label": "Display",
+      "label": "Màn hình",
       "default": "",
       "max": 40
     },
     {
       "key": "width",
       "type": "choice",
-      "label": "Compact width with media",
-      "hint": "Full: cover, face and visualizer side by side. Short: they alternate",
+      "label": "Chiều rộng khi phát nội dung",
+      "hint": "Dạng đầy đủ đặt ảnh bìa, khuôn mặt và sóng âm cạnh nhau. Dạng gọn hiển thị luân phiên.",
       "default": "narrow",
       "options": [
         {
           "value": "wide",
-          "label": "Full"
+          "label": "Đầy đủ"
         },
         {
           "value": "narrow",
-          "label": "Short"
+          "label": "Gọn"
         }
       ]
     },
     {
       "key": "alive",
       "type": "choice",
-      "label": "Idle animations",
-      "hint": "Off: the closed shape stays static. It still opens and shows notifications",
+      "label": "Hiệu ứng khi không hoạt động",
+      "hint": "Khi tắt, Notchie đứng yên lúc thu gọn và vẫn mở, hiển thị thông báo bình thường.",
       "default": "on",
       "options": [
         {
           "value": "on",
-          "label": "On"
+          "label": "Bật"
         },
         {
           "value": "off",
-          "label": "Off"
+          "label": "Tắt"
         }
       ]
     },
     {
       "key": "wider",
       "type": "number",
-      "label": "Width",
-      "hint": "Closed shape, in percent. Its content sets the minimum",
+      "label": "Chiều rộng",
+      "hint": "Chiều rộng khi thu gọn, tính theo phần trăm. Nội dung quyết định mức tối thiểu.",
       "default": 100,
       "min": 70,
       "max": 300
@@ -290,8 +290,8 @@
     {
       "key": "taller",
       "type": "number",
-      "label": "Height",
-      "hint": "Closed shape, in percent",
+      "label": "Chiều cao",
+      "hint": "Kích thước khi thu gọn, tính theo phần trăm",
       "default": 100,
       "min": 75,
       "max": 170
@@ -299,57 +299,57 @@
     {
       "key": "size",
       "type": "choice",
-      "label": "Scale",
+      "label": "Tỷ lệ",
       "default": "small",
       "options": [
         {
           "value": "micro",
-          "label": "Micro"
+          "label": "Siêu nhỏ"
         },
         {
           "value": "mini",
-          "label": "Mini"
+          "label": "Rất nhỏ"
         },
         {
           "value": "small",
-          "label": "Small"
+          "label": "Nhỏ"
         },
         {
           "value": "normal",
-          "label": "Normal"
+          "label": "Bình thường"
         },
         {
           "value": "large",
-          "label": "Large"
+          "label": "Lớn"
         }
       ],
-      "hint": "Closed and open"
+      "hint": "Áp dụng cả khi thu gọn và khi mở"
     },
     {
       "key": "theme",
       "type": "choice",
-      "label": "Background",
+      "label": "Nền",
       "default": "black",
       "options": [
         {
           "value": "black",
-          "label": "Black"
+          "label": "Đen"
         },
         {
           "value": "graphite",
-          "label": "Graphite"
+          "label": "Xám than"
         },
         {
           "value": "white",
-          "label": "White"
+          "label": "Trắng"
         },
         {
           "value": "plum",
-          "label": "Plum"
+          "label": "Tím mận"
         },
         {
           "value": "ocean",
-          "label": "Ocean"
+          "label": "Xanh đại dương"
         },
         {
           "value": "acrylic",
@@ -361,55 +361,55 @@
         },
         {
           "value": "glass",
-          "label": "Liquid glass"
+          "label": "Kính lỏng"
         },
         {
           "value": "dynamic",
-          "label": "Dynamic glass"
+          "label": "Kính động"
         },
         {
           "value": "custom",
-          "label": "Custom"
+          "label": "Tùy chỉnh"
         }
       ]
     },
     {
       "key": "back",
       "type": "color",
-      "label": "Background colour",
+      "label": "Màu nền",
       "default": "#202020",
       "options": [
         {
           "value": "#202020",
-          "label": "Taskbar dark"
+          "label": "Thanh tác vụ tối"
         },
         {
           "value": "#f3f3f3",
-          "label": "Taskbar light"
+          "label": "Thanh tác vụ sáng"
         },
         {
           "value": "#1c1c1e",
-          "label": "Space grey"
+          "label": "Xám không gian"
         },
         {
           "value": "#303034",
-          "label": "Adwaita dark"
+          "label": "Adwaita tối"
         },
         {
           "value": "#2a2e32",
-          "label": "Breeze dark"
+          "label": "Breeze tối"
         },
         {
           "value": "#3b2a6b",
-          "label": "Violet"
+          "label": "Tím"
         }
       ]
     },
     {
       "key": "clear",
       "type": "number",
-      "label": "Transparency",
-      "hint": "What is behind it shows through",
+      "label": "Độ trong suốt",
+      "hint": "Cho phép nhìn xuyên tới nội dung phía sau",
       "default": 0,
       "min": 0,
       "max": 85
@@ -417,128 +417,128 @@
     {
       "key": "accent",
       "type": "color",
-      "label": "Accent colour",
-      "hint": "Buttons, progress and the timer",
+      "label": "Màu nhấn",
+      "hint": "Áp dụng cho nút, thanh tiến trình và bộ hẹn giờ",
       "default": "#7cc4ff",
       "options": [
         {
           "value": "#7cc4ff",
-          "label": "Sky"
+          "label": "Xanh da trời"
         },
         {
           "value": "#ff8fb1",
-          "label": "Pink"
+          "label": "Hồng"
         },
         {
           "value": "#ffd166",
-          "label": "Honey"
+          "label": "Vàng mật ong"
         },
         {
           "value": "#8ce99a",
-          "label": "Mint"
+          "label": "Xanh bạc hà"
         },
         {
           "value": "#c3a6ff",
-          "label": "Lilac"
+          "label": "Tím nhạt"
         },
         {
           "value": "#ff9f7a",
-          "label": "Peach"
+          "label": "Cam đào"
         }
       ]
     },
     {
       "key": "tabColors",
       "type": "bool",
-      "label": "Colour per page",
-      "hint": "Off: the accent colour on every page",
+      "label": "Màu riêng cho từng trang",
+      "hint": "Khi tắt, tất cả các trang dùng chung màu nhấn.",
       "default": true
     },
     {
       "key": "motion",
       "type": "choice",
-      "label": "Transition style",
+      "label": "Kiểu chuyển động",
       "default": "bouncy",
       "options": [
         {
           "value": "bouncy",
-          "label": "Bouncy"
+          "label": "Nảy"
         },
         {
           "value": "smooth",
-          "label": "Smooth"
+          "label": "Mượt"
         },
         {
           "value": "quick",
-          "label": "Quick"
+          "label": "Nhanh"
         },
         {
           "value": "none",
-          "label": "None"
+          "label": "Không có"
         }
       ]
     },
     {
       "key": "peek",
       "type": "choice",
-      "label": "Small card",
+      "label": "Thẻ nhỏ",
       "default": "card",
       "options": [
         {
           "value": "card",
-          "label": "On"
+          "label": "Bật"
         },
         {
           "value": "tray",
-          "label": "Off"
+          "label": "Tắt"
         }
       ],
-      "hint": "A compact view before the full menu"
+      "hint": "Chế độ xem gọn trước khi mở menu đầy đủ"
     },
     {
       "key": "peekOpen",
       "type": "choice",
-      "label": "Open the small card with",
+      "label": "Cách mở thẻ nhỏ",
       "default": "hover",
       "options": [
         {
           "value": "click",
-          "label": "A click"
+          "label": "Nhấp"
         },
         {
           "value": "hover",
-          "label": "The pointer on it"
+          "label": "Di chuột vào"
         },
         {
           "value": "hold",
-          "label": "A press and hold"
+          "label": "Nhấn giữ"
         }
       ]
     },
     {
       "key": "open",
       "type": "choice",
-      "label": "Open the full menu with",
+      "label": "Cách mở menu đầy đủ",
       "default": "click",
       "options": [
         {
           "value": "click",
-          "label": "A click"
+          "label": "Nhấp"
         },
         {
           "value": "hover",
-          "label": "The pointer on it"
+          "label": "Di chuột vào"
         },
         {
           "value": "hold",
-          "label": "A press and hold"
+          "label": "Nhấn giữ"
         }
       ]
     },
     {
       "key": "wait",
       "type": "number",
-      "label": "Hover and hold delay",
+      "label": "Độ trễ khi di chuột hoặc nhấn giữ",
       "default": 450,
       "min": 100,
       "max": 2000
@@ -546,8 +546,8 @@
     {
       "key": "edge",
       "type": "number",
-      "label": "Edge loading time",
-      "hint": "Pointer at the edge until it opens, while hidden",
+      "label": "Độ trễ khi mở từ cạnh màn hình",
+      "hint": "Khi Notchie đang ẩn, đặt con trỏ ở cạnh màn hình cho tới khi mở.",
       "default": 300,
       "min": 100,
       "max": 1500
@@ -555,28 +555,28 @@
     {
       "key": "full",
       "type": "bool",
-      "label": "Hide in full-screen apps",
+      "label": "Ẩn khi ứng dụng ở chế độ toàn màn hình",
       "default": true,
-      "hint": "Windows only"
+      "hint": "Chỉ hỗ trợ trên Windows"
     },
     {
       "key": "wheel",
       "type": "bool",
-      "label": "Scroll to change the volume",
+      "label": "Cuộn để chỉnh âm lượng",
       "default": true,
-      "hint": "With the pointer on the closed shape"
+      "hint": "Khi đặt con trỏ lên Notchie đang thu gọn"
     },
     {
       "key": "tuck",
       "type": "bool",
-      "label": "Hold right-click to hide",
-      "hint": "A right click puts away the notification or the song that shows",
+      "label": "Giữ chuột phải để ẩn",
+      "hint": "Nhấp chuột phải để bỏ thông báo hoặc bài hát đang hiển thị.",
       "default": true
     },
     {
       "key": "face",
       "type": "choice",
-      "label": "Face",
+      "label": "Khuôn mặt",
       "default": "notchie",
       "options": [
         {
@@ -585,334 +585,334 @@
         },
         {
           "value": "cat",
-          "label": "Cat"
+          "label": "Mèo"
         },
         {
           "value": "bunny",
-          "label": "Bunny"
+          "label": "Thỏ"
         },
         {
           "value": "eyes",
-          "label": "Only eyes"
+          "label": "Chỉ có mắt"
         },
         {
           "value": "none",
-          "label": "Off"
+          "label": "Tắt"
         }
       ]
     },
     {
       "key": "look",
       "type": "bool",
-      "label": "Track the pointer",
+      "label": "Nhìn theo con trỏ",
       "default": true,
-      "hint": "The eyes follow the pointer while it is near"
+      "hint": "Mắt nhìn theo con trỏ khi con trỏ ở gần."
     },
     {
       "key": "blink",
       "type": "bool",
-      "label": "Blink",
+      "label": "Chớp mắt",
       "default": true,
-      "hint": "Also when a track starts"
+      "hint": "Cả khi bắt đầu phát bài hát"
     },
     {
       "key": "sleep",
       "type": "bool",
-      "label": "Sleep when idle",
+      "label": "Ngủ khi không hoạt động",
       "default": true
     },
     {
       "key": "acts",
       "type": "bool",
-      "label": "Expressions",
-      "hint": "Reacts to charging, files, calls and more",
+      "label": "Biểu cảm",
+      "hint": "Phản ứng khi sạc pin, nhận tệp, nhận cuộc gọi và các sự kiện khác",
       "default": true
     },
     {
       "key": "shift",
       "type": "bool",
-      "label": "Change face at random",
+      "label": "Đổi khuôn mặt ngẫu nhiên",
       "default": true
     },
     {
       "key": "dance",
       "type": "choice",
-      "label": "Dance to music",
-      "hint": "A click on the face starts it for the current track",
+      "label": "Nhảy theo nhạc",
+      "hint": "Nhấp vào khuôn mặt để nhảy theo bài đang phát.",
       "default": "some",
       "options": [
         {
           "value": "some",
-          "label": "Occasionally"
+          "label": "Thỉnh thoảng"
         },
         {
           "value": "always",
-          "label": "Always"
+          "label": "Luôn luôn"
         },
         {
           "value": "off",
-          "label": "Never"
+          "label": "Không bao giờ"
         }
       ]
     },
     {
       "key": "frames",
       "type": "choice",
-      "label": "Frame rate",
-      "hint": "Of the face. Higher uses more CPU",
+      "label": "Tốc độ khung hình",
+      "hint": "Áp dụng cho khuôn mặt. Tốc độ cao dùng nhiều CPU hơn.",
       "default": "smooth",
       "options": [
         {
           "value": "saver",
-          "label": "Low"
+          "label": "Thấp"
         },
         {
           "value": "smooth",
-          "label": "Normal"
+          "label": "Bình thường"
         },
         {
           "value": "full",
-          "label": "High"
+          "label": "Cao"
         }
       ]
     },
     {
       "key": "battery",
       "type": "choice",
-      "label": "On battery",
-      "hint": "Reduced: it moves only when used or when something happens. Hidden: no face until charging",
+      "label": "Đang dùng pin",
+      "hint": "Chế độ giảm chỉ chạy hiệu ứng khi có tương tác hoặc sự kiện. Chế độ ẩn giấu khuôn mặt tới khi cắm sạc.",
       "default": "rest",
       "options": [
         {
           "value": "rest",
-          "label": "Reduced"
+          "label": "Giảm"
         },
         {
           "value": "hide",
-          "label": "Hidden"
+          "label": "Ẩn"
         },
         {
           "value": "same",
-          "label": "Unchanged"
+          "label": "Giữ nguyên"
         }
       ]
     },
     {
       "key": "right",
       "type": "choice",
-      "label": "Media indicator",
+      "label": "Chỉ báo phát nội dung",
       "default": "bars",
       "options": [
         {
           "value": "bars",
-          "label": "Visualizer"
+          "label": "Sóng âm"
         },
         {
           "value": "pause",
-          "label": "Pause button"
+          "label": "Nút tạm dừng"
         },
         {
           "value": "dots",
-          "label": "Three dots"
+          "label": "Ba chấm"
         }
       ],
-      "hint": "Beside the cover"
+      "hint": "Cạnh ảnh bìa"
     },
     {
       "key": "waves",
       "type": "bool",
-      "label": "Animate the visualizer",
-      "hint": "Off: it stays still, on the Media page too",
+      "label": "Hiệu ứng sóng âm",
+      "hint": "Khi tắt, sóng âm đứng yên cả trên trang Đang phát.",
       "default": true
     },
     {
       "key": "devicesMedia",
       "type": "bool",
-      "label": "Media from connected devices",
-      "hint": "Off: only what plays on this computer. Also on the Media page",
+      "label": "Nội dung đang phát trên thiết bị kết nối",
+      "hint": "Khi tắt, chỉ hiển thị nội dung phát trên máy tính này, kể cả trên trang Đang phát.",
       "default": true
     },
     {
       "key": "lyrics",
       "type": "bool",
-      "label": "Synced lyrics",
-      "hint": "Sends title, artist, album and duration to lrclib.net",
+      "label": "Lời bài hát đồng bộ",
+      "hint": "Gửi tên bài hát, nghệ sĩ, album và thời lượng tới lrclib.net",
       "default": false
     },
     {
       "key": "titles",
       "type": "bool",
-      "label": "Show track titles periodically",
+      "label": "Định kỳ hiển thị tên bài hát",
       "default": true
     },
     {
       "key": "topClock",
       "type": "bool",
-      "label": "Date and time in the menu",
+      "label": "Ngày giờ trên menu",
       "default": true
     },
     {
       "key": "clock",
       "type": "choice",
-      "label": "Idle content",
-      "hint": "Shown while no media plays and no timer or transfer runs",
+      "label": "Nội dung khi rảnh",
+      "hint": "Hiển thị khi không có nội dung đang phát, bộ hẹn giờ hay tác vụ chuyển tệp",
       "default": "off",
       "options": [
         {
           "value": "off",
-          "label": "Face"
+          "label": "Khuôn mặt"
         },
         {
           "value": "round",
-          "label": "Round, face only"
+          "label": "Hình tròn, chỉ có khuôn mặt"
         },
         {
           "value": "time",
-          "label": "Time"
+          "label": "Giờ"
         },
         {
           "value": "date",
-          "label": "Date and time"
+          "label": "Ngày giờ"
         }
       ]
     },
     {
       "key": "ring",
       "type": "choice",
-      "label": "Status ring",
-      "hint": "Beside the date. Battery needs a computer that has one",
+      "label": "Vòng trạng thái",
+      "hint": "Hiển thị cạnh ngày. Chỉ báo pin cần máy tính có pin.",
       "default": "battery",
       "options": [
         {
           "value": "battery",
-          "label": "Battery"
+          "label": "Pin"
         },
         {
           "value": "day",
-          "label": "Elapsed day"
+          "label": "Ngày đã trôi qua"
         },
         {
           "value": "tasks",
-          "label": "Completed tasks"
+          "label": "Việc đã hoàn thành"
         },
         {
           "value": "off",
-          "label": "Off"
+          "label": "Tắt"
         }
       ]
     },
     {
       "key": "hours",
       "type": "choice",
-      "label": "Time format",
+      "label": "Định dạng giờ",
       "default": "auto",
       "options": [
         {
           "value": "auto",
-          "label": "As on this computer"
+          "label": "Theo máy tính này"
         },
         {
           "value": "24",
-          "label": "24 hours"
+          "label": "24 giờ"
         },
         {
           "value": "12",
-          "label": "12 hours"
+          "label": "12 giờ"
         }
       ]
     },
     {
       "key": "week",
       "type": "choice",
-      "label": "First day of the week",
+      "label": "Ngày đầu tuần",
       "default": "auto",
       "options": [
         {
           "value": "auto",
-          "label": "As on this computer"
+          "label": "Theo máy tính này"
         },
         {
           "value": "mon",
-          "label": "Monday"
+          "label": "Thứ Hai"
         },
         {
           "value": "sun",
-          "label": "Sunday"
+          "label": "Chủ nhật"
         },
         {
           "value": "sat",
-          "label": "Saturday"
+          "label": "Thứ Bảy"
         }
       ]
     },
     {
       "key": "popSong",
       "type": "bool",
-      "label": "Track changes",
+      "label": "Đổi bài hát",
       "default": true
     },
     {
       "key": "popCall",
       "type": "bool",
-      "label": "Incoming calls",
+      "label": "Cuộc gọi đến",
       "default": true
     },
     {
       "key": "popFile",
       "type": "bool",
-      "label": "Received files",
+      "label": "Tệp đã nhận",
       "default": true
     },
     {
       "key": "popSend",
       "type": "bool",
-      "label": "File transfers",
-      "hint": "Progress, with Cancel",
+      "label": "Chuyển tệp",
+      "hint": "Tiến trình kèm nút Hủy",
       "default": true
     },
     {
       "key": "popRezume",
       "type": "bool",
-      "label": "ReZume offers",
+      "label": "Đề xuất ReZume",
       "default": true
     },
     {
       "key": "popDevice",
       "type": "bool",
-      "label": "TwinDesk device connections",
+      "label": "Kết nối thiết bị TwinDesk",
       "default": true
     },
     {
       "key": "popBlue",
       "type": "bool",
-      "label": "Bluetooth connections",
-      "hint": "Headphones, mice and others that connect to this computer or disconnect. On a Mac: audio devices",
+      "label": "Kết nối Bluetooth",
+      "hint": "Tai nghe, chuột và các thiết bị kết nối hoặc ngắt kết nối với máy tính này. Trên máy Mac, mục này áp dụng cho thiết bị âm thanh.",
       "default": true
     },
     {
       "key": "popCharge",
       "type": "bool",
-      "label": "Charging and low battery",
+      "label": "Đang sạc và pin yếu",
       "default": true
     },
     {
       "key": "popNotify",
       "type": "bool",
-      "label": "Notifications",
+      "label": "Thông báo",
       "default": true,
-      "hint": "From your phones, and from this computer when that is on. Not those TwinDesk shows as a pill"
+      "hint": "Thông báo từ điện thoại và từ máy tính này nếu đã bật. Bỏ qua thông báo TwinDesk hiển thị dạng viên thuốc."
     },
     {
       "key": "sysNotify",
       "type": "bool",
-      "label": "System notifications",
-      "hint": "Notifications of this computer’s own apps, in Notchie too. Windows and Linux. The system still shows its banner",
+      "label": "Thông báo hệ thống",
+      "hint": "Hiện cả thông báo ứng dụng trên máy tính này trong Notchie. Hỗ trợ Windows và Linux. Hệ thống vẫn hiện biểu ngữ thông báo.",
       "default": false
     },
     {
       "key": "stay",
       "type": "number",
-      "label": "Display time",
+      "label": "Thời gian hiển thị",
       "default": 4,
       "min": 2,
       "max": 15
@@ -920,27 +920,27 @@
     {
       "key": "tabMusic",
       "type": "bool",
-      "label": "Media",
+      "label": "Đang phát",
       "default": true
     },
     {
       "key": "tabShelf",
       "type": "bool",
-      "label": "File shelf",
+      "label": "Khay tệp",
       "default": true
     },
     {
       "key": "tabDevices",
       "type": "bool",
-      "label": "Devices",
+      "label": "Thiết bị",
       "default": true,
-      "hint": "Devices, Sound and Bluetooth"
+      "hint": "Thiết bị, âm thanh và Bluetooth"
     },
     {
       "key": "tabNotifs",
       "type": "bool",
-      "label": "Notifications",
-      "hint": "With replies. Needs Notifications in TwinDesk",
+      "label": "Thông báo",
+      "hint": "Có thể trả lời. Cần bật Thông báo trong TwinDesk.",
       "default": true
     },
     {
@@ -948,73 +948,73 @@
       "type": "bool",
       "label": "ReZume",
       "default": true,
-      "hint": "Visible while there is something to continue"
+      "hint": "Hiện khi có nội dung có thể tiếp tục"
     },
     {
       "key": "tabFocus",
       "type": "bool",
-      "label": "Focus timer",
+      "label": "Hẹn giờ tập trung",
       "default": true
     },
     {
       "key": "tabWindows",
       "type": "bool",
-      "label": "Windows",
+      "label": "Cửa sổ",
       "default": true
     },
     {
       "key": "desks",
       "type": "bool",
-      "label": "Virtual desktops",
-      "hint": "On the Windows page",
+      "label": "Màn hình nền ảo",
+      "hint": "Trên trang Cửa sổ",
       "default": true
     },
     {
       "key": "carry",
       "type": "bool",
-      "label": "Drop windows on Notchie",
-      "hint": "Drag a window by its title bar to Notchie to snap it or move it to a desktop",
+      "label": "Thả cửa sổ lên Notchie",
+      "hint": "Kéo thanh tiêu đề của cửa sổ lên Notchie để ghép vị trí hoặc chuyển sang màn hình nền khác.",
       "default": true
     },
     {
       "key": "tabNote",
       "type": "bool",
-      "label": "Notes",
+      "label": "Ghi chú",
       "default": true
     },
     {
       "key": "tabToday",
       "type": "bool",
-      "label": "Today",
-      "hint": "Tasks, calendar and events",
+      "label": "Hôm nay",
+      "hint": "Việc cần làm, lịch và sự kiện",
       "default": true
     },
     {
       "key": "tabAsk",
       "type": "bool",
-      "label": "Ask",
-      "hint": "Needs a Gemini API key",
+      "label": "Hỏi Gemini",
+      "hint": "Cần khóa API Gemini",
       "default": true
     },
     {
       "key": "askModel",
       "type": "text",
-      "label": "Model",
+      "label": "Mô hình",
       "default": "gemini-3.5-flash-lite",
       "max": 80
     },
     {
       "key": "askLanguage",
       "type": "text",
-      "label": "Translation language",
-      "hint": "Empty: the language of this computer",
+      "label": "Ngôn ngữ đích",
+      "hint": "Để trống để dùng ngôn ngữ của máy tính này.",
       "default": "",
       "max": 40
     },
     {
       "key": "focus",
       "type": "number",
-      "label": "Focus duration",
+      "label": "Thời gian tập trung",
       "default": 25,
       "min": 1,
       "max": 180
@@ -1022,7 +1022,7 @@
     {
       "key": "rest",
       "type": "number",
-      "label": "Break duration",
+      "label": "Thời gian nghỉ",
       "default": 5,
       "min": 1,
       "max": 60
@@ -1030,15 +1030,15 @@
     {
       "key": "clips",
       "type": "bool",
-      "label": "Clipboard history",
-      "hint": "Text only, the last 50 entries for 24 hours, in memory. Concealed entries are skipped",
+      "label": "Lịch sử bảng tạm",
+      "hint": "Chỉ lưu 50 đoạn văn bản gần nhất trong bộ nhớ trong 24 giờ. Bỏ qua mục được ẩn.",
       "default": false
     },
     {
       "key": "remind",
       "type": "number",
-      "label": "Event reminder",
-      "hint": "Before an event starts. 0: off",
+      "label": "Nhắc sự kiện",
+      "hint": "Nhắc trước khi sự kiện bắt đầu. Đặt 0 để tắt.",
       "default": 5,
       "min": 0,
       "max": 60
@@ -1046,8 +1046,8 @@
     {
       "key": "private",
       "type": "bool",
-      "label": "Privacy mode",
-      "hint": "Hides titles, messages, events and clipboard entries",
+      "label": "Chế độ riêng tư",
+      "hint": "Ẩn tiêu đề, tin nhắn, sự kiện và nội dung bảng tạm",
       "default": false
     }
   ],

@@ -22,7 +22,7 @@ function toast(xml) {
 const appName = (id) => { const s = String(id).replace(/^.*[\\/]/, '').replace(/![^!]*$/, '').replace(/_[a-z0-9]{13}$/i, '').replace(/\.exe$/i, ''); return (s.split('.').pop() || s).replace(/^\w/, (c) => c.toUpperCase()); };
 
 class Windows {
-  constructor(o) { Object.assign(this, o); this.file ||= path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Windows', 'Notifications', 'wpndatabase.db'); this.gone = new Set(); this.names = new Map(); this.pending = new Set(); }
+  constructor(o) { Object.assign(this, o); this.file ||= path.join(process.env.LOCALAPPDATA || '', 'Microsoft', 'Cửa sổ', 'Thông báo', 'wpndatabase.db'); this.gone = new Set(); this.names = new Map(); this.pending = new Set(); }
 
   start() {
     const { DatabaseSync } = require('node:sqlite');
@@ -104,7 +104,7 @@ class Bus {
 
   start() {
     this.proc = (this.spawn || require('child_process').spawn)('dbus-monitor', ['--session', "interface='org.freedesktop.Notifications',member='Notify',type='method_call'"], { stdio: ['ignore', 'pipe', 'ignore'] });
-    this.proc.on('error', () => { this.why = 'dbus-monitor isn’t installed'; });
+    this.proc.on('error', () => { this.why = 'Chưa cài đặt dbus-monitor'; });
     let rest = '', said = null;
     this.proc.stdout.setEncoding('utf8');
     this.proc.stdout.on('data', (d) => {
@@ -141,7 +141,7 @@ class System {
   start() {
     if (this.src) return;
     const src = new (this.o.os === 'win' ? Windows : Bus)(this.o);
-    try { src.start(); this.src = src; this.why = ''; } catch (e) { try { src.stop(); } catch (_) { /* never open */ } this.why = 'The system’s notifications can’t be read'; this.o.log(`system notifications: ${e.message}`); }
+    try { src.start(); this.src = src; this.why = ''; } catch (e) { try { src.stop(); } catch (_) { /* never open */ } this.why = 'Không thể đọc thông báo hệ thống'; this.o.log(`system notifications: ${e.message}`); }
   }
 
   list() { return this.src ? this.src.list() : []; }

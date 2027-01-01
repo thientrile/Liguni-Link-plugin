@@ -162,14 +162,14 @@ function parts(K, v) {
 }
 // What it can put on: drawn on its head (about 0, -9) or round its eyes. a: the accent.
 const WEAR = {
-  phones: { label: 'Headphones' }, // (drawn already: they come with real ones too)
-  bow: { label: 'Bow', at: 'top', d: (a) => `<g transform="translate(7 -10.500) rotate(14)" fill="${a}" stroke="#0003" stroke-width=".4"><path d="M0 0C-2-3.400-5.600-3.600-5.400 0-5.600 3.600-2 3.400 0 0ZM0 0C2-3.400 5.600-3.600 5.400 0 5.600 3.600 2 3.400 0 0Z"/><circle r="1.500"/></g>` },
-  flower: { label: 'Flower', at: 'top', d: () => `<g transform="translate(-7 -10)">${[0, 72, 144, 216, 288].map((r) => `<circle cy="-2.300" r="1.900" fill="#ff9ec4" transform="rotate(${r})"/>`).join('')}<circle r="1.500" fill="#ffd166"/></g>` },
-  hat: { label: 'Top hat', at: 'top', d: (a) => `<g transform="translate(0 -8.600) rotate(-7)"><path d="M-4.600 0-5.200-8.600Q0-9.800 5.200-8.600L4.600 0Z" fill="#3a3d52"/><path d="M-4.700-1.200-4.880-3.600Q0-2.700 4.880-3.600L4.700-1.200Z" fill="${a}"/><ellipse rx="8" ry="1.500" fill="#4a4e68"/></g>` },
-  crown: { label: 'Crown', at: 'top', d: () => '<g transform="translate(0 -8.300)"><path d="M-5.600 0-6.600-6.800-3-3.600 0-8.200 3-3.600 6.600-6.800 5.600 0Q0 1.300-5.600 0Z" fill="#ffd24a" stroke="#d99a1c" stroke-width=".5" stroke-linejoin="round"/><circle cy="-2" r="1" fill="#ff5d7d"/></g>' },
-  party: { label: 'Party hat', at: 'top', d: (a) => `<g transform="translate(0 -8.200) rotate(6)"><path d="M-4.600 0 0-10.500 4.600 0Q0 1.400-4.600 0Z" fill="${a}"/><path d="M-3.300-3 2.200-5.400M-4.400-.4 3.700-2.500" stroke="#fff" stroke-width="1.100" fill="none"/><circle cy="-10.600" r="1.600" fill="#fff"/></g>` },
-  glasses: { label: 'Glasses', at: 'specs', d: () => '<g fill="#ffffff26" stroke="#2b2d3d" stroke-width=".9"><circle cx="-4.700" r="4"/><circle cx="4.700" r="4"/><path d="M-.8-.6Q0-1.300.8-.6" fill="none"/></g>' },
-  shades: { label: 'Sunglasses', at: 'specs', d: () => '<g fill="#15161f"><path d="M-9.200-2.600H9.200L8.600.6Q7.900 3.200 4.900 3.200 1.700 3.200 1-.9H-1Q-1.700 3.200-4.900 3.200-7.900 3.200-8.600.6Z"/><path d="M-7.400-1.300-5.600 1.300M2.600-1.300 4.400 1.300" stroke="#fff5" stroke-width=".8"/></g>' },
+  phones: { label: 'Tai nghe' }, // (drawn already: they come with real ones too)
+  bow: { label: 'Nơ', at: 'top', d: (a) => `<g transform="translate(7 -10.500) rotate(14)" fill="${a}" stroke="#0003" stroke-width=".4"><path d="M0 0C-2-3.400-5.600-3.600-5.400 0-5.600 3.600-2 3.400 0 0ZM0 0C2-3.400 5.600-3.600 5.400 0 5.600 3.600 2 3.400 0 0Z"/><circle r="1.500"/></g>` },
+  flower: { label: 'Hoa', at: 'top', d: () => `<g transform="translate(-7 -10)">${[0, 72, 144, 216, 288].map((r) => `<circle cy="-2.300" r="1.900" fill="#ff9ec4" transform="rotate(${r})"/>`).join('')}<circle r="1.500" fill="#ffd166"/></g>` },
+  hat: { label: 'Mũ chóp cao', at: 'top', d: (a) => `<g transform="translate(0 -8.600) rotate(-7)"><path d="M-4.600 0-5.200-8.600Q0-9.800 5.200-8.600L4.600 0Z" fill="#3a3d52"/><path d="M-4.700-1.200-4.880-3.600Q0-2.700 4.880-3.600L4.700-1.200Z" fill="${a}"/><ellipse rx="8" ry="1.500" fill="#4a4e68"/></g>` },
+  crown: { label: 'Vương miện', at: 'top', d: () => '<g transform="translate(0 -8.300)"><path d="M-5.600 0-6.600-6.800-3-3.600 0-8.200 3-3.600 6.600-6.800 5.600 0Q0 1.300-5.600 0Z" fill="#ffd24a" stroke="#d99a1c" stroke-width=".5" stroke-linejoin="round"/><circle cy="-2" r="1" fill="#ff5d7d"/></g>' },
+  party: { label: 'Mũ tiệc', at: 'top', d: (a) => `<g transform="translate(0 -8.200) rotate(6)"><path d="M-4.600 0 0-10.500 4.600 0Q0 1.400-4.600 0Z" fill="${a}"/><path d="M-3.300-3 2.200-5.400M-4.400-.4 3.700-2.500" stroke="#fff" stroke-width="1.100" fill="none"/><circle cy="-10.600" r="1.600" fill="#fff"/></g>` },
+  glasses: { label: 'Kính', at: 'specs', d: () => '<g fill="#ffffff26" stroke="#2b2d3d" stroke-width=".9"><circle cx="-4.700" r="4"/><circle cx="4.700" r="4"/><path d="M-.8-.6Q0-1.300.8-.6" fill="none"/></g>' },
+  shades: { label: 'Kính râm', at: 'specs', d: () => '<g fill="#15161f"><path d="M-9.200-2.600H9.200L8.600.6Q7.900 3.200 4.900 3.200 1.700 3.200 1-.9H-1Q-1.700 3.200-4.900 3.200-7.900 3.200-8.600.6Z"/><path d="M-7.400-1.300-5.600 1.300M2.600-1.300 4.400 1.300" stroke="#fff5" stroke-width=".8"/></g>' },
 };
 const worn = (wear, at, accent) => (wear || []).filter((id) => WEAR[id] && WEAR[id].at === at).map((id) => WEAR[id].d(accent)).join('');
 // With glasses it turns its face less, or they would leave its head.

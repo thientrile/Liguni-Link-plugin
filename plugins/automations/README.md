@@ -1,83 +1,41 @@
-# Automations
+# Tự động hóa
 
-**When this happens, do that: for your computers and phones.**
+**Chạy hành động trên máy tính và điện thoại khi thỏa các điều kiện bạn đặt.**
 
-![Five automations, four of them on](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/automations.png)
+![Danh sách năm mục tự động hóa, với bốn mục đang bật](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/automations.png)
 
-## What you get
+## Cài đặt và bắt đầu
 
-- **Start from a ready-made one.** Lock when you walk away, mute for a call, copy sign-in codes, and nine more.
-- **Many things can start one.** Calls, messages, notifications, files, battery, Wi-Fi, the app in front, a time or a shortcut.
-- **Do several steps.** Run actions, ask you, wait, repeat, send, copy, or choose between steps.
-- **Try it first.** Test runs the steps with made-up values, and History says why a run did nothing.
-- **Costs nothing while off**, and watches only what your automations use.
+Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt và khởi động lại TwinDesk. Mở trang Tự động hóa trong thanh bên.
 
-## Install
+Trong *Mẫu có sẵn*, bạn có thể chọn một trong mười hai mẫu, chẳng hạn khóa máy khi bạn rời đi, tắt tiếng khi có cuộc gọi hoặc sao chép mã đăng nhập. Mẫu được thêm ở trạng thái tắt. Chọn *Tự động hóa mới* để tạo quy trình riêng và *Chạy thử* để thực hiện các bước với dữ liệu mẫu. Lịch sử ghi lý do mỗi lượt không chạy hoặc thất bại.
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+![Chỉnh sửa mẫu sao chép mã đăng nhập](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/editor.png)
+![Danh sách các mẫu có sẵn](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/ready-made.png)
 
-## Pictures
+## Cách cấu hình
 
-![Editing the one that copies sign-in codes](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/editor.png)
-*Editing the one that copies sign-in codes*
+- **Khi** thiết bị kết nối, ngắt kết nối, đến gần hoặc rời xa, cuộc gọi thay đổi trạng thái, có tin nhắn hay thông báo, nhận tệp, mức pin hoặc trạng thái sạc thay đổi, máy khóa hoặc mở khóa, không có người dùng, kết nối Wi-Fi thay đổi, ứng dụng lên trước, nội dung được sao chép, nội dung phát bắt đầu hoặc dừng, bàn phím và chuột chuyển thiết bị, đến giờ đã chọn, đến lượt chạy định kỳ hoặc có người bấm phím tắt. Bạn cũng có thể bấm *Chạy ngay*.
+- **Chỉ khi** thỏa mọi điều kiện hoặc một điều kiện về giờ, ngày, thiết bị, kết nối, pin, ứng dụng đang ở trước, mạng Wi-Fi, trạng thái khóa, giá trị hoặc biến.
+- **Thực hiện** hành động của Deck hoặc điện thoại, báo, hỏi, cho chọn từ danh sách, chờ, rẽ nhánh, lặp, đặt biến, sao chép, mở liên kết, gửi tệp hoặc tin nhắn, trả lời, gọi, đổi cài đặt TwinDesk, chạy tự động hóa khác hoặc gọi địa chỉ web. Có thể chèn dữ liệu kích hoạt bằng `{sender}`, `{text}`, `{file}` và các biến tương tự.
 
-![The ready-made ones](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/automations/ready-made.png)
-*The ready-made ones*
+## Giới hạn
 
-The devices, people and messages in the pictures are made up.
+- Bật Cuộc gọi, Tin nhắn và Thông báo trong TwinDesk nếu tự động hóa dùng chúng. Danh sách hiển thị mục đang tắt.
+- Trên Wayland, tiện ích không biết cửa sổ nào ở trước và không nhận phím tắt toàn cục.
+- Pin, Wi-Fi và ứng dụng kích hoạt theo thay đổi sau khi TwinDesk khởi chạy. Điều kiện cần dữ liệu mà hệ thống không cung cấp sẽ không được tính là thỏa.
+- Nếu máy đang ngủ khi đến giờ chạy, mục đó bị bỏ qua hoặc chạy khi máy thức tùy cài đặt. Thay đổi đồng hồ thủ công được phát hiện trong vòng một giờ.
+- Địa chỉ web không nhận tiêu đề HTTP hoặc mật khẩu của bạn. Tất cả các tự động hóa dùng chung giới hạn 20 SMS mỗi giờ.
 
-## In detail
+## An toàn và quyền
 
-"When this happens, do this", for your computers and phones. A page in TwinDesk's sidebar.
+- Dữ liệu từ tin nhắn, tên tệp và phản hồi web được xử lý như văn bản. Tiện ích có thể hiển thị, sao chép, lưu hoặc gửi văn bản đó. Tiện ích chỉ chèn giá trị vào URL sau dấu `?` và mã hóa trước khi chèn.
+- Khi nhập tệp, TwinDesk hiển thị toàn bộ các bước trước khi thêm. Mục được thêm ở trạng thái tắt và hỏi trước bước nhạy cảm đầu tiên trong mỗi lượt cho đến khi bạn cho phép. Khi xuất, TwinDesk bỏ thông tin thiết bị nhưng vẫn giữ số, địa chỉ và văn bản trong các bước.
+- Mặc định chạy một lượt mỗi lần, tối đa 20 lượt mỗi phút, 10 phút và 500 bước mỗi lượt. Có thể bỏ qua, đợi hoặc khởi động lại khi lượt trước còn chạy. Nếu một mục tự kích hoạt, TwinDesk trì hoãn một phút và tắt mục đó sau lần thứ ba. Có nút *Dừng tất cả* và *Tạm dừng tất cả*.
+- Tiện ích cần quyền dùng hành động, theo dõi sự kiện và hỏi xác nhận. Tùy bước, tiện ích có thể dùng điện thoại, cài đặt TwinDesk, phím tắt, cửa sổ để chọn từ danh sách, thông báo, bảng tạm, trình chọn tệp và tên thiết bị. Internet chỉ được dùng cho địa chỉ trong bước gửi yêu cầu web.
 
-- **When**: a device connects, leaves, is nearby or no longer is; a call rings, starts or ends; a text message or a
-  notification, from someone or some app, or with some text; a file arrives, by name or type; battery levels and
-  charging, of a phone or this computer; locked, unlocked, nobody there; Wi-Fi networks; the app in front; something
-  copied; media starts or stops; mouse and keyboard move to another device; a time on chosen days; every few minutes; a
-  keyboard shortcut. Several in one automation, and Run now.
-- **Only if**: time of day, days, which device, connected, battery, app in front, Wi-Fi network, locked, a value or
-  variable. All of them, or any.
-- **Do**: the Deck's actions and the phone's, notifications, questions and lists to choose from, wait, if and otherwise,
-  repeat, variables, copy, open a link, send files, text messages and replies, calls, a TwinDesk setting, another
-  automation, a web address. Values of what started it go into text as `{sender}`, `{text}`, `{file}` and so on.
+Khi tất cả đang tắt, tiện ích không gắn bộ lắng nghe, đặt hẹn giờ hoặc gửi tin và dùng khoảng 1 MB bộ nhớ. Khi bật, tiện ích chỉ theo dõi sự kiện đang dùng. Các lịch chạy dùng chung một bộ hẹn giờ, được kiểm tra tối đa mỗi giờ cho tới lượt tiếp theo. Điều kiện chỉ được đọc khi cần.
 
-**Setup**: Ready-made has twelve to start from. They are added switched off. New automation makes one of your own. Test does
-its steps at once, with made-up values. History says why a run did nothing or failed.
+## Kiểm thử
 
-## Limits
-
-- Calls, Messages and Notifications have to be on in TwinDesk for what needs them; the list says when one is off.
-- On Wayland nothing tells which app is in front, and no app gets global shortcuts. The page says so.
-- A battery, Wi-Fi or app automation runs when something changes, not for how it already was as TwinDesk started.
-- What this computer can't tell (say, the Wi-Fi's name with Location off) never counts as yes.
-- At a time the computer slept through, an automation is skipped, or runs as it wakes if you chose that. A clock changed by hand is
-  noticed within the hour.
-- A web address gets no headers or passwords of yours. 20 text messages an hour is the most, for all automations together.
-
-## Safety
-
-- **Values from outside are only text.** What a message, a file name or a web address says can be shown, copied, stored or
-  sent. It is never put into a program, script, path, key press or typing; in an address only after the `?`, encoded.
-- **Somebody else's automations** are shown in full before they are added, start switched off, and ask before a run's
-  first step that opens, runs, types, sends or contacts something, until you allow that automation. Export leaves your devices out, but
-  not the numbers, addresses and texts in your steps.
-- **Nothing runs wild**: one run at a time (skip, wait or start again), 20 times a minute, 10 minutes, 500 steps, a pause
-  between runs if you want one. One that starts itself is held back for a minute, and switched off the third time. Stop all, and
-  Pause all.
-
-## What it asks for
-
-Actions, events and asking you: always used. Phones: messages, replies, calls, media and switches in steps, and battery
-conditions. TwinDesk's settings: the setting step, sending files, copying, mouse and keyboard back here. Shortcuts, windows (choosing
-from a list), notifications, clipboard, files (Choose, in the editor), your devices' names. The internet: only for
-"Call a web address", to the address in the step.
-
-## Cost
-
-With everything off: no listener, timer or message, and about 1 MB of memory. On: only the events in use are watched, once each; times share one
-timer, set for the next one due and looked at once an hour at most until then. Conditions are read when they are asked.
-
-## Tests
-
-`node plugins/automations/test/engine.js` and `node plugins/automations/test/plugin.js` (with `TWINDESK_APP=<TwinDesk's
-source>` it also runs in TwinDesk's own plugin host).
+Chạy `node plugins/automations/test/engine.js` và `node plugins/automations/test/plugin.js`. Đặt `TWINDESK_APP` trỏ tới mã nguồn TwinDesk để kiểm tra với trình chạy tiện ích của TwinDesk.

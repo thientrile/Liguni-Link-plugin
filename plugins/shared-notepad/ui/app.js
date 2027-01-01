@@ -20,7 +20,7 @@
   const flash = new Set();
   const known = new Map(); // the first 16 of a SHA-256 -> {sha, name, size}: every file seen, for the pictures in the text
   let base = new Set(); // the pictures in the open note's text as last read or saved
-  const ed = Editor(box, { draw: (img) => drawPicture(img), changed: () => { if (!cur) return; dirty = true; say('Editing…', 'busy'); schedule(); soon(); renderList(); } });
+  const ed = Editor(box, { draw: (img) => drawPicture(img), changed: () => { if (!cur) return; dirty = true; say('Đang chỉnh sửa…', 'busy'); schedule(); soon(); renderList(); } });
   const typing = () => document.activeElement === box;
   function toText() { const p = ed.selection(); box.focus({ preventScroll: true }); ed.select(p[0], p[1]); }
   let keysNamed = false;
@@ -70,8 +70,8 @@
 
   const call = (op, args) => TwinDesk.call(op, args || {});
   const msg = (e) => (e && e.message) || String(e);
-  const nf = (n) => n.toLocaleString();
-  const plural = (n, one, many) => nf(n) + ' ' + (n === 1 ? one : many);
+  const nf = (n) => n.toLocaleString('vi');
+  const quantity = (n, unit) => nf(n) + ' ' + unit;
   function say(t, kind) {
     if (t !== lastStatus) { lastStatus = t; statusEl.textContent = t; }
     statusEl.dataset.kind = kind || '';
@@ -80,15 +80,15 @@
   function ago(ts) {
     if (!ts) return '';
     const s = Math.max(0, (Date.now() - ts) / 1000);
-    if (s < 45) return 'just now';
-    if (s < 3600) return Math.round(s / 60) + ' min ago';
-    if (s < 86400) return Math.round(s / 3600) + ' h ago';
-    if (s < 172800) return 'yesterday';
+    if (s < 45) return 'vừa xong';
+    if (s < 3600) return Math.round(s / 60) + ' phút trước';
+    if (s < 86400) return Math.round(s / 3600) + ' giờ trước';
+    if (s < 172800) return 'hôm qua';
     const d = new Date(ts);
     const opt = d.getFullYear() === new Date().getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' };
-    return 'on ' + d.toLocaleDateString(undefined, opt);
+    return 'ngày ' + d.toLocaleDateString('vi', opt);
   }
-  const whereName = (name) => (!name ? '' : name === me ? 'here' : 'on ' + name);
+  const whereName = (name) => (!name ? '' : name === me ? 'tại đây' : 'trên ' + name);
 
   // Text with the search words marked (built from text nodes: nothing a note holds is read as HTML).
   function withMarks(el, text, q) {
@@ -118,9 +118,9 @@
   function renderList() {
     const a = shown();
     const q = query.trim().toLowerCase();
-    countEl.textContent = matches ? plural(a.length, 'match', 'matches') : plural(notes.length, 'note', 'notes');
+    countEl.textContent = matches ? quantity(a.length, 'kết quả') : quantity(notes.length, 'ghi chú');
     noMatch.hidden = !(matches && !a.length && notes.length);
-    if (!noMatch.hidden) noMatch.textContent = 'No notes match “' + query.trim() + '”.';
+    if (!noMatch.hidden) noMatch.textContent = 'Không có ghi chú khớp với “' + query.trim() + '”.';
     const key = JSON.stringify([cur && cur.id, q, Math.floor(Date.now() / 30000), [...flash],
       a.map((n) => [n.id, n.title, n.snippet, n.updatedAt, n.byName, (n.files || []).length])]);
     if (key === listKey) return;
@@ -134,14 +134,15 @@
       b.dataset.id = n.id;
       b.tabIndex = n.id === active ? 0 : -1;
       if (cur && cur.id === n.id) b.setAttribute('aria-current', 'true');
-      const t = document.createElement('span'); t.className = 't'; withMarks(t, n.title, q);
+      const title = displayTitle(n.title);
+      const t = document.createElement('span'); t.className = 't'; withMarks(t, title, q);
       const s = document.createElement('span'); s.className = 's' + (n.snippet ? '' : ' none');
-      withMarks(s, n.snippet || ((n.files || []).length ? n.files[0].name : 'Empty note'), n.snippet ? q : '');
+      withMarks(s, n.snippet || ((n.files || []).length ? n.files[0].name : 'Ghi chú trống'), n.snippet ? q : '');
       const m = document.createElement('span'); m.className = 'm';
       const nFiles = (n.files || []).length;
-      m.textContent = ago(n.updatedAt) + (n.byName ? ' · ' + n.byName : '') + (nFiles ? ' · ' + plural(nFiles, 'file', 'files') : '');
+      m.textContent = ago(n.updatedAt) + (n.byName ? ' · ' + n.byName : '') + (nFiles ? ' · ' + quantity(nFiles, 'tệp') : '');
       b.append(t, s, m);
-      b.title = n.title;
+      b.title = title;
       b.addEventListener('click', () => openNote(n.id));
       return b;
     });
@@ -152,7 +153,7 @@
   function renderMeta() {
     if (!cur) { metaEl.textContent = ''; return; }
     const w = whereName(cur.byName);
-    metaEl.textContent = 'Edited ' + ago(cur.updatedAt) + (w ? ' ' + w : '') + (cur.createdAt ? ' · created ' + ago(cur.createdAt) : '');
+    metaEl.textContent = 'Đã sửa ' + ago(cur.updatedAt) + (w ? ' ' + w : '') + (cur.createdAt ? ' · tạo ' + ago(cur.createdAt) : '');
   }
 
   function renderStats() {
@@ -160,10 +161,10 @@
     const v = ed.plain().replace(/\uFFFC/g, '');
     const words = (v.match(/\S+/g) || []).length;
     const lines = v ? v.split('\n').length : 0;
-    let t = plural(words, 'word', 'words') + ' · ' + plural(v.length, 'character', 'characters') + ' · ' + plural(lines, 'line', 'lines');
+    let t = quantity(words, 'từ') + ' · ' + quantity(v.length, 'ký tự') + ' · ' + quantity(lines, 'dòng');
     const [from, to] = ed.selection();
     const sel = to - from;
-    if (sel && typing()) t = nf(sel) + ' selected · ' + t;
+    if (sel && typing()) t = nf(sel) + ' ký tự đã chọn · ' + t;
     statsEl.textContent = t;
   }
   function soon() {
@@ -174,12 +175,12 @@
   function renderSync(s) {
     const shared = Array.isArray(s.shared) ? s.shared : [];
     const off = Array.isArray(s.off) ? s.off : [];
-    if (s.syncing) { syncPill.dataset.kind = 'busy'; syncText.textContent = shared.length ? 'Syncing with ' + shared.join(', ') + '…' : 'Syncing…'; }
-    else if (shared.length) { syncPill.dataset.kind = 'good'; syncText.textContent = 'Shared with ' + shared.join(', '); }
-    else { syncPill.dataset.kind = ''; syncText.textContent = 'Only on ' + (me || 'this computer') + ' for now'; }
+    if (s.syncing) { syncPill.dataset.kind = 'busy'; syncText.textContent = shared.length ? 'Đang đồng bộ với ' + shared.join(', ') + '…' : 'Đang đồng bộ…'; }
+    else if (shared.length) { syncPill.dataset.kind = 'good'; syncText.textContent = 'Đã chia sẻ với ' + shared.join(', '); }
+    else { syncPill.dataset.kind = ''; syncText.textContent = 'Chỉ có trên ' + (me || 'máy tính này') + ' lúc này'; }
     syncPill.title = syncText.textContent;
     offEl.hidden = !off.length;
-    offEl.textContent = off.length ? 'Off on ' + off.join(', ') + ': turn Shared notepad on there to share' : '';
+    offEl.textContent = off.length ? 'Đang tắt trên ' + off.join(', ') + '. Bật Sổ ghi chú dùng chung trên các máy đó để chia sẻ' : '';
   }
 
   function render() {
@@ -198,8 +199,8 @@
     $('font').setAttribute('aria-pressed', String(prefs.font === 'mono'));
     $('smaller').disabled = prefs.size <= 11;
     $('bigger').disabled = prefs.size >= 22;
-    $('smaller').title = 'Smaller text (now ' + prefs.size + ' px)';
-    $('bigger').title = 'Bigger text (now ' + prefs.size + ' px)';
+    $('smaller').title = 'Chữ nhỏ hơn (hiện tại ' + prefs.size + ' px)';
+    $('bigger').title = 'Chữ lớn hơn (hiện tại ' + prefs.size + ' px)';
     if (sortSel.value !== prefs.sort) sortSel.value = prefs.sort;
     if (find.open) { paintHl(); }
   }
@@ -262,7 +263,7 @@
       body.back = [...now].filter((x) => !has.has(x)).map((x) => known.get(x.slice(0, 16)));
     }
     if (titleDirty) body.title = titleIn.value;
-    say('Saving…', 'busy');
+    say('Đang lưu…', 'busy');
     try {
       const m = await call('save', body);
       failed = false;
@@ -274,12 +275,12 @@
       }
       notes.forEach((n) => { if (n.id === m.id) Object.assign(n, m); });
       if (seen) seen.set(m.id, m.updatedAt);
-      if (dirty || titleDirty) say('Editing…', 'busy'); else say('Saved', 'good');
+      if (dirty || titleDirty) say('Đang chỉnh sửa…', 'busy'); else say('Đã lưu', 'good');
       render();
     } catch (e) {
       failed = true;
-      say(/isn’t there any more/.test(msg(e)) ? 'This note was deleted on another computer. Copy your text to keep it.'
-        : 'Not saved: ' + msg(e), 'bad');
+      say(/isn’t there any more/.test(msg(e)) ? 'Ghi chú này đã bị xóa trên máy tính khác. Hãy sao chép văn bản để giữ lại.'
+        : 'Chưa lưu · ' + msg(e), 'bad');
     } finally {
       saving = false;
       if (again) { again = false; saveNow(); } else if (!failed) catchUp().then(render); // what came meanwhile
@@ -297,7 +298,7 @@
     try {
       const d = await call('get', { id: m.id });
       if (busy() || !cur || cur.id !== d.id || (d.updatedAt <= cur.updatedAt && !lost)) return;
-      show(d); say('Updated ' + whereName(d.byName || '') || 'Updated', 'good');
+      show(d); say('Đã cập nhật ' + whereName(d.byName || '') || 'Đã cập nhật', 'good');
     } catch (e) { /* gone meanwhile: the next state says so */ }
   }
 
@@ -325,7 +326,7 @@
     if (query.trim()) scheduleSearch();
     if (failed && (dirty || titleDirty) && !saving) saveNow();
     if (cur && !notes.some((n) => n.id === cur.id)) {
-      if (dirty) say('This note was deleted on another computer. Copy your text to keep it.', 'bad');
+      if (dirty) say('Ghi chú này đã bị xóa trên máy tính khác. Hãy sao chép văn bản để giữ lại.', 'bad');
       else { cur = null; say(''); document.documentElement.classList.remove('open'); }
     }
     if (!cur && notes.length && !opening && !phone) {
@@ -402,8 +403,8 @@
   function paintHl() {
     const q = findIn.value;
     findCount.textContent = !q ? '' : find.hits.length
-      ? nf(find.i + 1) + ' of ' + nf(find.hits.length) + (find.hits.length >= MAX_HITS ? '+' : '')
-      : 'No matches';
+      ? nf(find.i + 1) + ' / ' + nf(find.hits.length) + (find.hits.length >= MAX_HITS ? '+' : '')
+      : 'Không tìm thấy kết quả';
     findCount.classList.toggle('none', !!q && !find.hits.length);
     CSS.highlights.delete('hit'); CSS.highlights.delete('hit-now');
     if (!find.open || !find.hits.length) return;
@@ -496,12 +497,13 @@
   $('askNo').addEventListener('click', () => { hideAsk(); toText(); });
   ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); hideAsk(); toText(); } });
 
+  const displayTitle = (title) => !title || title === 'Untitled' ? 'Chưa có tiêu đề' : title;
   async function bringBack(title, text, files) {
     try {
       const d = await call('new', { title: title, text: text, files: files || [] });
       if (!notes.some((n) => n.id === d.id)) notes.push(d);
       await openNote(d.id);
-      say('Brought back “' + d.title + '”', 'good');
+      say('Đã khôi phục “' + displayTitle(d.title) + '”', 'good');
     } catch (e) { say(msg(e), 'bad'); }
   }
 
@@ -511,7 +513,7 @@
   box.addEventListener('keydown', (e) => { if (e.key === 'Escape' && find.open) { e.preventDefault(); closeFind(false); } });
   titleIn.addEventListener('input', () => {
     if (!cur) return;
-    titleDirty = true; say('Editing…', 'busy'); schedule();
+    titleDirty = true; say('Đang chỉnh sửa…', 'busy'); schedule();
     notes.forEach((n) => { if (n.id === cur.id) n.title = titleIn.value || 'Untitled'; });
     renderList();
   });
@@ -523,14 +525,14 @@
     if (!cur) return;
     await saveNow();
     if (clip) {
-      try { const r = await call('copy', { id: cur.id }); say('Copied ' + plural(r.copied, 'character', 'characters'), 'good'); return; }
+      try { const r = await call('copy', { id: cur.id }); say('Đã sao chép ' + quantity(r.copied, 'ký tự'), 'good'); return; }
       catch (e) { say(msg(e), 'bad'); return; }
     }
-    if (phone && phone.can('clipboard')) { const w = readable(ed.value); try { await phone.copy(w); say('Copied ' + plural(w.length, 'character', 'characters'), 'good'); } catch (e) { say(msg(e), 'bad'); } return; }
+    if (phone && phone.can('clipboard')) { const w = readable(ed.value); try { await phone.copy(w); say('Đã sao chép ' + quantity(w.length, 'ký tự'), 'good'); } catch (e) { say(msg(e), 'bad'); } return; }
     toText(); ed.select(0, ed.plain().length);
     let ok = false;
     try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-    say(ok ? 'Copied ' + plural(ed.plain().length, 'character', 'characters') : 'Text selected: copy it now', ok ? 'good' : '');
+    say(ok ? 'Đã sao chép ' + quantity(ed.plain().length, 'ký tự') : 'Đã chọn văn bản. Hãy sao chép.', ok ? 'good' : '');
   });
   $('dup').addEventListener('click', async () => {
     if (!cur) return;
@@ -539,7 +541,7 @@
       const d = await call('duplicate', { id: cur.id });
       if (!notes.some((n) => n.id === d.id)) notes.push(d);
       await openNote(d.id);
-      say('Made a copy: “' + d.title + '”', 'good');
+      say('Đã tạo bản sao “' + d.title + '”', 'good');
     } catch (e) { say(msg(e), 'bad'); }
   });
   $('export').addEventListener('click', async () => {
@@ -548,7 +550,7 @@
     if (phone) { phone.share({ title: titleIn.value, text: readable(ed.value) }).catch((e) => say(msg(e), 'bad')); return; }
     try {
       const r = await call('export', { id: cur.id });
-      say('Exported to ' + r.file + (r.missing ? ' (' + plural(r.missing, 'file isn’t', 'files aren’t') + ' here yet)' : ''), 'good');
+      say('Đã xuất tới ' + r.file + (r.missing ? ' (' + quantity(r.missing, 'tệp') + ' chưa có trên máy này)' : ''), 'good');
     }
     catch (e) { say(msg(e), 'bad'); }
   });
@@ -559,21 +561,21 @@
 
   $('clear').addEventListener('click', () => {
     if (!cur) return;
-    if (!ed.value) { say('This note is already empty'); return; }
+    if (!ed.value) { say('Ghi chú này đang trống'); return; }
     const id = cur.id, old = ed.value, title = titleIn.value || 'Untitled';
     const had = filesOf(id).filter((f) => picturesIn(old).has(f.sha));
     ed.replace(''); saveNow(); renderStats(); toText();
     if (find.open) runFind(false);
-    showToast('Cleared “' + title + '” on every computer.', async () => {
-      if (cur && cur.id === id) { ed.replace(old); await saveNow(); renderStats(); say('Text brought back', 'good'); return; }
-      try { await call('save', { id: id, text: old, back: had }); await openNote(id); say('Text brought back', 'good'); }
+    showToast('Đã xóa nội dung “' + displayTitle(title) + '” trên mọi máy tính.', async () => {
+      if (cur && cur.id === id) { ed.replace(old); await saveNow(); renderStats(); say('Đã khôi phục văn bản', 'good'); return; }
+      try { await call('save', { id: id, text: old, back: had }); await openNote(id); say('Đã khôi phục văn bản', 'good'); }
       catch (e) { await bringBack(title, old, had); }
     });
   });
   $('del').addEventListener('click', () => {
     if (!cur) return;
     const id = cur.id;
-    askFirst('Delete “' + (titleIn.value || 'Untitled') + '” from every computer?', 'Delete', async () => {
+    askFirst('Xóa “' + displayTitle(titleIn.value) + '” khỏi mọi máy tính?', 'Xóa', async () => {
       const title = titleIn.value || 'Untitled', old = ed.value, had = filesOf(id);
       try {
         clearTimeout(timer);
@@ -584,7 +586,7 @@
         if (phone) document.documentElement.classList.remove('open');
         if (next) await openNote(next.id);
         render();
-        showToast('Deleted “' + title + '” from every computer.', () => bringBack(title, old, had));
+        showToast('Đã xóa “' + displayTitle(title) + '” khỏi mọi máy tính.', () => bringBack(title, old, had));
       } catch (e) { say(msg(e), 'bad'); }
     });
   });
@@ -643,14 +645,14 @@
   function drawPicture(img) {
     const f = img.file, n = cur && notes.find((x) => x.id === cur.id);
     const now = ((n && n.files) || []).find((x) => x.sha === f.sha);
-    if (now && !now.here) { say2(img, f.name + (now.pc != null ? ' · coming ' + now.pc + '%' : ' · not here yet'), 'It comes when a computer that has it is connected'); return; }
+    if (now && !now.here) { say2(img, f.name + (now.pc != null ? ' · coming ' + now.pc + '%' : ' · Chưa có trên máy này'), 'It comes when a computer that has it is connected'); return; }
     if (img.shows === f.sha) return;
     img.shows = f.sha;
     address(f).then((u) => {
       if (img.shows !== f.sha) return;
-      img.className = ''; img.src = u; img.title = f.name + (phone ? '' : ': double-click to see it large');
-      img.onerror = () => { img.onerror = null; say2(img, f.name + ' · can’t be shown'); img.shows = f.sha; };
-    }, () => { if (img.shows === f.sha) say2(img, f.name + ' · not here yet'); });
+      img.className = ''; img.src = u; img.title = f.name + (phone ? '' : ' · Bấm đúp để xem ảnh lớn');
+      img.onerror = () => { img.onerror = null; say2(img, f.name + ' · Không thể hiển thị'); img.shows = f.sha; };
+    }, () => { if (img.shows === f.sha) say2(img, f.name + ' · Chưa có trên máy này'); });
   }
 
   function cross(label, fn) {
@@ -675,22 +677,22 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'file'; b.disabled = !f.here;
       const name = document.createElement('span'); name.className = 'n'; name.textContent = f.name;
       const sub = document.createElement('span'); sub.className = 'z';
-      sub.textContent = f.here ? bytes(f.size) : f.pc != null ? 'Coming… ' + f.pc + '%' : 'Not here yet';
-      b.title = f.name + (f.here ? '' : ': it comes when a computer that has it is connected');
+      sub.textContent = f.here ? bytes(f.size) : f.pc != null ? 'Đang nhận… ' + f.pc + '%' : 'Chưa có trên máy này';
+      b.title = f.name + (f.here ? '' : ' · Tệp sẽ được nhận khi một máy tính có tệp kết nối');
       const ext = document.createElement('span'); ext.className = 'ext'; ext.textContent = ((/\.([a-z0-9]{1,5})$/i.exec(f.name) || [])[1] || 'file').toUpperCase();
       b.append(ext);
       b.addEventListener('click', () => saveCopy(f));
-      if (f.here) b.title = f.name + ': save a copy';
+      if (f.here) b.title = f.name + ' · Lưu một bản sao';
       const words = document.createElement('span'); words.className = 'w'; words.append(name, sub);
       b.append(words);
-      li.append(b, cross('Remove ' + f.name, () => removeFile(f)));
+      li.append(b, cross('Gỡ ' + f.name, () => removeFile(f)));
       return li;
     }).concat(mine.map((a) => {
       const li = document.createElement('li');
       const d = document.createElement('div'); d.className = 'file';
       const w = document.createElement('span'); w.className = 'w';
       const name = document.createElement('span'); name.className = 'n'; name.textContent = a.name;
-      const sub = document.createElement('span'); sub.className = 'z'; sub.textContent = 'Adding… ' + a.pc + '%';
+      const sub = document.createElement('span'); sub.className = 'z'; sub.textContent = 'Đang thêm… ' + a.pc + '%';
       w.append(name, sub); d.append(w); li.append(d);
       return li;
     }));
@@ -706,7 +708,7 @@
   function addFiles(list) {
     const files = [...list];
     if (!files.length || !cur) return;
-    if (!canAdd) { say('Pictures and files need a newer TwinDesk on this computer.', 'bad'); return; }
+    if (!canAdd) { say('Để dùng ảnh và tệp, hãy cập nhật TwinDesk trên máy tính này.', 'bad'); return; }
     const id = cur.id;
     // Pictures: their places in the text first, in order, then their bytes.
     const all = files.map((file) => {
@@ -744,11 +746,11 @@
       learn(m.files);
       const f = m.files.find((x) => x.sha === m.added);
       if (a.img && f) { if (ed.settle(a.img, known.get(f.sha.slice(0, 16)))) await saveNow(); }
-      else say(m.already ? '“' + name + '” is in this note already' : 'Added “' + name + '”', 'good');
+      else say(m.already ? '“' + name + '” đã có trong ghi chú này' : 'Đã thêm “' + name + '”', 'good');
     } catch (e) {
       if (t) call('cancel', { t: t }).catch(() => {});
       if (a.img) ed.drop(a.img);
-      say('“' + name + '” wasn’t added: ' + (e && e.name === 'NotReadableError' || e && e.name === 'NotFoundError' ? 'it can’t be read (a folder?)' : msg(e)), 'bad');
+      say('“' + name + '” chưa được thêm · ' + (e && e.name === 'NotReadableError' || e && e.name === 'NotFoundError' ? 'không đọc được, có thể đây là một thư mục' : msg(e)), 'bad');
     } finally {
       adding.splice(adding.indexOf(a), 1);
       render();
@@ -761,16 +763,16 @@
     try {
       took(await call('detach', { id: id, sha: f.sha }));
       render();
-      showToast('Removed “' + f.name + '” on every computer.', async () => {
-        try { took(await call('attach', { id: id, file: { sha: f.sha, name: f.name, size: f.size } })); render(); say('Brought back “' + f.name + '”', 'good'); }
+      showToast('Đã gỡ “' + f.name + '” trên mọi máy tính.', async () => {
+        try { took(await call('attach', { id: id, file: { sha: f.sha, name: f.name, size: f.size } })); render(); say('Đã khôi phục “' + f.name + '”', 'good'); }
         catch (e) { say(msg(e), 'bad'); }
       });
     } catch (e) { say(msg(e), 'bad'); }
   }
   async function saveCopy(f) {
     if (!cur) return;
-    if (phone) { say('Open it on one of your computers.'); return; }
-    try { const r = await call('saveFile', { id: cur.id, sha: f.sha }); say('Saved to ' + r.file, 'good'); } catch (e) { say(msg(e), 'bad'); }
+    if (phone) { say('Hãy mở tệp trên một trong các máy tính của bạn.'); return; }
+    try { const r = await call('saveFile', { id: cur.id, sha: f.sha }); say('Đã lưu vào ' + r.file, 'good'); } catch (e) { say(msg(e), 'bad'); }
   }
   async function view(f) {
     try {
@@ -873,7 +875,7 @@
   window.addEventListener('focus', theme);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) theme(); });
 
-  if (phone) { $('export').title = 'Share'; $('export').setAttribute('aria-label', 'Share'); box.dataset.hint = 'Start writing… it saves as you type and shows on your computers.'; $('pick').accept = 'image/*'; $('attach').title = 'Add pictures'; $('attach').setAttribute('aria-label', 'Add pictures'); $('viewSave').hidden = true; box.addEventListener('click', (e) => { if (e.target.nodeName === 'IMG' && e.target.file && !e.target.classList.contains('wait')) { const f = e.target.file; setTimeout(() => { const l = getSelection(); if (l.rangeCount) l.collapseToEnd(); box.blur(); view(f); }); } }); /* not left selected: a letter typed would replace it */ }
+  if (phone) { $('export').title = 'Chia sẻ'; $('export').setAttribute('aria-label', 'Chia sẻ'); box.dataset.hint = 'Bắt đầu viết… Nội dung tự lưu và hiện trên các máy tính của bạn.'; $('pick').accept = 'image/*'; $('attach').title = 'Thêm ảnh'; $('attach').setAttribute('aria-label', 'Thêm ảnh'); $('viewSave').hidden = true; box.addEventListener('click', (e) => { if (e.target.nodeName === 'IMG' && e.target.file && !e.target.classList.contains('wait')) { const f = e.target.file; setTimeout(() => { const l = getSelection(); if (l.rangeCount) l.collapseToEnd(); box.blur(); view(f); }); } }); /* not left selected: a letter typed would replace it */ }
   applyPrefs();
   theme();
   TwinDesk.onState((s) => { onState(s); });

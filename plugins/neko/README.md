@@ -1,49 +1,28 @@
 # Neko
 
-**A little pixel cat that chases your pointer, from one computer's screen to the next.**
+**Chú mèo pixel đuổi theo con trỏ của bạn qua nhiều màn hình.**
 
-![Neko's page in TwinDesk, with the cats to pick from](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/page.png)
+![Trang Neko trong TwinDesk với các mẫu mèo](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/page.png)
 
-## What you get
+Mèo chạy theo con trỏ, ngồi lại khi con trỏ dừng, tự liếm lông rồi ngủ. Khi bạn chuyển sang máy tính khác, mèo chạy tới cạnh màn hình, cào nhẹ rồi xuất hiện bên kia. Bạn có thể chọn mẫu Neko, Tabby, Dog, mèo mặc định hoặc ảnh khung hình của riêng bạn.
 
-- **A cat that follows your pointer.** It runs after it, sits when it stops, washes itself, yawns and falls asleep.
-- **It changes computers with you.** When your pointer goes to another computer, the cat runs to that edge of the screen, scratches it, and comes in on the next one.
-- **Four looks**: Neko, Tabby, Dog and a cat drawn for this plugin, or your own sprite sheet.
-- **Zoomies.** One button, and it runs laps around the screen for 10 seconds.
-- **Out of the way when you want.** *Only on the desktop* keeps it on your wallpaper, behind every window.
+## Cài đặt
 
-## Install
+Trong TwinDesk 3.4 trở lên, mở Plugin › Duyệt, chọn Cài đặt rồi khởi động lại TwinDesk. Cài plugin trên từng máy tính bạn muốn mèo ghé qua.
 
-In TwinDesk 3.4 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer the cat should visit.
+![Mèo chạy theo con trỏ từ máy này sang máy kia](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/screens.png)
 
-## Pictures
+## Sử dụng
 
-![The cat runs to the edge your pointer left by, and comes in on the next computer](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/screens.png)
-*The cat runs to the edge your pointer left by, and comes in on the next computer (an illustration with the plugin's own cats)*
+- **Gọi mèo** đưa mèo về máy này. **Chạy vòng quanh** cho mèo chạy quanh màn hình trong 10 giây.
+- **Mẫu hiển thị**, **Kích thước** và **Tốc độ** được đồng bộ giữa các máy. **Chỉ hiện trên màn hình nền** để mèo đi phía sau cửa sổ.
+- **Máy tính của bạn** cho biết Neko chạy ở đâu và lý do nếu không chạy.
+- **Đường đi giữa các màn hình** được ghi nhớ khi con trỏ chuyển máy. Chọn **Xóa đường đi** để ghi nhớ lại.
 
-## On its page
+Neko dùng một cửa sổ nhỏ để vẽ mèo, với mã nguồn trong `helper/`. Windows dùng PowerShell, macOS dùng `osascript`, Linux cần `python3` và GTK 3. Trên môi trường Wayland ngoài KDE, Neko chỉ thấy con trỏ khi nó ở trên cửa sổ X11. Plugin không truy cập Internet.
 
-- **Call the cat** brings it to this computer.
-- **Look, Size and Speed** are the same on every computer.
-- **Your computers** says where Neko is on, and why if it isn't running there.
-- **Paths between screens** are learned as your pointer moves from one computer to another. *Forget paths* starts over.
+Quyền **Máy tính khác** dùng để chia sẻ vị trí, mẫu mèo và đường đi. Quyền **Chạy chương trình** dùng để mở cửa sổ vẽ mèo.
 
-## How it works
+## Tác giả
 
-The cat is a small window of its own, drawn from the readable files in `helper/`: PowerShell on Windows, `osascript` on the Mac,
-and `python3` with GTK 3 on Linux. Nothing is downloaded, and nothing goes to the internet.
-
-## Limits
-
-- On a Wayland desktop other than KDE, the cat sees your pointer only over X11 windows. Its page says so.
-- Linux needs `python3` with GTK 3.
-
-## Permissions
-
-- **Other computers**: the cat's place, its look and the paths between your screens.
-- **Run programs**: the window that draws the cat.
-
-## Credits
-
-Made by [icariantk](https://github.com/icariantk). Neko, Tabby and Dog are classic sheets that
-[The Neko Archive](https://bomvel.neocities.org/neko/) lists as public domain.
+Do [icariantk](https://github.com/icariantk) thực hiện. [The Neko Archive](https://bomvel.neocities.org/neko/) liệt kê ảnh Neko, Tabby và Dog là tác phẩm thuộc phạm vi công cộng.

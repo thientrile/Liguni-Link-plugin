@@ -30,13 +30,13 @@ const isOn = (ctx, p) => { try { return ctx.control.get(p) === true; } catch (_)
 
 // The Deck's actions that ask first: they send, start something others see, or can lose work.
 const ASK = {
-  'phone.sendfile': (v) => ({ title: `Send ${v.paths.length} ${v.paths.length === 1 ? 'file' : 'files'}?`, text: v.paths.join('\n'), yes: 'Send' }),
-  'phone.sendclip': () => ({ title: 'Send what is copied to the phone?', yes: 'Send' }),
-  'phone.notify': (v) => ({ title: 'Show this on the phone?', text: words(v.title, v.text), yes: 'Send' }),
-  'win.close': () => ({ title: 'Close the window in front?', yes: 'Close it', danger: true }),
-  'sys.sleep': () => ({ title: 'Put this computer to sleep?', yes: 'Sleep', danger: true }),
-  'script': (v) => ({ title: 'Run this script?', text: v.path, yes: 'Run', danger: true }),
-  'obs.stream': () => ({ title: 'Start or stop streaming in OBS Studio?', yes: 'Go on', danger: true }),
+  'phone.sendfile': (v) => ({ title: `Gửi ${v.paths.length} tệp?`, text: v.paths.join('\n'), yes: 'Gửi' }),
+  'phone.sendclip': () => ({ title: 'Gửi nội dung trong bảng tạm tới điện thoại?', yes: 'Gửi' }),
+  'phone.notify': (v) => ({ title: 'Hiển thị nội dung này trên điện thoại?', text: words(v.title, v.text), yes: 'Gửi' }),
+  'win.close': () => ({ title: 'Đóng cửa sổ đang ở phía trước?', yes: 'Đóng', danger: true }),
+  'sys.sleep': () => ({ title: 'Cho máy tính này ngủ?', yes: 'Ngủ', danger: true }),
+  'script': (v) => ({ title: 'Chạy tập lệnh này?', text: v.path, yes: 'Chạy', danger: true }),
+  'obs.stream': () => ({ title: 'Bắt đầu hoặc dừng phát trực tiếp trong OBS Studio?', yes: 'Tiếp tục', danger: true }),
 };
 const OPTIONAL = ['title'];
 // More words to find them by, and the ones that are run again and again: the palette stays for the next Enter.
@@ -55,8 +55,8 @@ function actions({ ctx }) {
   return ctx.actions.catalog().filter((a) => a.id !== 'macro').map((a) => ({
     id: `a:${a.id}`, kind: 'action', t: a.label, s: a.ok ? a.desc : a.why, g: a.group, k: words(WORDS[a.id], a.id.startsWith('win.') && WINDOW), ic: 'action', level: LEVEL[a.id], ...(a.ok ? {} : { off: a.why }),
     ops: [{
-      label: 'Run',
-      fields: STEP[a.id] ? [] : a.fields.map((f) => ({ ...f, optional: OPTIONAL.includes(f.key) || NEXT.includes(a.id), min: f.min ?? 0, max: f.max ?? 1e6, ...(f.key === 'id' && f.type === 'text' ? { hint: NEXT.includes(a.id) ? 'Empty: the next one' : 'Its Bluetooth address' } : {}) })),
+      label: 'Chạy',
+      fields: STEP[a.id] ? [] : a.fields.map((f) => ({ ...f, optional: OPTIONAL.includes(f.key) || NEXT.includes(a.id), min: f.min ?? 0, max: f.max ?? 1e6, ...(f.key === 'id' && f.type === 'text' ? { hint: NEXT.includes(a.id) ? 'Bỏ trống để chọn mục tiếp theo' : 'Địa chỉ Bluetooth của thiết bị' } : {}) })),
       ask: ASK[a.id],
       after: !a.id.startsWith('phone.') && !STAY.includes(a.id), // it's for the app in front, not for the palette
       run: async (args) => { const r = await ctx.actions.run({ id: a.id, args: { ...STEP[a.id], ...args } }); if (!r.ok) throw new Error(r.why); return STAY.includes(a.id) ? { stay: true, note: a.label } : undefined; },
@@ -69,8 +69,8 @@ function actions({ ctx }) {
 function power({ ctx }) {
   if (!ctx.can('exec')) return [];
   return Power.of(ctx.system.os).map((p) => ({
-    id: `w:${p.id}`, kind: 'action', t: p.t, s: '', g: 'Power', k: `${p.k} power computer pc`, ic: 'power',
-    ops: [{ label: p.t, danger: true, ask: () => ({ title: p.title, text: 'Save your work first.', yes: p.t, danger: true }), run: p.run }],
+    id: `w:${p.id}`, kind: 'action', t: p.t, s: '', g: 'Nguồn', k: `${p.k} power computer pc`, ic: 'power',
+    ops: [{ label: p.t, danger: true, ask: () => ({ title: p.title, text: 'Hãy lưu công việc trước.', yes: p.t, danger: true }), run: p.run }],
   }));
 }
 
@@ -80,7 +80,7 @@ const act = async (ctx, id, args) => { const r = await ctx.actions.run({ id, arg
 
 async function programs({ ctx }) {
   return (await ctx.actions.apps()).slice(0, 2000).map((a) => ({
-    id: `o:${a.id}`, secret: true, kind: 'program', t: short(a.name, 100) || a.id, s: '', g: 'App', k: 'open start launch app program', ic: 'app', ops: [{ label: 'Open', after: true, run: () => act(ctx, 'app', { id: a.id, name: a.name }) }],
+    id: `o:${a.id}`, secret: true, kind: 'program', t: short(a.name, 100) || a.id, s: '', g: 'Ứng dụng', k: 'open start launch app program', ic: 'app', ops: [{ label: 'Mở', after: true, run: () => act(ctx, 'app', { id: a.id, name: a.name }) }],
   }));
 }
 
@@ -88,10 +88,10 @@ async function programs({ ctx }) {
 const RUNS = /\.(exe|com|scr|msi|bat|cmd|ps1|vbs|vbe|js|jse|wsf|hta|lnk|url|reg|jar|sh|run|command|tool|workflow|app|pkg|desktop|appimage|deb|rpm|py)$/i;
 // what: 'screenshots' or 'downloads', when it was found as one of the newest there.
 function fileEntry(ctx, f, what) {
-  const ops = [{ label: 'Open', after: true, ask: RUNS.test(f.name) ? () => ({ title: `Run ${f.name}?`, text: f.path, yes: 'Run', danger: true }) : undefined, run: () => act(ctx, 'open', { path: f.path }) }];
-  ops.push({ label: 'Open the folder it is in', after: true, run: () => act(ctx, 'open', { path: f.dir }) });
-  if (!f.folder) for (const d of ctx.control.devices.list()) if (d.connected) ops.push({ label: `Send to ${d.name || 'the device'}`, ask: () => ({ title: `Send ${f.name} to ${d.name || 'the device'}?`, text: f.path, yes: 'Send' }), run: () => ctx.control.send([f.path], d.id) });
-  ops.push({ label: 'Copy its path', run: () => ctx.control.clipboard.set(f.path) });
+  const ops = [{ label: 'Mở', after: true, ask: RUNS.test(f.name) ? () => ({ title: `Chạy ${f.name}?`, text: f.path, yes: 'Chạy', danger: true }) : undefined, run: () => act(ctx, 'open', { path: f.path }) }];
+  ops.push({ label: 'Mở thư mục chứa tệp', after: true, run: () => act(ctx, 'open', { path: f.dir }) });
+  if (!f.folder) for (const d of ctx.control.devices.list()) if (d.connected) ops.push({ label: `Gửi tới ${d.name || 'thiết bị'}`, ask: () => ({ title: `Gửi ${f.name} tới ${d.name || 'thiết bị'}?`, text: f.path, yes: 'Gửi' }), run: () => ctx.control.send([f.path], d.id) });
+  ops.push({ label: 'Sao chép đường dẫn', run: () => ctx.control.clipboard.set(f.path) });
   return { id: `i:${f.path}`, once: true, kind: 'file', t: f.name, s: f.dir, g: what ? { screenshots: 'Screenshot', downloads: 'Download' }[what] : f.folder ? 'Folder' : 'File', k: '', what, when: f.when, ic: f.folder ? 'folder' : 'file', ops };
 }
 
@@ -100,9 +100,9 @@ function fileEntry(ctx, f, what) {
 // Its buttons only: asking what plays would leave the phone telling it from then on. With media controls off in TwinDesk, that is said when one is pressed.
 function playing({ ctx }) {
   return phones(ctx).flatMap((d) => {
-    const on = d.name || 'the phone';
-    const one = (what, t, k, stay) => ({ id: `m:${what}:${d.id}`, secret: true, kind: 'action', t: `${t} on ${on}`, s: '', g: 'Media', k: `media music song phone ${k}`, ic: 'phone', ops: [{ label: 'Run', run: async () => { if (await ctx.phone.media.act(what, {}, d.id) === false) throw new Error(`${on} isn’t connected`); return stay ? { stay: true, note: t } : undefined; } }] });
-    return [one('toggle', 'Play or pause', 'resume'), one('next', 'Next track', 'skip', true), one('prev', 'Previous track', 'back', true)];
+    const on = d.name || 'điện thoại';
+    const one = (what, t, k, stay) => ({ id: `m:${what}:${d.id}`, secret: true, kind: 'action', t: `${t} trên ${on}`, s: '', g: 'Nội dung đang phát', k: `media music song phone ${k}`, ic: 'phone', ops: [{ label: 'Chạy', run: async () => { if (await ctx.phone.media.act(what, {}, d.id) === false) throw new Error(`${on} chưa kết nối`); return stay ? { stay: true, note: t } : undefined; } }] });
+    return [one('toggle', 'Phát hoặc tạm dừng', 'play pause resume'), one('next', 'Bài tiếp theo', 'next track skip', true), one('prev', 'Bài trước', 'previous track back', true)];
   });
 }
 
@@ -111,48 +111,48 @@ function playing({ ctx }) {
 function devices({ ctx }) {
   const out = [];
   const { mesh } = ctx.system;
-  const page = { label: 'Open its page in TwinDesk', after: true, run: () => ctx.control.pages.open('overview') };
+  const page = { label: 'Mở trang thiết bị trong TwinDesk', after: true, run: () => ctx.control.pages.open('overview') };
   for (const d of ctx.control.devices.list()) {
-    const name = d.name || 'Device';
+    const name = d.name || 'Thiết bị';
     const one = [];
-    const add = (id, t, op, ic = d.phone ? 'phone' : 'computer') => { const o = { label: t, ...op }; one.push(o); out.push({ id: `d:${id}:${d.id}`, secret: true, kind: 'device', t, s: '', g: 'Device', k: d.phone ? 'phone mobile' : 'computer pc mac', ic, ops: [o], mine: one }); };
+    const add = (id, t, op, ic = d.phone ? 'phone' : 'computer') => { const o = { label: t, ...op }; one.push(o); out.push({ id: `d:${id}:${d.id}`, secret: true, kind: 'device', t, s: '', g: 'Thiết bị', k: `${d.phone ? 'phone mobile' : 'computer pc mac'} ${{ connect: 'connect', screen: 'open screen', ring: 'ring', lock: 'lock', kvm: 'move keyboard mouse', files: 'send files', clip: 'send clipboard', ringstop: 'stop ringing' }[id]}`, ic, ops: [o], mine: one }); };
     if (!d.connected) {
-      if (d.connect) add('connect', `Connect to ${name}`, { run: () => ctx.control.devices.connect(d.id) });
+      if (d.connect) add('connect', `Kết nối tới ${name}`, { run: () => ctx.control.devices.connect(d.id) });
       continue;
     }
     if (d.phone) {
-      if (d.os === ANDROID) add('screen', `Open ${name}’s screen`, { after: true, run: () => ctx.phone.screen(d.id) });
-      add('ring', `Ring ${name}`, { run: () => ctx.phone.ring(true, d.id) });
-      if (d.os === ANDROID) add('lock', `Lock ${name}`, { run: () => ctx.phone.lock(d.id) });
-    } else if (mesh) add('kvm', `Move keyboard and mouse to ${name}`, { after: true, run: () => { if (!ctx.control.kvm.to(d.id)) throw new Error(`${name} doesn’t take the keyboard and mouse now`); } });
-    if (ctx.pickFiles) add('files', `Send files to ${name}`, { fields: [{ key: 'paths', type: 'paths', label: 'Files' }], ask: (v) => ({ title: `Send ${v.paths.length} ${v.paths.length === 1 ? 'file' : 'files'} to ${name}?`, text: v.paths.join('\n'), yes: 'Send' }), run: (v) => ctx.control.send(v.paths, d.id) }, 'send');
-    add('clip', `Send the clipboard to ${name}`, {
-      ask: async () => { const text = await ctx.control.clipboard.get(); if (!text) throw new Error('Nothing is copied'); return { title: `Send what is copied to ${name}?`, text: text.slice(0, 1000), yes: 'Send' }; },
+      if (d.os === ANDROID) add('screen', `Mở màn hình ${name}`, { after: true, run: () => ctx.phone.screen(d.id) });
+      add('ring', `Đổ chuông ${name}`, { run: () => ctx.phone.ring(true, d.id) });
+      if (d.os === ANDROID) add('lock', `Khóa ${name}`, { run: () => ctx.phone.lock(d.id) });
+    } else if (mesh) add('kvm', `Chuyển bàn phím và chuột sang ${name}`, { after: true, run: () => { if (!ctx.control.kvm.to(d.id)) throw new Error(`${name} hiện chưa thể nhận bàn phím và chuột`); } });
+    if (ctx.pickFiles) add('files', `Gửi tệp tới ${name}`, { fields: [{ key: 'paths', type: 'paths', label: 'Tệp' }], ask: (v) => ({ title: `Gửi ${v.paths.length} tệp tới ${name}?`, text: v.paths.join('\n'), yes: 'Gửi' }), run: (v) => ctx.control.send(v.paths, d.id) }, 'send');
+    add('clip', `Gửi bảng tạm tới ${name}`, {
+      ask: async () => { const text = await ctx.control.clipboard.get(); if (!text) throw new Error('Bảng tạm trống'); return { title: `Gửi nội dung trong bảng tạm tới ${name}?`, text: text.slice(0, 1000), yes: 'Gửi' }; },
       run: () => ctx.control.clipboard.send(d.id),
     }, 'send');
-    if (d.phone) add('ringstop', `Stop ringing ${name}`, { run: () => ctx.phone.ring(false, d.id) });
+    if (d.phone) add('ringstop', `Dừng đổ chuông trên ${name}`, { run: () => ctx.phone.ring(false, d.id) });
     one.push(page);
   }
   for (const e of out) { e.ops = [e.ops[0], ...e.mine.filter((o) => o !== e.ops[0])]; delete e.mine; } // Tab: everything of that device
-  if (mesh) { try { if (ctx.control.kvm.get().mode === 'driving') out.push({ id: 'd:home', kind: 'device', t: 'Bring keyboard and mouse back here', s: '', g: 'Device', k: 'home return', ic: 'computer', ops: [{ label: 'Bring back', after: true, run: () => ctx.control.kvm.home() }] }); } catch (_) { /* not told */ } }
+  if (mesh) { try { if (ctx.control.kvm.get().mode === 'driving') out.push({ id: 'd:home', kind: 'device', t: 'Đưa bàn phím và chuột trở về đây', s: '', g: 'Thiết bị', k: 'home return', ic: 'computer', ops: [{ label: 'Đưa về đây', after: true, run: () => ctx.control.kvm.home() }] }); } catch (_) { /* not told */ } }
   return out;
 }
 
-const SIDE = { left: 'on the left', right: 'on the right', top: 'above', bottom: 'below' };
+const SIDE = { left: 'bên trái', right: 'bên phải', top: 'phía trên', bottom: 'phía dưới' };
 function layouts({ ctx, used }) {
   const now = ctx.control.layout.get();
   const out = [];
   const set = async (v) => { const r = await ctx.control.layout.set(v); if (!r.ok) throw new Error(r.why); };
-  if (now.side !== undefined) for (const [side, says] of Object.entries(SIDE)) out.push({ id: `l:${side}`, kind: 'layout', t: `The other computer is ${says}`, s: '', g: 'Layout', k: 'arrange screens side', v: now.side === side ? 'Now' : '', ic: 'layout', ops: [{ label: 'Use', run: () => set({ side }) }] });
+  if (now.side !== undefined) for (const [side, says] of Object.entries(SIDE)) out.push({ id: `l:${side}`, kind: 'layout', t: `Máy tính kia ở ${says}`, s: '', g: 'Bố cục', k: 'arrange screens side', v: now.side === side ? 'Hiện tại' : '', ic: 'layout', ops: [{ label: 'Dùng', run: () => set({ side }) }] });
   else if (Array.isArray(now.cells)) {
     for (const l of used.layouts) {
-      out.push({ id: `l:own:${l.name}`, secret: true, kind: 'layout', t: `Layout: ${l.name}`, s: '', g: 'Layout', k: 'arrange devices', ic: 'layout', ops: [
-        { label: 'Use', run: () => set(l.value) },
-        { label: 'Delete this layout', danger: true, ask: () => ({ title: `Delete the layout ${l.name}?`, yes: 'Delete', danger: true }), run: () => used.dropLayout(l.name) },
+      out.push({ id: `l:own:${l.name}`, secret: true, kind: 'layout', t: `Bố cục · ${l.name}`, s: '', g: 'Bố cục', k: 'arrange devices', ic: 'layout', ops: [
+        { label: 'Dùng', run: () => set(l.value) },
+        { label: 'Xóa bố cục này', danger: true, ask: () => ({ title: `Xóa bố cục ${l.name}?`, yes: 'Xóa', danger: true }), run: () => used.dropLayout(l.name) },
       ] });
     }
-    out.push({ id: 'l:save', kind: 'layout', t: 'Save this layout of devices…', s: '', g: 'Layout', k: 'arrange', ic: 'layout', ops: [{
-      label: 'Save', fields: [{ key: 'name', type: 'text', label: 'Name', valid: (v) => v.length <= 60, hint: 'Up to 60 letters' }],
+    out.push({ id: 'l:save', kind: 'layout', t: 'Lưu bố cục thiết bị này…', s: '', g: 'Bố cục', k: 'arrange', ic: 'layout', ops: [{
+      label: 'Lưu', fields: [{ key: 'name', type: 'text', label: 'Tên', valid: (v) => v.length <= 60, hint: 'Tối đa 60 ký tự' }],
       run: ({ name }) => { const { cells } = ctx.control.layout.get(); used.saveLayout(name.trim(), { cells: cells.map(({ id, x, y }) => ({ id, x, y })) }); },
     }] });
   }
@@ -163,38 +163,38 @@ function layouts({ ctx, used }) {
 
 const PAGE = { kvm: 'cursor', keys: 'keyboard', clipboard: 'clipboard', audio: 'audio', notifs: 'notifications', files: 'files', rezume: 'rezume', phone: 'mirror', net: 'connection' };
 const LABELS = {
-  'files.outboxHours': { 0: 'Don’t keep', 1: '1 hour', 24: '1 day', 168: '1 week' },
-  'phone.maxSize': { 0: 'As on the phone' },
+  'files.outboxHours': { 0: 'Không giữ', 1: '1 giờ', 24: '1 ngày', 168: '1 tuần' },
+  'phone.maxSize': { 0: 'Như trên điện thoại' },
 };
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const labelOf = (p, v) => (typeof v === 'boolean' ? (v ? 'On' : 'Off') : (LABELS[p] || {})[v] || (v === '' ? 'The system’s' : cap(String(v))));
+const labelOf = (p, v) => (typeof v === 'boolean' ? (v ? 'Bật' : 'Tắt') : (LABELS[p] || {})[v] || (v === '' ? 'Theo hệ thống' : cap(String(v))));
 
 function settings({ ctx }) {
   const pages = ctx.control.pages.list();
   const known = new Set(pages.map((p) => p.id));
-  const open = (id) => ({ label: 'Open in TwinDesk', after: true, run: () => ctx.control.pages.open(id) });
-  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Page', k: `${p.id} open page twindesk`, ic: 'page', ops: [open(p.id)] }));
+  const open = (id) => ({ label: 'Mở trong TwinDesk', after: true, run: () => ctx.control.pages.open(id) });
+  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Trang', k: `${p.id} open page twindesk`, ic: 'page', ops: [open(p.id)] }));
   for (const x of ctx.control.list()) {
     const change = async (v) => { const r = await ctx.control.set(x.path, v); if (!r.ok) throw new Error(r.why); return { stay: true, v: labelOf(x.path, r.value), note: `${x.label}: ${labelOf(x.path, r.value)}` }; };
     const group = x.path.split('.')[0];
-    const op = { label: 'Change' };
+    const op = { label: 'Thay đổi' };
     let off = '';
     if (x.type === 'switch') {
-      op.label = 'Switch on or off';
+      op.label = 'Bật hoặc tắt';
       op.run = () => change(!ctx.control.get(x.path));
-      if (x.offOnly && !x.value) off = 'Only you can switch this on, in TwinDesk';
-      else if (x.offOnly) op.ask = () => (ctx.control.get(x.path) ? { title: `Switch off ${x.label}?`, text: 'It can only be switched on again in TwinDesk.', yes: 'Switch off', danger: true } : null);
+      if (x.offOnly && !x.value) off = 'Bạn có thể bật mục này trong TwinDesk';
+      else if (x.offOnly) op.ask = () => (ctx.control.get(x.path) ? { title: `Tắt ${x.label}?`, text: 'Chỉ có thể bật lại trong TwinDesk.', yes: 'Tắt', danger: true } : null);
     } else {
       op.fields = [x.type === 'select' ? { key: 'v', type: 'choice', label: x.label, options: x.options.map((o) => ({ value: o, label: labelOf(x.path, o) })) }
         : x.type === 'number' ? { key: 'v', type: 'number', label: x.label, min: x.min, max: x.max, value: String(x.value) }
-          : { key: 'v', type: 'text', label: x.label, hint: 'Like #0a84ff, or empty for the system’s', optional: true, valid: (v) => /^(#[0-9a-f]{6})?$/i.test(v), value: x.value }];
+          : { key: 'v', type: 'text', label: x.label, hint: 'Ví dụ #0a84ff. Bỏ trống để dùng màu hệ thống', optional: true, valid: (v) => /^(#[0-9a-f]{6})?$/i.test(v), value: x.value }];
       op.run = ({ v }) => change(v);
     }
     const to = known.has(PAGE[group]) ? PAGE[group] : 'general';
     // One that can't be switched on from here opens its page instead.
-    out.push({ id: `s:${x.path}`, kind: 'setting', t: x.label, s: off, g: 'Setting', k: `${group} setting`, v: labelOf(x.path, x.value), ic: 'setting', off, ops: off ? [open(to)] : [op, open(to)] });
+    out.push({ id: `s:${x.path}`, kind: 'setting', t: x.label, s: off, g: 'Cài đặt', k: `${group} setting`, v: labelOf(x.path, x.value), ic: 'setting', off, ops: off ? [open(to)] : [op, open(to)] });
   }
-  for (const p of pages) if (p.page) out.push({ id: `f:${p.id}:${p.title}`.slice(0, 200), kind: 'page', t: p.title, s: p.page, g: 'Page', k: p.words, ic: 'page', ops: [open(p.id)] });
+  for (const p of pages) if (p.page) out.push({ id: `f:${p.id}:${p.title}`.slice(0, 200), kind: 'page', t: p.title, s: p.page, g: 'Trang', k: p.words, ic: 'page', ops: [open(p.id)] });
   return out;
 }
 
@@ -206,16 +206,16 @@ function people({ ctx }) {
     const numbers = (Array.isArray(c && c.numbers) ? c.numbers : []).filter((n) => n && typeof n.n === 'string' && /\d/.test(n.n)).slice(0, 20);
     if (!numbers.length) return [];
     const name = short(c.name, 100) || numbers[0].n;
-    const to = { key: 'to', type: 'choice', label: 'Number', options: numbers.map((n) => ({ value: n.n, label: words(n.n, n.label && `(${n.label})`) })) };
-    const call = { label: 'Call', fields: [to], ask: (v) => ({ title: `Call ${name}?`, text: v.to, yes: 'Call' }), run: (v) => ctx.phone.calls.dial(v.to, d.id) };
-    const text = { label: 'Message', fields: [to, { key: 'text', type: 'text', label: `Message to ${name}`, multiline: true }], ask: (v) => ({ title: `Send to ${name}, ${v.to}?`, text: v.text, yes: 'Send' }), run: (v) => ctx.phone.messages.send(v.to, v.text, d.id) };
-    return [{ id: `p:${d.id}:${name}:${numbers[0].n}`, secret: true, kind: 'person', t: name, s: short(numbers.map((n) => n.n).join(', '), 80), g: 'Contact', k: `${numbers.map((n) => n.n.replace(/\D/g, '')).join(' ')} call message text`, ic: 'person', ops: texts ? [text, call] : [call] }];
+    const to = { key: 'to', type: 'choice', label: 'Số điện thoại', options: numbers.map((n) => ({ value: n.n, label: words(n.n, n.label && `(${n.label})`) })) };
+    const call = { label: 'Gọi', fields: [to], ask: (v) => ({ title: `Gọi ${name}?`, text: v.to, yes: 'Gọi' }), run: (v) => ctx.phone.calls.dial(v.to, d.id) };
+    const text = { label: 'Nhắn tin', fields: [to, { key: 'text', type: 'text', label: `Nhắn tin cho ${name}`, multiline: true }], ask: (v) => ({ title: `Gửi tới ${name}, số ${v.to}?`, text: v.text, yes: 'Gửi' }), run: (v) => ctx.phone.messages.send(v.to, v.text, d.id) };
+    return [{ id: `p:${d.id}:${name}:${numbers[0].n}`, secret: true, kind: 'person', t: name, s: short(numbers.map((n) => n.n).join(', '), 80), g: 'Liên hệ', k: `${numbers.map((n) => n.n.replace(/\D/g, '')).join(' ')} call message text`, ic: 'person', ops: texts ? [text, call] : [call] }];
   }));
 }
 
 function apps({ ctx }) {
   return each(phones(ctx).filter((d) => d.os === ANDROID), (d) => ctx.phone.apps.list(d.id).map((a) => ({
-    id: `x:${d.id}:${a.id}`, secret: true, kind: 'app', t: short(a.name, 100) || a.id, s: `On ${d.name || 'the phone'}`, g: 'Phone app', k: 'open window', ic: 'app', ops: [{ label: 'Open in a window', after: true, run: () => ctx.phone.apps.open(a.id, d.id) }],
+    id: `x:${d.id}:${a.id}`, secret: true, kind: 'app', t: short(a.name, 100) || a.id, s: `Trên ${d.name || 'điện thoại'}`, g: 'Ứng dụng điện thoại', k: 'open window', ic: 'app', ops: [{ label: 'Mở trong cửa sổ', after: true, run: () => ctx.phone.apps.open(a.id, d.id) }],
   })));
 }
 
@@ -224,36 +224,36 @@ function notifs({ ctx }) {
     const from = short(n.title, 100) || n.appName || n.app;
     const code = otpOf(words(n.title, n.text));
     const ops = [];
-    if (code) ops.push({ label: `Copy the code ${code}`, run: () => ctx.control.clipboard.set(code) });
-    if (n.reply) ops.push({ label: 'Reply', fields: [{ key: 'text', type: 'text', label: `Reply to ${from}`, multiline: true }], ask: (v) => ({ title: `Send to ${from}?`, text: v.text, yes: 'Send' }), run: async (v) => { if (await ctx.phone.notifications.reply(n.id, v.text, d.id) === false) throw new Error('The phone couldn’t'); } });
+    if (code) ops.push({ label: `Sao chép mã ${code}`, run: () => ctx.control.clipboard.set(code) });
+    if (n.reply) ops.push({ label: 'Trả lời', fields: [{ key: 'text', type: 'text', label: `Trả lời ${from}`, multiline: true }], ask: (v) => ({ title: `Gửi tới ${from}?`, text: v.text, yes: 'Gửi' }), run: async (v) => { if (await ctx.phone.notifications.reply(n.id, v.text, d.id) === false) throw new Error('Điện thoại không thực hiện được'); } });
     // The app's own buttons can do anything, from Archive to Pay: always asked.
     for (const a of n.actions || []) if (a.label) ops.push({ label: a.label, ask: () => ({ title: `${a.label}?`, text: words(n.appName && `${n.appName}:`, from), yes: a.label, danger: true }), run: () => ctx.phone.notifications.act(n.id, a.i, d.id) });
-    ops.push({ label: 'Dismiss', run: () => ctx.phone.notifications.dismiss(n.id, d.id) });
-    return { id: `n:${d.id}:${n.id}`, once: true, kind: 'notif', t: from, s: short(n.text, 140), g: n.appName || 'Notification', k: 'notification', ic: 'bell', ops };
+    ops.push({ label: 'Bỏ qua', run: () => ctx.phone.notifications.dismiss(n.id, d.id) });
+    return { id: `n:${d.id}:${n.id}`, once: true, kind: 'notif', t: from, s: short(n.text, 140), g: n.appName || 'Thông báo', k: 'notification', ic: 'bell', ops };
   }));
 }
 
 function clips({ ctx }) {
   return ctx.control.clipboard.recent().slice(0, 50).map((c) => ({
-    id: `c:${c.at}`, once: true, kind: 'clip', t: c.image ? 'Picture' : short(c.text, 100) || 'Empty', s: c.dir === 'in' ? 'Came from another device' : 'Copied here', g: 'Copy', k: 'clipboard history copied recent paste', ic: 'clip', ops: [
-      { label: 'Copy again', run: () => ctx.control.clipboard.copy(c.at) },
-      { label: 'Paste it in the app before', after: true, run: async () => { await ctx.control.clipboard.copy(c.at); await act(ctx, 'clip.paste', {}); } },
+    id: `c:${c.at}`, once: true, kind: 'clip', t: c.image ? 'Ảnh' : short(c.text, 100) || 'Trống', s: c.dir === 'in' ? 'Đến từ thiết bị khác' : 'Đã sao chép trên máy này', g: 'Bản sao', k: 'clipboard history copied recent paste', ic: 'clip', ops: [
+      { label: 'Sao chép lại', run: () => ctx.control.clipboard.copy(c.at) },
+      { label: 'Dán trong ứng dụng trước đó', after: true, run: async () => { await ctx.control.clipboard.copy(c.at); await act(ctx, 'clip.paste', {}); } },
     ],
   }));
 }
 
 const SOURCES = [
-  { id: 'devices', label: 'Devices', setting: 'devices', kinds: ['device'], load: devices },
-  { id: 'actions', label: 'Actions', setting: 'actions', kinds: ['action'], load: actions },
-  { id: 'power', label: 'Power', setting: 'actions', kinds: ['action'], load: power },
-  { id: 'playing', label: 'Media', setting: 'actions', kinds: ['action'], load: playing },
-  { id: 'layouts', label: 'Layouts', setting: 'devices', kinds: ['layout'], load: layouts },
-  { id: 'settings', label: 'Settings', setting: 'settings', kinds: ['setting', 'page'], load: settings },
-  { id: 'notifs', label: 'Notifications', setting: 'notifs', kinds: ['notif'], load: notifs },
-  { id: 'clips', label: 'Recent copies', setting: 'clips', kinds: ['clip'], load: clips },
-  { id: 'apps', label: 'Phone apps', setting: 'apps', kinds: ['app'], load: apps },
-  { id: 'programs', label: 'Apps', setting: 'programs', kinds: ['program'], later: true, load: programs },
-  { id: 'people', label: 'Contacts', setting: 'people', kinds: ['person'], later: true, load: people },
+  { id: 'devices', label: 'Thiết bị', setting: 'devices', kinds: ['device'], load: devices },
+  { id: 'actions', label: 'Hành động', setting: 'actions', kinds: ['action'], load: actions },
+  { id: 'power', label: 'Nguồn', setting: 'actions', kinds: ['action'], load: power },
+  { id: 'playing', label: 'Nội dung đang phát', setting: 'actions', kinds: ['action'], load: playing },
+  { id: 'layouts', label: 'Bố cục', setting: 'devices', kinds: ['layout'], load: layouts },
+  { id: 'settings', label: 'Cài đặt', setting: 'settings', kinds: ['setting', 'page'], load: settings },
+  { id: 'notifs', label: 'Thông báo', setting: 'notifs', kinds: ['notif'], load: notifs },
+  { id: 'clips', label: 'Đã sao chép gần đây', setting: 'clips', kinds: ['clip'], load: clips },
+  { id: 'apps', label: 'Ứng dụng điện thoại', setting: 'apps', kinds: ['app'], load: apps },
+  { id: 'programs', label: 'Ứng dụng', setting: 'programs', kinds: ['program'], later: true, load: programs },
+  { id: 'people', label: 'Danh bạ', setting: 'people', kinds: ['person'], later: true, load: people },
 ];
 
 module.exports = { SOURCES, fileEntry, errText };

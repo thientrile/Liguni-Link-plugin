@@ -1,62 +1,39 @@
-# Shared notepad
+# Sổ ghi chú dùng chung
 
-**Notes shared by your computers. Type on one, read it on the others.**
+**Viết ghi chú trên một máy tính và đọc trên các máy khác.**
 
-![Shared notepad's page in TwinDesk, with a picture in a note shared with a laptop](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/notes.png)
+![Trang ghi chú trong TwinDesk, với ảnh trong ghi chú được chia sẻ với máy tính xách tay](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/notes.png)
 
-## What you get
+## Tính năng
 
-- **The same notes on every computer** that has the plugin. A change shows on the others about a second after you stop typing.
-- **It saves as you type**, and works while the other computers are away. They catch up when they are back.
-- **Pictures in the text**: paste them, drop them where they go, or use the paper clip. They are cut, copied and deleted
-  with the text; a double click shows one large.
-- **Other files** too, listed under the note.
-- **On your phone too**: read, write, speak and share notes, and add pictures, under Plugins in TwinDesk 3.6 or later there and on the computer.
-- **Search** in all your notes, and **find** in the open one.
-- **Copy**, **duplicate** or **export** a note as a `.txt` file.
-- **Undo** after clearing or deleting a note.
-- **In TwinDesk's own look**, light or dark, whatever its style or theme.
-- **In [Notchie](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie) too**: its Note page has the same notes.
-- Font, text size, line wrap and the list's order, kept for each computer.
+- Các máy đã cài tiện ích dùng chung ghi chú. Thay đổi hiện trên máy khác khoảng một giây sau khi bạn ngừng nhập. Ghi chú tự lưu kể cả khi máy khác ngoại tuyến và đồng bộ khi máy đó kết nối lại.
+- Dán hoặc kéo thả ảnh vào văn bản, hoặc dùng nút đính kèm. Có thể cắt, sao chép, xóa hoặc bấm đúp để xem ảnh lớn. Các tệp khác nằm dưới ghi chú.
+- Tìm trong tất cả ghi chú hoặc trong ghi chú đang mở. Có thể sao chép, nhân bản, xuất thành tệp `.txt` hoặc hoàn tác sau khi xóa ghi chú hay nội dung.
+- Trên điện thoại, mở mục Tiện ích để đọc, viết, nhập bằng giọng nói, chia sẻ ghi chú và thêm ảnh. Cần TwinDesk 3.6 trở lên trên điện thoại và máy tính.
+- Giao diện theo chủ đề sáng hoặc tối của TwinDesk. Phông chữ, cỡ chữ, ngắt dòng và thứ tự danh sách được lưu trên từng máy.
+- Trang ghi chú trong [Notchie](https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie) cũng dùng chung các ghi chú này.
 
-## Install
+## Cài đặt
 
-In TwinDesk 3.4 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer that should have the notes.
+Trong TwinDesk 3.4 trở lên, mở Tiện ích › Duyệt rồi cài đặt. Khởi động lại TwinDesk. Cài trên từng máy cần dùng ghi chú.
 
-## Pictures
+## Hình ảnh
 
-![The same note on the other computer, in dark mode](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/dark.png)
-*The same note on the other computer, in dark mode*
+![Cùng một ghi chú trên máy khác ở chế độ tối](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/dark.png)
+![Ghi chú có ảnh trên điện thoại](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/phone.png)
+![Tìm trong ghi chú ở chế độ tối](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/find.png)
 
-![A note with a picture on a phone](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/phone.png)
-*The same notes on a phone*
+## Lưu trữ và giới hạn
 
-![Find in a note, in dark mode](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-notepad/find.png)
-*Find in a note, in dark mode*
+- Ghi chú và tệp nằm trên mỗi máy tính và chỉ truyền qua kết nối TwinDesk. Dữ liệu lưu trên máy không được mã hóa.
+- Mọi máy tính đã kết nối và cài tiện ích đều nhận ghi chú. Để ngăn chia sẻ với một máy, chọn *Không cho phép* cho máy đó trong cửa sổ Tiện ích trên từng máy còn lại. Ghi chú đã nhận vẫn còn trên máy đó.
+- Văn bản thuần tối đa khoảng 240 KB mỗi ghi chú. Tối đa 20 ảnh hoặc tệp, mỗi tệp tối đa 100 MB. Cả hai máy tính cần TwinDesk 3.6 trở lên để chia sẻ tệp. Bản cũ hơn vẫn chia sẻ được văn bản.
+- Khi hai máy sửa cùng một ghi chú đồng thời, thay đổi mới nhất được giữ đối với văn bản và danh sách tệp.
+- Điện thoại hiển thị 500 ghi chú mới nhất khi kết nối với máy tính qua Wi-Fi và không lưu bản sao.
+- Gỡ tiện ích sẽ xóa ghi chú trên máy tính đó. Các máy khác giữ bản sao của mình.
 
-## Where your notes are
+## Quyền
 
-In a file on each of your computers, with the pictures and files next to it. They go from one to another through TwinDesk's own connection, and nowhere else. The file
-isn't encrypted, so it's no place for passwords.
+Tiện ích chia sẻ ghi chú với các máy tính khác. Nếu có quyền bảng tạm, tiện ích chỉ dùng để ghi văn bản đã sao chép. Nếu có quyền mở liên kết và tệp, tiện ích có thể mở thư mục chứa ghi chú đã xuất.
 
-Every computer connected to yours that has the plugin gets all the notes. To keep one out, choose *Not allowed* for it in the
-plugin's rows in the Plugins window, on each of your other computers. Notes it already has stay there.
-
-## Limits
-
-- Text without formatting, up to about 240 KB a note.
-- 20 pictures or files in a note, 100 MB each. They need TwinDesk 3.6 or later on both computers. With an
-  earlier one, the text is still shared.
-- If two computers change the same note at the same time, the last change wins, for its text and for its list of files.
-- On a phone the notes open while it is connected to a computer over Wi-Fi. The phone keeps no copy, and shows the 500 newest.
-- Removing the plugin deletes the notes on that computer. The others keep theirs.
-
-## Permissions
-
-- **Other computers**: the notes.
-- **Clipboard**, if there: *Copy text*. It never reads it.
-- **Links and files**, if there: the folder of an exported note.
-
-## Credits
-
-Made by [icariantk](https://github.com/icariantk).
+Tác giả [icariantk](https://github.com/icariantk).

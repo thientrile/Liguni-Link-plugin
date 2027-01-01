@@ -24,18 +24,18 @@ const one = (x) => ({ name: 'A', when: [{ type: 'sms' }], do: [{ type: 'copy', t
 
 // ---- a file from anybody ----
 for (const [text, why] of [
-  ['', /Not an automations/], ['null', /Not an/], ['[]', /Not an/], ['{"format":"x"}', /Not an/], ['{'.repeat(1e5), /Not an/], [`"${'a'.repeat(2e6)}"`, /too large/],
-  [JSON.stringify({ format: 'twindesk-automations', version: 2, automations: [one()] }), /newer version/], [file(), /1 to 100/], [file(...Array(101).fill(one())), /1 to 100/], [file(null), /Not an automation/],
-  [file(one({ when: [{ type: 'device.hacked' }] })), /A: A trigger this version doesn’t know: device.hacked/], [file(one({ when: [{ type: '__proto__' }] })), /doesn’t know/], [file(one({ when: { length: 1 } })), /not a list/],
+  ['', /Tệp không chứa tự động hóa/], ['null', /Tệp không chứa tự động hóa/], ['[]', /Tệp không chứa tự động hóa/], ['{"format":"x"}', /Tệp không chứa tự động hóa/], ['{'.repeat(1e5), /Tệp không chứa tự động hóa/], [`"${'a'.repeat(2e6)}"`, /Tệp quá lớn/],
+  [JSON.stringify({ format: 'twindesk-automations', version: 2, automations: [one()] }), /phiên bản Tự động hóa mới hơn/], [file(), /từ 1 đến 100/], [file(...Array(101).fill(one())), /từ 1 đến 100/], [file(null), /không phải là tự động hóa/],
+  [file(one({ when: [{ type: 'device.hacked' }] })), /A: Sự kiện kích hoạt this version doesn’t know: device.hacked/], [file(one({ when: [{ type: '__proto__' }] })), /doesn’t know/], [file(one({ when: { length: 1 } })), /not a list/],
   [file(one({ if: [{ type: 'constructor' }] })), /A condition/], [file(one({ do: [{ type: 'eval', code: 'x' }] })), /A step/], [file(one({ do: [{ type: 'action', id: 'macro', args: { steps: [] } }] })), /macro/],
-  [file(one({ do: Array(101).fill({ type: 'stop' }) })), /more than 100/], [file(one({ do: Array(3).fill({ type: 'repeat', steps: Array(40).fill({ type: 'stop' }) }) })), /More than 100/],
-  [file(one({ do: [{ type: 'link', url: 'javascript:alert(1)' }] })), /Only http/], [file(one({ do: [{ type: 'link', url: 'file:///etc/passwd' }] })), /Only http/], [file(one({ do: [{ type: 'web', url: 'https://a:b@x.example/' }] })), /No name or password/],
-  [file(one({ do: [{ type: 'web', url: 'https://{text}/x' }] })), /only after the \?/], [file({ ...one(), id: 'same' }, { ...one(), id: 'same' }), /same id/],
+  [file(one({ do: Array(101).fill({ type: 'stop' }) })), /more than 100/], [file(one({ do: Array(3).fill({ type: 'repeat', steps: Array(40).fill({ type: 'stop' }) }) })), /Có hơn 100/],
+  [file(one({ do: [{ type: 'link', url: 'javascript:alert(1)' }] })), /HTTP hoặc HTTPS/], [file(one({ do: [{ type: 'link', url: 'file:///etc/passwd' }] })), /HTTP hoặc HTTPS/], [file(one({ do: [{ type: 'web', url: 'https://a:b@x.example/' }] })), /Không đặt tên người dùng hoặc mật khẩu/],
+  [file(one({ do: [{ type: 'web', url: 'https://{text}/x' }] })), /sau dấu \?/], [file({ ...one(), id: 'same' }, { ...one(), id: 'same' }), /cùng mã định danh/],
 ]) assert.throws(() => M.fromFile(text), why, text.slice(0, 100));
 {
   let deep = [{ type: 'stop' }];
   for (let i = 0; i < 6; i++) deep = [{ type: 'repeat', steps: deep }];
-  assert.throws(() => M.fromFile(file(one({ do: deep }))), /too deep/);
+  assert.throws(() => M.fromFile(file(one({ do: deep }))), /lồng nhau quá sâu/);
 
   const [a, b] = M.fromFile(file(
     { ...one(), id: 'abcd', on: true, from: 'me', allowed: true, name: 'Nice\n\u202eevil\u0000', extra: 1, busy: 'x', limit: 1e9, perMinute: -5, cooldown: 'NaN',
@@ -50,10 +50,10 @@ for (const [text, why] of [
   assert.strictEqual({}.y, undefined);
   assert.strictEqual(a.when[0].device, M.CHOOSE);
   const shown = M.describe(a, names).map((l) => l.text);
-  assert.ok(shown.some((t) => t.includes('to be chosen')) && shown.some((t) => t.includes('C:\\x.bat')) && shown.every((t) => !t.includes('\n')), 'all of it, each on its own line');
+  assert.ok(shown.some((t) => t.includes('cần chọn')) && shown.some((t) => t.includes('C:\\x.bat')) && shown.every((t) => !t.includes('\n')), 'all of it, each on its own line');
   assert.ok(shown.some((t) => t.includes('one ⏎ Do ⏎ nothing bad')));
-  assert.deepStrictEqual(M.risks(a, names).map((r) => r.why), ['Runs a script']);
-  assert.ok(M.problems(a, [a.id, b.id]).some((x) => /choose the device/.test(x)) && M.problems(a, [a.id, b.id]).some((x) => /Automation is missing/.test(x)));
+  assert.deepStrictEqual(M.risks(a, names).map((r) => r.why), ['Chạy tập lệnh']);
+  assert.ok(M.problems(a, [a.id, b.id]).some((x) => /chọn thiết bị/.test(x)) && M.problems(a, [a.id, b.id]).some((x) => /Thiếu Tự động hóa/.test(x)));
 }
 { // what is pointed out
   const why = (s) => M.riskOf(M.clean(one({ do: [s] })).do[0]);
@@ -138,7 +138,7 @@ async function inApp() {
   assert.ok(state().list.length === defs.examples.length && state().list.every((a) => !a.on) && services.heard.size === 0);
   const used = state().list.flatMap((a) => [...M.walk(a.do)]).filter((s) => s.type === 'action').map((s) => s.id);
   assert.ok(used.every((id) => defs.actions.some((a) => a.id === id)), 'the ready-made ones use what there is');
-  await assert.rejects(call('on', { id: state().list.find((a) => a.name === 'Pass files on').id, on: true }), /choose the device/);
+  await assert.rejects(call('on', { id: state().list.find((a) => a.name === 'Chuyển tiếp tệp').id, on: true }), /chọn thiết bị/);
   for (const a of state().list) await call('remove', { id: a.id });
 
   // One that locks, in and out of use, by the app's own events.

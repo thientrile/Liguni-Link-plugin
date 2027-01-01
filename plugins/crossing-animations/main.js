@@ -18,7 +18,7 @@ exports.activate = (ctx) => {
   let drawn = '', list = [];
   const pictures = (s) => {
     const key = [s.colour, s.second].join();
-    if (key !== drawn) { list = [['none', 'TwinDesk’s own'], ...Object.entries(STYLES).map(([id, x]) => [id, x.name])].map(([value, label]) => ({ value, label, image: picture(value, s) })); drawn = key; }
+    if (key !== drawn) { list = [['none', 'Mặc định của TwinDesk'], ...Object.entries(STYLES).map(([id, x]) => [id, x.name])].map(([value, label]) => ({ value, label, image: picture(value, s) })); drawn = key; }
     return list;
   };
   const rows = () => {
@@ -26,9 +26,9 @@ exports.activate = (ctx) => {
     return {
       note: why ? { kind: 'warn', text: why } : null,
       rows: [
-        { label: 'Animation', hint: 'For this computer only', pick: { op: 'style', value: s.style, options: pictures(s) } },
+        { label: 'Hiệu ứng', hint: 'Chỉ áp dụng cho máy tính này', pick: { op: 'style', value: s.style, options: pictures(s) } },
         { setting: 'colour' }, { setting: 'second' }, { setting: 'size' }, { setting: 'speed' },
-        ...(own || why ? [] : [{ label: 'Preview', hint: 'At the edge of the screen nearest to the pointer', buttons: [{ label: 'Leaving', op: 'leaving' }, { label: 'Arriving', op: 'arriving' }] }]),
+        ...(own || why ? [] : [{ label: 'Xem trước', hint: 'Tại mép màn hình gần con trỏ nhất', buttons: [{ label: 'Rời máy', op: 'leaving' }, { label: 'Đến máy', op: 'arriving' }] }]),
       ],
     };
   };

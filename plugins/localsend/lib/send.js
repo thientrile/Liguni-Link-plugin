@@ -23,7 +23,7 @@ async function collect(paths) {
   const walk = async (abs, name, depth) => {
     const st = await fsp.lstat(abs);
     if (st.isFile()) {
-      if (files.length >= Proto.MAX_FILES) throw new Error(`At most ${Proto.MAX_FILES} files at once. Send that folder as one archive instead.`);
+      if (files.length >= Proto.MAX_FILES) throw new Error(`Tối đa ${Proto.MAX_FILES} tệp mỗi lượt. Hãy nén thư mục thành một tệp rồi gửi.`);
       files.push({ abs, name, size: st.size });
     } else if (st.isDirectory() && depth < 30) {
       for (const e of (await fsp.readdir(abs)).sort()) await walk(path.join(abs, e), `${name}/${e}`, depth + 1).catch((x) => { if (!x.code) throw x; skipped++; });
@@ -58,10 +58,10 @@ class Transfer {
     try {
       await this._go();
     } catch (e) {
-      if (this.stop.signal.aborted) this._set('stopped', this.byThem ? 'Stopped by the other device' : 'Stopped');
-      else if (e.code === 'FINGERPRINT') { this.newKey = e.key; this._set('key', 'Its key isn’t the one it had. It may be another device, or LocalSend was installed again there.'); } else {
+      if (this.stop.signal.aborted) this._set('stopped', this.byThem ? 'Thiết bị kia đã dừng' : 'Đã dừng');
+      else if (e.code === 'FINGERPRINT') { this.newKey = e.key; this._set('key', 'Khóa đã thay đổi. Đây có thể là thiết bị khác hoặc LocalSend vừa được cài lại.'); } else {
         this.log(`send: ${e.code || ''} ${e.message}`);
-        this._set('failed', e.say || { ECONNREFUSED: 'LocalSend isn’t open there', ETIMEDOUT: 'No answer', EHOSTUNREACH: 'It can’t be reached', ENETUNREACH: 'It can’t be reached', ENOTFOUND: 'No device with that name' }[e.code] || 'The connection was lost');
+        this._set('failed', e.say || { ECONNREFUSED: 'Thiết bị kia chưa mở LocalSend', ETIMEDOUT: 'Không có phản hồi', EHOSTUNREACH: 'Không kết nối được', ENETUNREACH: 'Không kết nối được', ENOTFOUND: 'Không có thiết bị mang tên đó' }[e.code] || 'Đã mất kết nối');
       }
     } finally { if (this.client) this.client.close(); this.client = null; }
     return this.state;
@@ -91,7 +91,7 @@ class Transfer {
     if (!this.text) {
       for (const f of this.files.filter((x) => x.state !== 'done' && x.state !== 'refused')) {
         const st = await fsp.lstat(f.abs).catch(() => null);
-        if (!st || !st.isFile()) throw no(`${f.name} isn’t there any more`);
+        if (!st || !st.isFile()) throw no(`Không còn tìm thấy ${f.name}`);
         Object.assign(f, { size: st.size, modified: st.mtime, state: 'wait' });
         left.push(f);
       }
@@ -106,12 +106,12 @@ class Transfer {
     const r = await c.request('POST', `/api/localsend/${v === 1 ? 'v1/send-request' : 'v2/prepare-upload'}${this.pin ? `?pin=${encodeURIComponent(this.pin)}` : ''}`,
       { json: { info: this.me(), files: Object.fromEntries(describe) }, idle: ANSWER_MS, signal });
     if (r.status === 204) { this.sent = this.total; return this._set('done'); }
-    if (r.status === 401) { const again = !!this.pin; this.pin = ''; return this._set('pin', again ? 'That PIN is wrong' : 'It asks for a PIN'); }
-    if (r.status === 403) return this._set('declined', 'Declined');
-    if (r.status === 409) throw no('It’s busy with another transfer');
-    if (r.status === 429) throw no('Too many tries. Wait a few minutes.');
+    if (r.status === 401) { const again = !!this.pin; this.pin = ''; return this._set('pin', again ? 'Mã PIN không đúng' : 'Thiết bị yêu cầu mã PIN'); }
+    if (r.status === 403) return this._set('declined', 'Đã từ chối');
+    if (r.status === 409) throw no('Thiết bị đang thực hiện lượt truyền khác');
+    if (r.status === 429) throw no('Bạn đã thử quá nhiều lần. Hãy đợi vài phút.');
     const ok = r.status === 200 && Proto.isObj(r.json) && (v === 1 ? r.json : r.json.files);
-    if (!Proto.isObj(ok)) throw no(`It answered with an error (${r.status})`);
+    if (!Proto.isObj(ok)) throw no(`Thiết bị trả về lỗi (${r.status})`);
     this.session = v === 1 ? '' : String(r.json.sessionId || '');
     const tokenOf = (id) => (Object.hasOwn(ok, id) && typeof ok[id] === 'string' ? ok[id] : '');
     this._set('sending');
@@ -122,7 +122,7 @@ class Transfer {
     }
     const queue = [];
     for (const f of left) { if (tokenOf(f.id)) queue.push(f); else { f.state = 'refused'; this.total -= f.size; } }
-    if (!queue.length) return this._set('declined', 'Declined');
+    if (!queue.length) return this._set('declined', 'Đã từ chối');
     let failed = null;
     const lane = async () => {
       while (queue.length && !signal.aborted) {
@@ -158,7 +158,7 @@ class Transfer {
     try {
       const r = await c.request('POST', url, { body: watch, size, type: 'application/octet-stream', idle: STALL, signal });
       if (r.status === 200 || r.status === 204) return;
-      const say = { 403: 'Stopped by the other device', 409: 'It’s busy with another transfer', 422: 'A file arrived damaged' }[r.status] || `It answered with an error (${r.status})`;
+      const say = { 403: 'Thiết bị kia đã dừng', 409: 'Thiết bị đang thực hiện lượt truyền khác', 422: 'Đã nhận một tệp bị hỏng' }[r.status] || `Thiết bị trả về lỗi (${r.status})`;
       throw Object.assign(new Error(say), { say, fatal: r.status === 403 || r.status === 409 });
     } catch (e) { this.sent -= mine; throw e; }
   }

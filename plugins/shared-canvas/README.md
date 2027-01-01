@@ -1,36 +1,31 @@
-# Shared canvas
+# Bảng vẽ dùng chung
 
-**A whiteboard shared by your computers. Draw on one, and see it on the others as you do.**
+**Vẽ trên một thiết bị và xem ngay trên các thiết bị khác.**
 
-![A board with shapes, and an image with a key hidden](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-canvas/board.png)
+![Bảng vẽ có các hình và một ảnh đã che khóa](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/shared-canvas/board.png)
 
-An idea of [rahulpxl6](https://github.com/rahulpxl6) (#22). Drawn with [Excalidraw](https://github.com/excalidraw/excalidraw)'s own code.
+Ý tưởng của [rahulpxl6](https://github.com/rahulpxl6) (#22). Dùng mã vẽ của [Excalidraw](https://github.com/excalidraw/excalidraw).
 
-## What you get
+## Tính năng
 
-- **Draw**: pen, marker, eraser, rectangles, ellipses, diamonds, arrows, lines and text, in Excalidraw's hand-drawn look.
-- **Images**: paste, drop or pick one, then draw on it. Or add a picture of your screen; TwinDesk asks you first.
-- **Hide part of an image**, such as a key or a name. What you copy, save or send as a picture after that holds no trace of it.
-- **On every computer** with the plugin, as you draw. One that was away catches up when it is back.
-- **On your phone too**, Android or iPhone, over Wi-Fi: Plugins, then Shared canvas, in TwinDesk 3.5.2 or later on both.
-- **Copy as a picture**, or save as PNG, SVG or an Excalidraw file. Excalidraw files open here too.
-- Several boards, undo, light and dark.
+- Vẽ với bút, bút đánh dấu, tẩy, hình chữ nhật, elip, hình thoi, mũi tên, đường và văn bản theo nét vẽ tay của Excalidraw.
+- Dán, kéo thả hoặc chọn ảnh rồi vẽ lên ảnh. Bạn cũng có thể thêm ảnh chụp màn hình sau khi cấp quyền.
+- Che một phần ảnh, chẳng hạn khóa hoặc tên. Ảnh sao chép, lưu hoặc gửi sau đó sẽ không chứa phần đã che.
+- Đồng bộ khi vẽ với các máy đã cài tiện ích. Máy ngoại tuyến sẽ cập nhật khi kết nối lại.
+- Trên Android hoặc iPhone kết nối qua Wi-Fi, vào Tiện ích rồi mở Bảng vẽ dùng chung. Cả hai thiết bị cần TwinDesk 3.5.2 trở lên.
+- Sao chép dưới dạng ảnh hoặc lưu PNG, SVG hay tệp Excalidraw. Tiện ích cũng mở được tệp Excalidraw.
+- Hỗ trợ nhiều bảng, hoàn tác và giao diện sáng hoặc tối.
 
-## Install
+## Cài đặt
 
-In TwinDesk 3.5 or later: Plugins › Browse, then Install. Restart TwinDesk to finish. Install it on each computer that should have the boards.
+Trong TwinDesk 3.5 trở lên, mở Tiện ích › Duyệt rồi cài đặt. Khởi động lại TwinDesk. Cài trên từng máy muốn dùng bảng.
 
-## Where your boards are
+## Lưu trữ và giới hạn
 
-In files on each of your computers, not encrypted. They go from one to another through TwinDesk's own connection, and nowhere else.
-Every computer connected to yours that has the plugin gets all the boards, and a connected phone can open them. To keep one
-out, choose *Not allowed* for it in the plugin's rows in the Plugins window.
+- Bảng được lưu thành tệp trên từng máy, không mã hóa và chỉ truyền qua kết nối TwinDesk. Máy tính đã kết nối và cài tiện ích đều nhận mọi bảng. Điện thoại đã kết nối cũng mở được bảng. Để ngăn một thiết bị truy cập, chọn *Không cho phép* cho thiết bị đó trong cửa sổ Tiện ích.
+- Tối đa 200 bảng và 4.000 đối tượng trên mỗi bảng. Ảnh lớn được thu nhỏ xuống tối đa 2.600 pixel.
+- Khi che ảnh, tiện ích tạo ảnh mới. Ảnh gốc còn trên máy tính một thời gian để bạn hoàn tác khi bảng vẫn mở. Mỗi máy xóa tệp gốc vào một lần khởi động TwinDesk sau ít nhất một ngày.
+- Khi hai người sửa cùng một đối tượng đồng thời, thay đổi mới nhất được giữ.
+- Nhóm đối tượng và liên kết trong tệp Excalidraw không được giữ khi mở tại đây.
 
-## Limits
-
-- Up to 200 boards, and 4,000 things on each. Large images are made smaller, to 2,600 pixels at most.
-- Hiding makes a new image. The one before it stays on your own computers for a while: Undo brings it back while the board is open, and each computer deletes its file at a start of TwinDesk at least a day later.
-- Two people changing the same thing at the same moment: the last change wins.
-- Groups and links in an Excalidraw file aren't kept.
-
-Its parts and their licenses are in [LICENSES.md](LICENSES.md).
+Xem các thành phần và giấy phép trong [LICENSES.md](LICENSES.md).

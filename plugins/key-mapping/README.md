@@ -1,60 +1,36 @@
-# Key mapping
+# Gán phím
 
-**Play phone games with your keyboard, mouse or controller.**
+**Chơi game điện thoại bằng bàn phím, chuột hoặc tay cầm.**
 
-![The editor with the Shooter layout. The picture stands in for a game](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/editor.png)
+![Trình chỉnh sửa với bố cục bắn súng trên hình minh họa](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/editor.png)
 
-## What you get
+## Cài đặt
 
-- **Drag, press, play.** Put a control on the picture and press the key for it.
-- **Start from a layout** for shooters, MOBAs, racing or platformers.
-- **More than taps.** Movement stick, mouse aim, free look, swipes, zoom, skill pads and small scripts.
-- **Each game keeps its own keys**, for the phone held sideways and upright.
-- **Share them.** A layout is one readable file.
+Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt và khởi động lại TwinDesk.
 
-## Install
+## Dùng trong cửa sổ điện thoại
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+1. Mở màn hình điện thoại hoặc một ứng dụng. Bấm nút tay cầm ở đầu cửa sổ.
+2. Chọn bố cục trống hoặc mẫu bắn súng, MOBA, đua xe hay đi cảnh. Kéo nút điều khiển lên ảnh rồi bấm phím cần gán. Bấm chuột phải để xem thêm thao tác.
+3. Lưu và đóng trình chỉnh sửa. Bố cục tự dùng khi mở lại ứng dụng đó. Bạn có thể lưu riêng các nút điều khiển cho màn hình ngang và dọc.
 
-## Pictures
+Phím `` ` `` (bên trái phím 1) chuyển giữa chơi và nhập văn bản. Có thể đổi trong Máy ảnh và điều khiển › Tay cầm.
 
-![Starting a layout for a new app](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/start.png)
-*Starting a layout for a new app*
+![Bắt đầu bố cục cho ứng dụng mới](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/start.png)
+![Khi chơi, phím hiện trên hình ảnh điện thoại](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/playing.png)
 
-![Playing, with the keys shown on the picture](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/key-mapping/playing.png)
-*Playing, with the keys shown on the picture*
+## Điều khiển và chia sẻ
 
-The devices, people and messages in the pictures are made up.
+Bố cục hỗ trợ chạm, chạm lặp lại, D-pad, ngắm và bắn, nhìn tự do, vuốt, thu phóng, xoay, di chuyển và kỹ năng MOBA, cuộn ở mép, cuộn và chuỗi thao tác chạm, chờ hoặc bấm phím. Có thể gán tối đa ba phím cùng lúc, nút chuột, con lăn, nút và cần trên tay cầm.
 
-## In detail
+Tệp bố cục là JSON với `"format": "twindesk-keymap", "version": 1`. Vị trí nằm trong khoảng 0 đến 1, độ dài tính theo cạnh ngắn của ảnh. Tệp được kiểm tra trước khi dùng. Có thể nhập bố cục NectarLink và xuất tệp vào thư mục Tải xuống.
 
-Play phone games with this computer's keyboard, mouse or controller: they become touches in TwinDesk's windows of your phone's screen and apps.
+## Giới hạn
 
-**Some online games don't allow key mapping and may ban accounts for it. Check the game's rules first.** This plugin does nothing to hide itself from games.
+- Một số trò chơi trực tuyến cấm gán phím và có thể khóa tài khoản vi phạm. Hãy xem quy định của trò chơi trước.
+- Cần gỡ lỗi không dây hoặc cáp USB để dùng nhiều ngón cùng lúc trên Android. Kết nối khác và iPhone chỉ hỗ trợ một ngón mỗi lần.
+- Không mô phỏng cảm biến nghiêng. Hãy bấm phím chuyển chế độ khi điện thoại mở ô nhập văn bản.
 
-## Setup
-
-1. Open the phone's screen or an app here. Press the controller button at the top of that window.
-2. Start with an empty scheme or a general one (shooter, MOBA, racing, platformer). Drag controls onto the picture and press a key for each. Right click for more.
-3. Save and close. The scheme now belongs to that app and plays whenever it opens. Apps without one are untouched.
-
-`` ` `` (left of 1) switches between playing and typing. Settings are in Camera & Controller › Controller.
-
-## Controls
-
-Tap spot, repeated tap, D-pad, aim/pan/shoot, free look, swipe, zoom, rotate, MOBA movement and skill pad, edge scroll, scroll, and script (touch, wait and key steps only). Keys, up to three together, mouse buttons, the wheel, and a controller's buttons and sticks can be used.
-
-## Files
-
-A scheme is one readable JSON file (`"format": "twindesk-keymap", "version": 1`) with its own controls for a sideways and an upright picture. Places are 0 to 1 of the picture, lengths parts of its shorter side. Files are checked in full before they are used. NectarLink's profiles can be imported too. Export saves to Downloads.
-
-## Limits
-
-- Several fingers at once need wireless debugging or the USB cable to an Android phone. Any other connection, and an iPhone, holds one.
-- No tilt: it is a sensor, and touches can't imitate it.
-- TwinDesk can't tell when a text field opens on the phone, so switching to typing is your key press.
-- Text is in English.
-
-## Tests
+## Kiểm thử
 
 `node test/play.js`, `APP=<TwinDesk checkout> node test/model.js`, `APP=<TwinDesk checkout> <electron> test/editor-window.js [windows|linux|mac]`

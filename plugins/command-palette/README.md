@@ -1,113 +1,57 @@
-# Command palette
+# Bảng lệnh
 
-**One shortcut finds and runs anything in TwinDesk.**
+**Dùng một phím tắt để tìm và chạy thao tác trong TwinDesk.**
 
-![The palette as it opens](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/home.png)
+![Bảng lệnh khi mới mở](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/home.png)
 
-## What you get
+## Cài đặt và sử dụng
 
-- **Type a few letters.** Find this computer’s apps and files, actions, devices, contacts, phone apps, notifications, settings and pages.
-- **Control what plays.** Play, pause, skip and change the volume, here or on the phone. `volume 40` sets it.
-- **Power and windows.** Lock, sleep, restart, shut down; snap, center, minimize or move the window you were in.
-- **Find the newest.** `screenshots` and `downloads` list the latest first, `;` your recent copies.
-- **It forgives typing.** Any word order, missing accents, short forms and one wrong letter still find it.
-- **It learns.** What you use often comes first, and you can pin the rest.
-- **Do it from there.** Change a setting, message someone, open a phone app or work out a sum without opening TwinDesk.
-- **It asks before it sends or calls**, and forgets contacts and notifications when it closes.
+Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt và khởi động lại TwinDesk.
 
-## Install
+Mặc định, bấm Ctrl+Alt+Enter hoặc Ctrl+Shift+Space trên Mac để mở bảng trên ứng dụng đang dùng. Nhập từ khóa, dùng phím mũi tên để chọn và bấm Enter để chạy. Tab mở thêm thao tác, gồm cả ghim mục. Esc quay lại hoặc đóng. Dùng Ctrl hoặc Command với phím 1 đến 9 để chọn nhanh. Bảng lệnh hỗ trợ cả chuột.
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+Trang Bảng lệnh trong thanh bên cho phép đổi phím tắt, loại mục được tìm, kích thước và xóa lịch sử. Trang cũng báo nếu phím tắt bị ứng dụng khác dùng. Trên Wayland, thêm lệnh được hiển thị vào phím tắt hệ thống trong cài đặt bàn phím. Một số môi trường mở cửa sổ mà không chuyển tiêu điểm bàn phím cho nó.
 
-## Pictures
+## Mục có thể tìm
 
-![Switching a setting without leaving it](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/settings.png)
-*Switching a setting without leaving it*
-
-![What can be done with a contact](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/more.png)
-*What can be done with a contact*
-
-![The question before a text is sent](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/question.png)
-*The question before a text is sent*
-
-The devices, people and messages in the pictures are made up.
-
-## In detail
-
-A shortcut opens a small window over whatever is open. Type to find something, Enter to run it. It works on Windows, Mac and
-Linux, one-to-one and in Multi-device.
-
-## What it finds
-
-| | |
+| Mục | Thao tác |
 |---|---|
-| Actions `>` | what the Deck can do on this computer (sound, media, windows, apps, websites, files, scripts, OBS Studio) and what a phone can be told. What one needs is asked for step by step |
-| Devices `>` | connect one that is near, open a phone's screen, ring, lock, send files or the clipboard, move the keyboard and mouse there (Multi-device) |
-| Layouts `>` | one-to-one: where the other computer is. Multi-device: save the layout under a name, and go back to it |
-| Contacts `@` | message or call |
-| Apps on this computer `/` | open one |
-| Files on this computer `?` | by name: open it, open its folder, send it to a device, copy its path |
-| Newest files | `screenshots` or `downloads`, with more words to narrow them: `downloads invoice` |
-| Power | lock, sleep and displays off, restart, shut down, sign out (not on Linux), hibernate (not on a Mac) |
-| Windows | the one you were in: halves, quarters, thirds, center, full screen, minimize, next display, close |
-| Media | play, pause and skip here and on a phone, volume and brightness up and down, `volume 40`, `brightness 70` |
-| Settings and pages `#` | switch or change a TwinDesk setting, open one of its pages |
-| Phone apps `/` | open in a window here |
-| Notifications `!` | copy the code, reply, the app's own buttons, dismiss |
-| Recent copies `;` | put one back on the clipboard, or paste it in the app you were in |
-| Sums | `2*(3+4)`: Enter copies the result |
+| Hành động `>` | Dùng tác vụ Deck trên máy tính hoặc điện thoại. Bảng lệnh yêu cầu từng giá trị cần thiết. |
+| Thiết bị `>` | Kết nối thiết bị đã ghép đôi, mở màn hình, đổ chuông, khóa, gửi tệp hoặc bảng tạm, chuyển chuột và bàn phím. |
+| Bố cục `>` | Chọn vị trí máy kia khi kết nối hai máy. Lưu, chọn lại hoặc xóa bố cục trong chế độ nhiều thiết bị. |
+| Danh bạ `@` | Nhắn tin hoặc gọi. |
+| Ứng dụng `/` | Mở trên máy tính hoặc mở ứng dụng điện thoại trong cửa sổ. |
+| Tệp `?` | Tìm theo tên, mở tệp hoặc thư mục, gửi tệp hoặc sao chép đường dẫn. |
+| Tệp mới nhất | Nhập `screenshots` hoặc `downloads`. Có thể thêm từ khóa như `downloads invoice`. |
+| Nguồn | Khóa, ngủ, tắt màn hình, khởi động lại, tắt máy, đăng xuất (trừ Linux), ngủ đông (trừ Mac). |
+| Cửa sổ | Neo theo nửa, phần tư hoặc phần ba màn hình, căn giữa, toàn màn hình, thu nhỏ, đưa sang màn hình tiếp theo hoặc đóng. |
+| Nội dung đang phát | Phát, tạm dừng, chuyển bài và điều chỉnh âm lượng hoặc độ sáng. Ví dụ `volume 40` hoặc `brightness 70`. |
+| Cài đặt và trang `#` | Đổi cài đặt TwinDesk hoặc mở trang tương ứng. |
+| Thông báo `!` | Sao chép mã, trả lời, bấm nút của ứng dụng hoặc bỏ qua thông báo. |
+| Bản sao gần đây `;` | Đưa nội dung vào bảng tạm hoặc dán vào ứng dụng trước đó. |
+| Phép tính | Nhập `2*(3+4)` và bấm Enter để sao chép kết quả. |
 
-The sign in front keeps only that kind. Words can be in any order, without accents, shortened (`clpbrd`) or with one letter
-wrong. What you use often and lately comes first; what you pinned is at the top before you type.
+Dấu ở đầu truy vấn lọc nhóm mục. Tìm kiếm xử lý từ đảo thứ tự, chữ thiếu dấu, từ viết tắt và một ký tự sai. Mục hay dùng hoặc dùng gần đây được ưu tiên. Mục ghim hiện trước khi bạn nhập.
 
-**Keys**: arrows, Enter, Tab for what else can be done with an entry (also to pin it), Esc back and close, Ctrl or Command
-with 1 to 9 for the first nine. The mouse works too.
+Bảng lệnh hỏi trước khi gửi, gọi, dùng nút của ứng dụng trong thông báo, chạy tập lệnh hoặc chương trình tìm qua tệp, đóng cửa sổ, cho máy ngủ, khởi động lại, tắt máy, đăng xuất hoặc tắt cài đặt chỉ có thể bật lại trong TwinDesk.
 
-**It asks first** before it sends or calls, before an app's own notification button, before running a script or a program found as a file, closing a window
-or sleeping, restarting, shutting down or signing out, and before switching off something that only you can switch on again. Dismissing a notification doesn't ask.
+![Đổi cài đặt trong bảng lệnh](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/settings.png)
+![Các thao tác với một liên hệ](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/more.png)
+![Xác nhận trước khi gửi tin nhắn](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/command-palette/question.png)
 
-## Setup
+## Quyền riêng tư và giới hạn
 
-Command palette in TwinDesk's sidebar (after the restart it asks for): the
-shortcut, what is searched, the size, and Clear history. The shortcut is Ctrl+Alt+Enter at first, Ctrl+Shift+Space on a Mac.
-If another app has it, that is said there.
+- Tìm tệp theo tên trong thư mục cá nhân, bỏ qua thư mục ẩn và thư mục riêng của các ứng dụng. Hệ thống bắt đầu tìm khi bạn nhập ba chữ. Trên Mac, cần nhập `?` trước để macOS hỏi quyền xem thư mục. Giới hạn 20.000 tên hoặc năm giây, ưu tiên thư mục gần gốc.
+- Danh bạ, thông báo, ứng dụng điện thoại, nội dung bảng tạm và tên tệp được giải phóng khi đóng bảng. Danh bạ chỉ được tải khi bắt đầu nhập hoặc khi có liên hệ đã ghim hay từng dùng. Lịch sử và mục ghim lưu cục bộ. Thiết bị, liên hệ và ứng dụng điện thoại lưu dưới dạng băm có muối. Không lưu thông báo, bảng tạm hay truy vấn. Bố cục bạn lưu chứa tên và mã thiết bị của nó. Tiện ích không gửi dữ liệu lên Internet.
+- Danh bạ, ứng dụng điện thoại, trả lời và màn hình điện thoại cần Android và các quyền tương ứng trong TwinDesk. Cài đặt mở quyền cho thiết bị khác chỉ có thể bật từ trang TwinDesk.
+- Nhập mã thiết bị Bluetooth hoặc thiết bị phát âm thanh khi được hỏi. Bỏ trống thiết bị phát để chuyển sang mục tiếp theo.
+- Khi đóng, tiện ích chỉ giữ phím tắt. Cửa sổ tạo ở lần dùng đầu, ẩn khi đóng và được giải phóng sau ba phút không dùng.
 
-**Wayland** lets no app have a shortcut that works everywhere. The page shows a command instead: add a shortcut of your own that
-runs it in your system's keyboard settings. It takes a moment longer, as the system starts it each time, and some desktops
-open the window without giving it the keyboard.
+Tiện ích dùng quyền cửa sổ, phím tắt, hành động, cài đặt TwinDesk, thiết bị và điện thoại. Nếu được cấp, tiện ích còn dùng quyền chọn tệp, chạy lệnh nguồn của hệ thống hoặc gửi thông báo về thao tác thất bại sau khi bảng đã đóng.
 
-## Private
+## Kiểm thử
 
-Files are found by name only, in your home folder and without hidden folders or other apps’ own. Nothing is looked through
-until you type three letters (on a Mac, until you type `?` first, as macOS then asks whether TwinDesk may see your folders),
-and the names are dropped when the palette closes. What is in a file is never read.
-
-Contacts, notifications, phone apps and copies are read when the palette opens and dropped when it closes; the phone is asked
-for its contacts only once you type, or when one of them is among what you used or pinned. What you used and
-pinned is kept in one file on this computer; devices, contacts and phone apps are in it only as a salted hash, notifications,
-copies and what you typed never. Only a layout you save has its name and its devices' ids there. Nothing goes to the internet.
-
-## Limits
-
-- File search takes the first 20,000 names, those near the top of your home folder first, and stops after 5 seconds.
-- Contacts, phone apps, reply and the phone's screen need an Android phone and those switches on in TwinDesk. The palette
-  never switches them on.
-- Settings that let another device in can only be switched on in TwinDesk; the palette opens the page.
-- Connecting is for devices that are already paired.
-- A Bluetooth device or sound output is asked for by its id; for an output, empty goes to the next one.
-
-## What it costs
-
-Closed: one shortcut. No timer, no listener, no message, no list of files. The window is made at the first use, hidden after, and let go after
-3 minutes unused.
-
-## Permissions
-
-Windows of its own, a shortcut, actions, TwinDesk's settings and devices, and your phones; and, if there, running programs (only the system’s own to
-restart, shut down, sign out and hibernate, never forced), choosing files and a
-notification when something didn't work after the palette closed.
-
-## Tests
-
-    TWINDESK_APP=<TwinDesk checkout> node plugins/command-palette/test/palette.test.js
-    TWINDESK_APP=<TwinDesk checkout> electron plugins/command-palette/test/window.js
+```bash
+TWINDESK_APP=<TwinDesk checkout> node plugins/command-palette/test/palette.test.js
+TWINDESK_APP=<TwinDesk checkout> electron plugins/command-palette/test/window.js
+```

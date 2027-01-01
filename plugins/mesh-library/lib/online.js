@@ -58,7 +58,7 @@ class Online {
       try { r = await this.fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(20000) }); } catch (e) { r = null; }
       if (r && r.ok) return type === 'json' ? r.json() : Buffer.from(await r.arrayBuffer());
       if (r && r.status !== 503 && r.status !== 429 && r.status < 500) return null;
-      if (n >= 9 || (this.run && this.run.stop)) throw new Error(r ? 'MusicBrainz is busy. Try again later.' : 'No connection to MusicBrainz.');
+      if (n >= 9 || (this.run && this.run.stop)) throw new Error(r ? 'MusicBrainz đang bận. Hãy thử lại sau.' : 'Không kết nối được với MusicBrainz.');
       await this.wait(this.pace * 3 * (n + 1)); // too many questions, or it's away: slower
     }
   }

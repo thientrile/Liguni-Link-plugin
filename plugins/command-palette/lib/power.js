@@ -8,7 +8,7 @@ const cp = require('child_process');
 const path = require('path');
 
 const start = (file, args) => new Promise((done, fail) => {
-  cp.execFile(file, args, { timeout: 20000, windowsHide: true }, (e, _out, err) => (e ? fail(new Error(String(err || '').trim().split('\n')[0].slice(0, 200) || 'This computer didn’t do it')) : done()));
+  cp.execFile(file, args, { timeout: 20000, windowsHide: true }, (e, _out, err) => (e ? fail(new Error(String(err || '').trim().split('\n')[0].slice(0, 200) || 'Máy tính không thực hiện được thao tác')) : done()));
 });
 
 function of(os, env = process.env) {
@@ -16,10 +16,10 @@ function of(os, env = process.env) {
   const mac = (what) => ['/usr/bin/osascript', ['-e', `tell application "System Events" to ${what}`]];
   const linux = (what) => ['systemctl', [what]];
   const list = [
-    ['restart', 'Restart', 'reboot', 'Restart this computer?', { win: [win, ['/r', '/t', '0']], mac: mac('restart'), linux: linux('reboot') }],
-    ['shutdown', 'Shut down', 'shutdown power off turn off', 'Shut down this computer?', { win: [win, ['/s', '/t', '0']], mac: mac('shut down'), linux: linux('poweroff') }],
-    ['signout', 'Sign out', 'log out logout logoff', 'Sign out of this computer?', { win: [win, ['/l']], mac: mac('log out') }],
-    ['hibernate', 'Hibernate', 'sleep suspend', 'Hibernate this computer?', { win: [win, ['/h']], linux: linux('hibernate') }],
+    ['restart', 'Khởi động lại', 'restart reboot', 'Khởi động lại máy tính này?', { win: [win, ['/r', '/t', '0']], mac: mac('restart'), linux: linux('reboot') }],
+    ['shutdown', 'Tắt máy', 'shutdown power off turn off', 'Tắt máy tính này?', { win: [win, ['/s', '/t', '0']], mac: mac('shut down'), linux: linux('poweroff') }],
+    ['signout', 'Đăng xuất', 'log out logout logoff', 'Đăng xuất khỏi máy tính này?', { win: [win, ['/l']], mac: mac('log out') }],
+    ['hibernate', 'Ngủ đông', 'sleep suspend', 'Cho máy tính này ngủ đông?', { win: [win, ['/h']], linux: linux('hibernate') }],
   ];
   return list.filter((x) => x[4][os]).map(([id, t, k, title, how]) => ({ id, t, k, title, run: () => start(...how[os]) }));
 }

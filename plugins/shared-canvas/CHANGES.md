@@ -1,1 +1,1 @@
-- The first version.
+- Việt hóa giao diện và hướng dẫn.

@@ -1,69 +1,37 @@
-# AI agents
+# Tác nhân AI
 
-**Let Claude, Cursor and other AI agents use your phone and TwinDesk, as far as you allow.**
+**Cho phép Claude, Cursor, Codex và các tác nhân AI khác dùng điện thoại và TwinDesk trong phạm vi bạn chọn.**
 
-![The AI agents page with two agents added](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/agents.png)
+![Trang Tác nhân AI với hai tác nhân đã thêm](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/agents.png)
 
-## What you get
+## Thiết lập
 
-- **Your phone, for your agent.** It can look up a message, find a contact, save a photo or send a file, from the chat you already have open.
-- **You decide each thing.** Every permission is Off, Ask or Allow, for all devices or one.
-- **It asks before it acts.** A window shows the exact text, number or file. No answer means no.
-- **You see everything.** A sign with Stop shows while an agent works, and Activity lists what each one did.
-- **Off until you turn it on**, and only programs on this computer can reach it.
+1. Trong TwinDesk 3.4 trở lên, vào Cài đặt chung › Tiện ích và mô-đun › Mở › Duyệt, rồi cài đặt tiện ích và khởi động lại TwinDesk.
+2. Mở trang Tác nhân AI và bật *Cho phép tác nhân AI sử dụng TwinDesk*.
+3. Trong *Thêm tác nhân*, nhập tên rồi sao chép cấu hình tương ứng. Khóa hiện trong 15 phút. Sau đó bạn cần tạo khóa mới để lấy cấu hình mới.
+4. Bạn cũng có thể chọn *Cho phép tác nhân yêu cầu được thêm*. Cấu hình này không kèm khóa. Khi tác nhân yêu cầu kết nối, hãy đối chiếu mã của tác nhân với mã trong cửa sổ TwinDesk.
 
-## Install
+![Cài đặt quyền cho một tác nhân](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/permissions.png)
+![Yêu cầu xác nhận trước khi tác nhân gửi tin nhắn](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/question.png)
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+## Quyền và hoạt động
 
-## Pictures
+- Chọn *Tắt*, *Hỏi* hoặc *Cho phép* cho từng quyền trên mọi thiết bị hoặc riêng từng thiết bị. Ban đầu, tác nhân chỉ thấy thiết bị đã kết nối. Các quyền còn lại phải hỏi hoặc đang tắt.
+- Cửa sổ xác nhận hiển thị đầy đủ văn bản, số, đường dẫn hoặc giá trị. Quá thời gian chờ được tính là từ chối. Tác nhân tạm dừng sau ba lần từ chối trong 10 phút.
+- Gọi điện, xóa, chạy tập lệnh, bấm phím, nhập văn bản và mở mục luôn phải hỏi. Gửi tin nhắn, phản hồi hoặc tệp, khóa máy, hành động khác và đổi cài đặt phải hỏi ít nhất một lần, kể cả khi đã đặt *Cho phép*.
+- Bạn có thể giới hạn thiết bị và thư mục, đặt ngày hết hạn, tạm dừng hoặc gỡ tác nhân. Khi tác nhân đang làm việc, cửa sổ trạng thái có nút *Dừng*. Nhật ký *Hoạt động* lưu tác nhân nào đã làm gì, không ghi nội dung.
+- Tiện ích mặc định ẩn mã dùng một lần và liên kết bên cạnh. Việc nhận diện dựa vào văn bản nên có thể bỏ sót. Nội dung do người khác viết được đánh dấu, và bạn vẫn cần đọc kỹ nội dung trong cửa sổ xác nhận.
 
-![What one agent may do, each set to Off, Ask or Allow](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/permissions.png)
-*What one agent may do, each set to Off, Ask or Allow*
+## Kết nối và giới hạn
 
-![The question before an agent sends a text](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/ai-agents/question.png)
-*The question before an agent sends a text*
+Tiện ích chạy máy chủ MCP tại 127.0.0.1, hỗ trợ bản 2026-07-28 và các bản dùng `initialize` từ 2024-11-05. Kết nối qua HTTP hoặc qua `bridge.js` dùng stdio. Máy chủ chỉ chạy khi bạn bật tiện ích và đã thêm tác nhân. Khóa được lưu dưới dạng băm và được hệ điều hành bảo vệ nếu có hỗ trợ. Yêu cầu từ trang web, dùng sai khóa, quá 1 MB hoặc vượt 120 yêu cầu một phút sẽ bị từ chối.
 
-The devices, people and messages in the pictures are made up.
+- Dữ liệu tác nhân đọc được gửi cho nhà cung cấp AI.
+- Cài đặt quyền của TwinDesk được ưu tiên. iPhone không chia sẻ tin nhắn, cuộc gọi, danh bạ hoặc thông báo.
+- Chương trình chạy dưới tài khoản của bạn có thể đọc khóa tác nhân trong cấu hình của nó hoặc khóa cổng trong thư mục TwinDesk.
+- Nhiều tác nhân ngừng chờ sau 60 giây, nên TwinDesk mặc định chờ 50 giây. Nếu cần lâu hơn, hãy tăng thời gian ở cả hai bên.
+- Tác nhân trên máy tính khác không thể kết nối.
 
-## In detail
+## Kiểm thử
 
-Lets AI agents on this computer (Claude Code, Claude Desktop, Cursor, Codex, VS Code and any other that speaks MCP) use
-your phones, your computers and TwinDesk, as far as you allow each one.
-
-## Set it up
-
-1. On the AI agents page, switch on *Let AI agents use TwinDesk*.
-2. Under *Add an agent*, type a name. Its page opens, with the setup for each agent to copy. The key in it is shown for
-   15 minutes; after that, make a new one.
-3. Or *Let an agent ask to be added*: its setup has no key. The agent shows a code, and you compare it with TwinDesk's window.
-
-## What an agent may do
-
-Each permission is Off, Ask or Allow, for every device or one. At first an agent only sees which devices are connected;
-everything else asks or is off. An agent can be paused, removed, given an end date, or kept to some devices and folders.
-
-- The question shows the whole text, number, path or value. No answer in time is a no. Three no's in 10 minutes pause the agent.
-- Calls, deleting, scripts, keys, typing and opening things ask every time. Sending a text, a reply or a file, locking,
-  other actions and settings ask at least once, even on Allow.
-- One-time codes and links next to them are hidden, unless you allow them. It's a guess from the text and can miss one.
-- What other people wrote is marked as theirs. That helps an agent, but the question is what protects you: read it.
-- *Activity* keeps who did what, without its content. A small sign with Stop shows while an agent works.
-
-## How it works
-
-An MCP server on 127.0.0.1 only: version 2026-07-28 and the ones with `initialize` back to 2024-11-05, over HTTP or with
-`bridge.js` over stdio (run by TwinDesk's own program). It runs only while switched on with an agent there. Only a key's hash is kept,
-sealed by the system where it can. Requests from web pages, wrong keys, over 1 MB or over 120 a minute are refused.
-
-## Limits
-
-- What an agent reads goes to the company that runs it.
-- TwinDesk's own switches come first: Messages off there is off here. iPhones share no messages, calls, contacts or notifications.
-- A program running as you could read an agent's key from that agent's settings, or the port's key from TwinDesk's folder.
-- Many agents give up after 60 seconds, so a question waits 50. Longer: raise both.
-- Agents on other computers can't connect.
-
-## Tests
-
-`TWINDESK_APP=<a checkout of TwinDesk> node plugins/ai-agents/test/permissions.js`, and `server.js`, `bridge.js`.
+`TWINDESK_APP=<TwinDesk checkout> node plugins/ai-agents/test/permissions.js`. Có thể chạy tương tự với `server.js` và `bridge.js`.

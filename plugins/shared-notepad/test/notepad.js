@@ -102,11 +102,11 @@ function link(a, b) { nodes.get(a).r.links.add(b); nodes.get(b).r.links.add(a); 
   assert.strictEqual(putA(null, 'pc-b').ok, false, 'nothing refused');
 
   // bad input from the page
-  await assert.rejects(() => A.r.call('save', { id: n1.id, text: 'x'.repeat(300000) }), /too long/, 'too long refused');
-  await assert.rejects(() => A.r.call('save', { id: n1.id, text: 42 }), /must be text/, 'text must be text');
+  await assert.rejects(() => A.r.call('save', { id: n1.id, text: 'x'.repeat(300000) }), /Ghi chú quá dài/, 'too long refused');
+  await assert.rejects(() => A.r.call('save', { id: n1.id, text: 42 }), /phải là văn bản/, 'text must be text');
   await assert.rejects(() => A.r.call('get', {}), /isn’t there/, 'get without an id');
   await assert.rejects(() => A.r.call('get', null), /isn’t there/, 'get with nothing');
-  await assert.rejects(() => A.r.call('new', { text: {} }), /must be text/, 'new with bad text');
+  await assert.rejects(() => A.r.call('new', { text: {} }), /phải là văn bản/, 'new with bad text');
   await assert.rejects(() => A.r.call('duplicate', { id: 'nope' }), /isn’t there/, 'duplicate a missing note');
   assert.strictEqual((await A.r.call('get', { id: n1.id })).text, 'eggs', 'nothing changed by bad input');
 
@@ -183,7 +183,7 @@ function link(a, b) { nodes.get(a).r.links.add(b); nodes.get(b).r.links.add(a); 
     await plugin.activate(D.ctx);
     const d = await D.r.call('new', {});
     assert.strictEqual(D.r.state().clipboard, false, 'page told there’s no clipboard');
-    await assert.rejects(() => D.r.call('copy', { id: d.id }), /Select the text/, 'says what to do');
+    await assert.rejects(() => D.r.call('copy', { id: d.id }), /chọn văn bản/, 'says what to do');
     assert.ok(fs.existsSync((await D.r.call('export', { id: d.id })).file), 'exported, though the folder can’t be opened');
     D.r.stop();
   }

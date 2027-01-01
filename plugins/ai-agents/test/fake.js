@@ -115,7 +115,7 @@ function world(o = {}) {
   w.page = () => host.surface('ai-agents', 'page', 'main').cards;
   w.rows = () => w.page().flatMap((c) => [...c.rows, ...(c.list || [])]);
   w.agents = () => JSON.parse(secrets.agents || '{"agents":[]}').agents;
-  w.port = () => { const m = /On, port (\d+)/.exec(JSON.stringify(w.page())); return m ? Number(m[1]) : 0; };
+  w.port = () => { const m = /Đang chạy, cổng (\d+)/.exec(JSON.stringify(w.page())); return m ? Number(m[1]) : 0; };
   w.start = () => { const r = host.run('ai-agents'); if (!r.ok) throw new Error(r.error); return tick(); };
   // Adds an agent as the person does, and gives {id, token} from the setup they copy.
   w.add = async (name) => {

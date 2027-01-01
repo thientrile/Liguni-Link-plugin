@@ -117,7 +117,7 @@
     const recent = entries.filter((e) => e.n && !e.fav).sort((x, y) => y.at - x.at).slice(0, 8);
     const notifs = entries.filter((e) => e.kind === 'notif').slice(0, 3);
     const first = recent.length + pinned.length < 4 ? entries.filter((e) => e.kind === 'device' && !e.n && !e.fav).slice(0, 6) : [];
-    return [{ title: 'Pinned', items: pinned }, { title: 'Recent', items: recent }, { title: 'Notifications', items: notifs }, { title: 'Devices', items: first }].filter((x) => x.items.length);
+    return [{ title: 'Đã ghim', items: pinned }, { title: 'Gần đây', items: recent }, { title: 'Thông báo', items: notifs }, { title: 'Thiết bị', items: first }].filter((x) => x.items.length);
   }
 
   const api = { PREFIX, fold, prep, split, recent, find, home, usage };

@@ -105,7 +105,7 @@ function human(n) {
   do { n /= 1024; i++; } while (n >= 1023.95 && i < u.length - 1);
   return `${n.toFixed(n < 10 ? 1 : 0)} ${u[i]}`;
 }
-const count = (n) => (n === 1 ? '1 file' : `${n} files`);
+const count = (n) => `${n} tệp`;
 
 // An address the person typed: 192.168.1.20, a name, either with :port.
 function address(v) {

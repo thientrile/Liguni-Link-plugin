@@ -1,3 +1,1 @@
-## 1.0.0
-
-- The look TwinDesk had until 3.4.2.
+Việt hóa tên, mô tả và nội dung hiển thị của plugin.

@@ -1,78 +1,47 @@
 # LocalSend
 
-**Send files and text to any device with LocalSend, and receive them, right in TwinDesk.**
+**Gửi và nhận tệp, thư mục và văn bản với thiết bị chạy LocalSend ngay trong TwinDesk.**
 
-![Sending a text to a computer nearby](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/send.png)
+![Gửi văn bản tới một máy tính ở gần](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/send.png)
 
-## What you get
+Plugin tương thích với [giao thức LocalSend](https://github.com/localsend/protocol) v2.2 và v1. Plugin chạy trên Windows, macOS và Linux, cả khi kết nối từng cặp và trong chế độ nhiều thiết bị. Điện thoại, máy tính bảng hoặc máy tính bên kia chỉ cần ứng dụng [LocalSend](https://localsend.org). Dữ liệu ở trong mạng nội bộ.
 
-- **Reach devices without TwinDesk.** Phones, tablets and computers that have the free LocalSend app.
-- **Files, folders and text**, to one device or several at once.
-- **You are asked first.** See who sends what, and leave out the files you don’t want.
-- **Favourites and a PIN** for the devices you trust and the ones you don’t.
-- **No app on the other side?** Share a link that opens in a browser.
-- **Stays on your network.** Nothing goes over the internet.
+## Cài đặt
 
-## Install
+Trong TwinDesk 3.4 trở lên, mở Chung › Plugin & mô-đun › Mở › Duyệt, chọn Cài đặt rồi khởi động lại TwinDesk.
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+## Sử dụng
 
-## Pictures
+- **Gửi.** Chọn tệp, thư mục hoặc nhập văn bản. Chọn một hoặc nhiều thiết bị rồi bấm **Gửi**. Nếu danh sách chưa có thiết bị cần gửi, bấm **Tìm kiếm** hoặc nhập địa chỉ trong mục **Yêu thích**.
+- **Nhận.** Bật **Nhận tệp và văn bản** để cho phép gửi đến máy này. Trước khi lưu tệp, LocalSend hỏi bạn muốn nhận tệp nào. Tệp được lưu vào thư mục nhận của TwinDesk hoặc thư mục bạn chọn. Văn bản đến xuất hiện trên trang LocalSend.
+- **PIN.** Nếu bạn đặt mã, thiết bị gửi phải nhập mã trước. Nhập sai năm lần từ một thiết bị, hoặc sai 20 lần tổng cộng, sẽ phải chờ năm phút.
+- **Yêu thích.** Plugin ghi nhớ khóa của thiết bị. Nếu khóa đổi, bạn phải xác nhận trước khi gửi. Khi bật tự động lưu tệp từ một thiết bị yêu thích, plugin kiểm tra khóa của thiết bị đó mỗi lượt.
+- **Chia sẻ qua trình duyệt.** Dùng liên kết và mã PIN để cho phép thiết bị cùng mạng tải tệp mà không cần LocalSend. Kết nối này không được mã hóa và liên kết hết hạn sau 30 phút.
 
-![Receiving, with a folder and a PIN](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/receive.png)
-*Receiving, with a folder and a PIN*
+![Cài đặt nhận, thư mục lưu và mã PIN](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/receive.png)
+![Hộp thoại xác nhận trước khi lưu tệp](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/question.png)
 
-![The question before files are saved](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/localsend/question.png)
-*The question before files are saved*
+Các thiết bị, tên và tin nhắn trong ảnh đều là ví dụ.
 
-The devices, people and messages in the pictures are made up.
+## Nếu không tìm thấy thiết bị
 
-## In detail
+- Tường lửa trên mạng riêng cần cho phép cổng TCP 53317 (hoặc cổng hiển thị trong plugin) và cổng UDP 53317. Plugin chỉ hiển thị hướng dẫn, không tự chỉnh tường lửa.
+- Mạng khách và một số mạng công cộng tách các thiết bị khỏi nhau.
+- Nếu ứng dụng LocalSend đang dùng cổng trên cùng máy, plugin sẽ chọn cổng trống kế tiếp và hiển thị số cổng.
 
-Sends files, folders and text to devices on your network that run [LocalSend](https://localsend.org), and receives
-them, without the LocalSend app on this computer. Works on Windows, Mac and Linux, one-to-one and in Multi-device.
-It isn't made by LocalSend's authors: it speaks their [protocol](https://github.com/localsend/protocol), v2.2 and v1,
-written from the specification.
+## Hoạt động trên mạng
 
-## Use
+Plugin chỉ mở một cổng HTTPS và một socket UDP khi trang mở, đang bật nhận hoặc đang chia sẻ liên kết. Khi tắt nhận và rời trang, các cổng sẽ đóng sau khoảng 15 giây. Plugin thông báo địa chỉ máy ba lần trong hai giây khi khởi động và khi bấm **Tìm kiếm**, rồi chỉ thông báo lại khi mạng thay đổi. Chỉ **Tìm kiếm** mới hỏi từng địa chỉ (tối đa 254 địa chỉ mỗi mạng).
 
-The LocalSend page is in the sidebar.
+## Giới hạn
 
-- **Send**: choose files, a folder or a text, switch on one or more devices, Send. A device that isn't listed: Search,
-  or add its address under Favourites.
-- **Receive**: off at first. Switch on *Receive files and text*. A window asks before files are saved and lets you leave
-  some out. They go where TwinDesk puts received files, or in a folder you choose. A text is just shown.
-- **PIN**: others have to write it first. Five wrong ones from a device, or 20 in all, and it has to wait five minutes.
-- **Favourites**: a device's key is remembered. If it changes, nothing is sent until you say it's right. *Save its files
-  without asking* is for favourites only, and its key is checked at its address each time.
-- **Share with a browser**: a link and a PIN for a device without LocalSend. Not encrypted, and it ends after 30 minutes.
+- Chỉ chấp nhận tệp bạn đang chờ vì tên thiết bị không đủ để xác thực. Thiết bị tắt mã hóa sẽ được đánh dấu và không thể tự động lưu tệp.
+- Tối đa 5.000 tệp mỗi lượt. Plugin bỏ qua liên kết trong thư mục. Hãy mở liên kết chia sẻ của thiết bị khác bằng trình duyệt.
+- Plugin kiểm tra giá trị băm nếu bên gửi cung cấp. Khi gửi, plugin không kèm giá trị băm.
+- Văn bản nhận được giữ đến khi đóng TwinDesk. Lịch sử lưu 50 lượt truyền gần nhất.
 
-## If a device isn't found
+## Mã nguồn và kiểm thử
 
-- A firewall: this computer needs TCP port 53317 (or the one the page shows) and UDP port 53317 open for private networks.
-  The plugin says so and never changes the firewall.
-- Guest and some public networks keep devices apart.
-- With the LocalSend app open on the same computer its port is taken: the next free one is used, and the page says so.
+`lib/proto.js` kiểm tra dữ liệu và tên tệp. `lib/server.js` nhận, `lib/save.js` lưu, `lib/send.js` gửi, `lib/discovery.js` tìm thiết bị, `lib/client.js` xác minh khóa, `lib/cert.js` quản lý chứng thư, `lib/share.js` chia sẻ tệp qua trình duyệt, `lib/app.js` dựng trang plugin và `ui/request.html` là hộp thoại xác nhận.
 
-## What it does on the network
-
-Nothing until the page is open, receiving is on, or a link is shared. Then one HTTPS port and one UDP socket, both closed
-about 15 seconds after the page is left with receiving off. It announces this computer three times within two seconds
-when it starts and at Search, not again unless the network changes. Only Search asks every address (at most 254 for each network).
-Never the internet.
-
-## Limits
-
-- Someone's name proves nothing on this protocol: accept what you expect. Devices with encryption switched off are
-  marked, and can't be saved from without asking.
-- At most 5000 files at once. Links in folders are left out. Another device's *Share via link* isn't opened here: use a browser.
-- Hashes are checked when the sender gives them; this plugin doesn't send them.
-- Texts received are kept until TwinDesk closes. The history has the last 50 transfers.
-
-## Files
-
-`lib/proto.js` what others say, checked, and safe names. `lib/server.js` receiving. `lib/save.js` files on the disk. `lib/send.js`
-sending. `lib/discovery.js` finding devices. `lib/client.js` connections checked by key. `lib/cert.js` this computer's
-certificate. `lib/share.js` the browser link. `lib/app.js` the page and what is on when. `ui/request.html` the question.
-
-Tests, on 127.0.0.1 only: `TWINDESK_APP=<TwinDesk source> node test/receive.js` and `test/send.js`.
+Chạy `TWINDESK_APP=<đường dẫn mã nguồn TwinDesk> node test/receive.js` và tương tự với `test/send.js`. Các bài kiểm thử chỉ dùng địa chỉ 127.0.0.1.

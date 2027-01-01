@@ -57,16 +57,16 @@ const DRAW = {
     return box;
   },
   color: (r) => {
-    const any = el('input'); any.type = 'color'; any.value = r.value; any.title = 'Other colour'; any.setAttribute('aria-label', 'Other colour'); any.onchange = () => run(r, any.value);
+    const any = el('input'); any.type = 'color'; any.value = r.value; any.title = 'Màu khác'; any.setAttribute('aria-label', 'Màu khác'); any.onchange = () => run(r, any.value);
     const box = el('span', 'colors', ...r.options.map((o) => { const b = el('button'); b.style.setProperty('--c', o.value); b.title = o.label; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', o.label); b.setAttribute('aria-checked', String(o.value === r.value)); b.onclick = () => run(r, o.value); return b; }), any);
     box.setAttribute('role', 'radiogroup');
     return box;
   },
   keys: (r) => {
-    const b = el('button', 'btn keys', r.value ? r.value.replace(/\bSuper\b/, 'Win').split('+').join(' + ') : 'None'), x = r.value && el('button', 'clear', '✕');
-    b.onclick = () => { if (recording) recording.end(); recording = { r, end() { recording = null; busy--; b.classList.remove('on'); load(); } }; busy++; b.classList.add('on'); b.textContent = 'Press keys…'; };
+    const b = el('button', 'btn keys', r.value ? r.value.replace(/\bSuper\b/, 'Win').split('+').join(' + ') : 'Không có'), x = r.value && el('button', 'clear', '✕');
+    b.onclick = () => { if (recording) recording.end(); recording = { r, end() { recording = null; busy--; b.classList.remove('on'); load(); } }; busy++; b.classList.add('on'); b.textContent = 'Nhấn tổ hợp phím…'; };
     b.onblur = () => { if (recording && recording.r === r) recording.end(); };
-    if (x) { x.setAttribute('aria-label', `Clear: ${r.label}`); x.onclick = () => run(r, ''); }
+    if (x) { x.setAttribute('aria-label', `Xóa: ${r.label}`); x.onclick = () => run(r, ''); }
     return el('span', '', x, b);
   },
 };
@@ -77,29 +77,29 @@ const choice = (options, value, fn, label) => { const i = el('select'); const gr
 const flip = (on, label, fn, off) => { const i = el('input', 'switch'); i.type = 'checkbox'; i.setAttribute('role', 'switch'); i.setAttribute('aria-label', label); i.checked = on; i.disabled = !!off; i.onchange = () => fn(i.checked); return i; };
 const field = (value, label, fn, o = {}) => { const i = el('input', 'text-in'); Object.assign(i, { type: 'text', value, maxLength: 200, spellcheck: false, ...o }); i.setAttribute('aria-label', label); i.onchange = () => fn(i.value); i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); }; i.onblur = () => setTimeout(() => { if (late) load(); }); return i; };
 DRAW.page = (r) => {
-  const act = (args, value) => run({ key: r.key, op: 'layout', args: { id: r.id, ...args } }, value), edit = el('button', 'btn', unfolded.has(r.key) ? 'Close' : 'Edit');
+  const act = (args, value) => run({ key: r.key, op: 'layout', args: { id: r.id, ...args } }, value), edit = el('button', 'btn', unfolded.has(r.key) ? 'Đóng' : 'Chỉnh sửa');
   edit.setAttribute('aria-expanded', String(unfolded.has(r.key)));
   edit.onclick = () => { if (!unfolded.delete(r.key)) unfolded.add(r.key); drawn = ''; draw(); };
-  return el('span', 'page-row', edit, r.toggle && flip(r.toggle.value === true, r.label, (v) => run({ key: r.key, ...r.toggle }, v)), small('up', `${r.label}: up`, () => act({ a: 'move', by: -1 }), r.first), small('down', `${r.label}: down`, () => act({ a: 'move', by: 1 }), r.last));
+  return el('span', 'page-row', edit, r.toggle && flip(r.toggle.value === true, r.label, (v) => run({ key: r.key, ...r.toggle }, v)), small('up', `${r.label}: chuyển lên`, () => act({ a: 'move', by: -1 }), r.first), small('down', `${r.label}: chuyển xuống`, () => act({ a: 'move', by: 1 }), r.last));
 };
 function details(r) {
   const act = (args, value) => run({ key: r.key, op: 'layout', args: { id: r.id, ...args } }, value), line = (label, ...kids) => el('div', 'sub-row', el('span', 'grow', label), ...kids), box = el('div', 'details');
-  box.append(line('Name', field(r.name, `${r.label}: name`, (v) => act({ a: 'name' }, v), { placeholder: r.original, maxLength: 24 })));
-  r.parts.forEach((x, i) => box.append(line(x.label, r.moves && small('up', `${x.label}: up`, () => act({ a: 'partmove', part: x.id, by: -1 }), !i), r.moves && small('down', `${x.label}: down`, () => act({ a: 'partmove', part: x.id, by: 1 }), i === r.parts.length - 1), flip(x.on, x.label, (v) => act({ a: 'part', part: x.id }, v), x.stays))));
+  box.append(line('Tên', field(r.name, `${r.label}: tên`, (v) => act({ a: 'name' }, v), { placeholder: r.original, maxLength: 24 })));
+  r.parts.forEach((x, i) => box.append(line(x.label, r.moves && small('up', `${x.label}: chuyển lên`, () => act({ a: 'partmove', part: x.id, by: -1 }), !i), r.moves && small('down', `${x.label}: chuyển xuống`, () => act({ a: 'partmove', part: x.id, by: 1 }), i === r.parts.length - 1), flip(x.on, x.label, (v) => act({ a: 'part', part: x.id }, v), x.stays))));
   if (!r.own) return box;
-  const names = { board: 'Board', star: 'Star', music: 'Music', windows: 'Windows', devices: 'Devices', today: 'Calendar', note: 'Note', focus: 'Timer', web: 'Web', keys: 'Keyboard', grid: 'Dots', folder: 'Folder', bolt: 'Bolt', chip: 'Chip', dnd: 'Moon', notchie: 'Notchie' }, icons = r.adding.icons.map((v) => ({ value: v, label: names[v] || v }));
-  box.append(line('Icon', choice(icons, r.own.icon, (v) => act({ a: 'icon' }, v), 'Icon')));
+  const names = { board: 'Bảng', star: 'Ngôi sao', music: 'Nhạc', windows: 'Cửa sổ', devices: 'Thiết bị', today: 'Lịch', note: 'Ghi chú', focus: 'Hẹn giờ', web: 'Web', keys: 'Bàn phím', grid: 'Các chấm', folder: 'Thư mục', bolt: 'Tia sét', chip: 'Vi mạch', dnd: 'Mặt trăng', notchie: 'Notchie' }, icons = r.adding.icons.map((v) => ({ value: v, label: names[v] || v }));
+  box.append(line('Biểu tượng', choice(icons, r.own.icon, (v) => act({ a: 'icon' }, v), 'Biểu tượng')));
   r.own.items.forEach((x, i) => {
-    const set = (v) => act({ a: 'item', item: x.id }, v), w = choice([1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n} of 4 wide` })), String(x.w), (v) => set({ w: Number(v) }), `${x.label}: width`);
-    box.append(el('div', 'sub-row item', el('span', 'grow', x.label, el('span', 'hint', x.sub)), w, small('up', `${x.label}: before`, () => act({ a: 'itemmove', item: x.id, by: -1 }), !i), small('down', `${x.label}: after`, () => act({ a: 'itemmove', item: x.id, by: 1 }), i === r.own.items.length - 1), small('x', `Remove ${x.label}`, () => act({ a: 'take', item: x.id }))));
+    const set = (v) => act({ a: 'item', item: x.id }, v), w = choice([1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n} trên 4 cột` })), String(x.w), (v) => set({ w: Number(v) }), `${x.label}: chiều rộng`);
+    box.append(el('div', 'sub-row item', el('span', 'grow', x.label, el('span', 'hint', x.sub)), w, small('up', `${x.label}: chuyển lên trước`, () => act({ a: 'itemmove', item: x.id, by: -1 }), !i), small('down', `${x.label}: chuyển xuống sau`, () => act({ a: 'itemmove', item: x.id, by: 1 }), i === r.own.items.length - 1), small('x', `Xóa ${x.label}`, () => act({ a: 'take', item: x.id }))));
     if (!x.action) return;
-    const more = el('div', 'fields', el('label', '', 'Label', field(x.name, 'Label', (v) => set({ label: v }), { maxLength: 40, placeholder: x.label })), el('label', '', 'Icon', choice(icons, x.icon, (v) => set({ icon: v }), 'Icon')));
+    const more = el('div', 'fields', el('label', '', 'Nhãn', field(x.name, 'Nhãn', (v) => set({ label: v }), { maxLength: 40, placeholder: x.label })), el('label', '', 'Biểu tượng', choice(icons, x.icon, (v) => set({ icon: v }), 'Biểu tượng')));
     for (const f of x.fields) more.append(el('label', '', f.label, f.type === 'switch' ? flip(f.value === true, f.label, (v) => set({ args: { [f.key]: v } })) : f.options ? choice(f.options, f.value, (v) => set({ args: { [f.key]: v } }), f.label) : field(f.value, f.label, (v) => set({ args: { [f.key]: f.type === 'number' ? Number(v) || 0 : v } }), f.type === 'number' ? { type: 'number', min: f.min, max: f.max } : { maxLength: 2000 })));
     box.append(more);
   });
   const put = (value) => act({ a: 'put' }, value), none = (label) => ({ value: '', label });
-  box.append(line('Add', choice([none('Widget…'), ...r.adding.widgets], '', (v) => v && put({ k: 'widget', what: v }), 'Add a widget'), r.adding.actions.length > 0 && choice([none('Deck action…'), ...r.adding.actions], '', (v) => v && put({ k: 'action', action: v, label: (r.adding.actions.find((y) => y.value === v) || {}).label }), 'Add a Deck action')));
-  const gone = el('button', 'btn', 'Delete this page'); gone.onclick = () => { unfolded.delete(r.key); act({ a: 'remove' }); };
+  box.append(line('Thêm', choice([none('Tiện ích…'), ...r.adding.widgets], '', (v) => v && put({ k: 'widget', what: v }), 'Thêm tiện ích'), r.adding.actions.length > 0 && choice([none('Thao tác Deck…'), ...r.adding.actions], '', (v) => v && put({ k: 'action', action: v, label: (r.adding.actions.find((y) => y.value === v) || {}).label }), 'Thêm thao tác Deck')));
+  const gone = el('button', 'btn', 'Xóa trang này'); gone.onclick = () => { unfolded.delete(r.key); act({ a: 'remove' }); };
   box.append(line('', gone));
   return box;
 }
@@ -151,8 +151,8 @@ DRAW.editor = (r) => {
     if (p.own) {
       t.style.gridColumn = `span ${x.w}`;
       const gone = el('button', 'gone'), grip = el('i', 'grip');
-      gone.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGNS.x}"/></svg>`; gone.title = `Remove ${x.label}`; gone.setAttribute('aria-label', gone.title); gone.onclick = () => act({ a: 'take', item: x.id });
-      grip.title = 'Drag for its width';
+      gone.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGNS.x}"/></svg>`; gone.title = `Xóa ${x.label}`; gone.setAttribute('aria-label', gone.title); gone.onclick = () => act({ a: 'take', item: x.id });
+      grip.title = 'Kéo để chỉnh chiều rộng';
       grip.onpointerdown = (e) => {
         e.preventDefault(); busy++;
         const one = (stage.clientWidth - 16 + 6) / 4, left = t.getBoundingClientRect().left; let w = x.w;
@@ -161,25 +161,25 @@ DRAW.editor = (r) => {
         addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
       };
       t.append(gone, grip);
-    } else if (!x.stays) t.append(el('span', 'state', x.on ? 'Shown' : 'Hidden'));
+    } else if (!x.stays) t.append(el('span', 'state', x.on ? 'Đang hiện' : 'Ẩn'));
     stage.append(t);
   }
-  if (!items.length) stage.append(el('p', 'hint', p.own ? 'Nothing here yet. Add a widget below.' : 'This page has no parts to arrange.'));
+  if (!items.length) stage.append(el('p', 'hint', p.own ? 'Chưa có nội dung. Hãy thêm tiện ích bên dưới.' : 'Không có mục nào để sắp xếp trên trang này.'));
   sortable(stage, (id, to) => act(p.own ? { a: 'itemplace', item: id, before: to } : { a: 'partplace', part: id, before: to }), (id) => { const x = p.parts.find((y) => y.id === id); if (x && !x.stays) act({ a: 'part', part: id }, !x.on); });
   // the bar
   const dock = el('div', 'dock moves', ...r.pages.filter((x) => x.bar).map((x) => { const t = tile(x.id, x.label, [sign(x.icon), x === p && el('span', '', x.label)], `${x === p ? 'on' : ''}${shown(x) ? '' : ' off'}`); t.setAttribute('aria-pressed', String(x === p)); return t; }));
   sortable(dock, (id, to) => { chosen = id; run({ key: r.key, op: 'layout', args: { a: 'place', id, before: to } }); }, (id) => { chosen = id; drawn = ''; draw(); });
   // what else it has
   const line = (label, ...kids) => el('div', 'sub-row', el('span', 'grow', label), ...kids), tools = el('div', 'tools');
-  tools.append(line('Name', field(p.name, `${p.label}: name`, (v) => act({ a: 'name' }, v), { placeholder: p.original, maxLength: 24 })));
-  if (p.toggle) tools.append(line('Show this page', flip(p.toggle.value === true, `Show ${p.label}`, (v) => run({ key: r.key, ...p.toggle }, v))));
+  tools.append(line('Tên', field(p.name, `${p.label}: tên`, (v) => act({ a: 'name' }, v), { placeholder: p.original, maxLength: 24 })));
+  if (p.toggle) tools.append(line('Hiện trang này', flip(p.toggle.value === true, `Hiện ${p.label}`, (v) => run({ key: r.key, ...p.toggle }, v))));
   if (p.bar) {
     const signs = el('div', 'signs', ...[...(p.own || r.icons.includes(p.id) ? [] : [p.id]), ...r.icons].map((n) => { const b = el('button', '', sign(n)); b.title = n[0].toUpperCase() + n.slice(1); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', b.title); b.setAttribute('aria-checked', String(n === p.icon)); b.onclick = () => act({ a: 'icon' }, !p.own && n === p.id ? '' : n); return b; }));
-    signs.setAttribute('role', 'radiogroup'); signs.setAttribute('aria-label', 'Icon'); tools.append(line('Icon', signs));
+    signs.setAttribute('role', 'radiogroup'); signs.setAttribute('aria-label', 'Biểu tượng'); tools.append(line('Biểu tượng', signs));
   }
   if (p.own && r.adding) {
     const put = (value) => act({ a: 'put' }, value), none = (label) => ({ value: '', label });
-    tools.append(line('Add', choice([none('Widget…'), ...r.adding.widgets], '', (v) => v && put({ k: 'widget', what: v }), 'Add a widget'), r.adding.actions.length > 0 && choice([none('Deck action…'), ...r.adding.actions], '', (v) => v && put({ k: 'action', action: v, label: (r.adding.actions.find((y) => y.value === v) || {}).label }), 'Add a Deck action')));
+    tools.append(line('Thêm', choice([none('Tiện ích…'), ...r.adding.widgets], '', (v) => v && put({ k: 'widget', what: v }), 'Thêm tiện ích'), r.adding.actions.length > 0 && choice([none('Thao tác Deck…'), ...r.adding.actions], '', (v) => v && put({ k: 'action', action: v, label: (r.adding.actions.find((y) => y.value === v) || {}).label }), 'Thêm thao tác Deck')));
   }
   const box = el('div', 'editor', el('div', 'menu', el('div', 'top', p.label), stage, dock), tools);
   box.setAttribute('role', 'group');
@@ -202,7 +202,7 @@ function rowOf(r) {
   const c = DRAW[r.kind](r), wide = ['pick', 'editor'].includes(r.kind), why = failed[name(r)];
   const label = el('div', '', r.label), hint = el('div', `hint${r.bad || why ? ' bad' : ''}`, why || r.hint);
   const target = ['page', 'editor'].includes(r.kind) ? c : c.matches('input, select, button') ? c : c.querySelector('input, .keys') || c;
-  target.setAttribute('aria-label', r.kind === 'editor' ? 'Arrange the pages' : r.kind === 'button' ? `${r.label}: ${r.button}` : r.kind === 'keys' ? `${r.label}: ${r.value || 'None'}` : r.label);
+  target.setAttribute('aria-label', r.kind === 'editor' ? 'Sắp xếp các trang' : r.kind === 'button' ? `${r.label}: ${r.button}` : r.kind === 'keys' ? `${r.label}: ${r.value || 'Không có'}` : r.label);
   if (r.kind === 'color') c.setAttribute('aria-label', r.label);
   const e = el('div', wide ? 'row wide' : 'row', el('div', 'text', label, hint), c);
   e.dataset.key = name(r);

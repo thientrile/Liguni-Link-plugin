@@ -1,86 +1,51 @@
-# Media Library
+# Thư viện đa phương tiện
 
-**The music and videos of all your computers in one library. Search it, make playlists, and play it here or on another computer.**
+**Tìm kiếm nhạc và video từ mọi máy tính của bạn, tạo danh sách phát rồi phát trên máy bạn chọn.**
 
-![Media Library’s Home: new albums, playlists, and what plays](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/home.png)
+![Trang chủ Thư viện đa phương tiện với album, danh sách phát và nội dung đang phát](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/home.png)
 
-## What you get
+## Tính năng
 
-- **One library** of the folders you choose on each computer. The files stay where they are.
-- **New files are added by themselves**, a few seconds after they are copied into a folder. Only the folders that changed are read.
-- **Search as you type** in titles, artists, albums and folders. Accents don't matter. 30,000 songs are fine.
-- **Browse** by artist, album, genre, year, or your own folders.
-- **Play from anywhere to anywhere**: a song on one computer plays on another at once, and what plays can move to another
-  computer at the same moment of the song. Each computer's page controls what plays on the others.
-- **Playlists**, the same on every computer.
-- **Videos** with a picture of each: films, series with their episodes in order, clips. They play in a window of their own, full screen if you
-  like, with subtitles and the file's other languages, and go on where you left off, on any of your computers.
-- **On your phone**: open *Media Library* under Plugins in TwinDesk on Android, iPhone or iPad. Search and browse, choose which computer plays,
-  and control it.
-- **Downloads**: keep a song, an album, a video or a playlist here for when the other computer is off. The next songs to play are fetched ahead.
-- **Putting details right**: what the files don't say is guessed from the names of files and folders. Correct one song or many
-  at once, or look up what is missing in [MusicBrainz](https://musicbrainz.org), covers too.
-- **Finds** songs that are there twice, whatever they are called, and damaged files.
-- The keyboard's media keys, and the system's media controls.
+- **Một thư viện chung.** Mỗi máy tính chọn thư mục để chia sẻ. Tệp gốc giữ nguyên vị trí. Thư viện tự đọc lại thư mục đã thay đổi sau khi tệp mới được thêm.
+- **Tìm ngay khi gõ.** Tìm trong tiêu đề, nghệ sĩ, album và thư mục. Có thể tìm không dấu và dùng thư viện khoảng 30.000 bài hát. Duyệt theo nghệ sĩ, album, thể loại, năm hoặc thư mục.
+- **Phát trên nhiều máy tính.** Phát tệp có trên máy này ở máy khác, hoặc chuyển nội dung đang phát sang máy khác tại cùng thời điểm. Điều khiển được bằng phím đa phương tiện và điều khiển phát của hệ điều hành.
+- **Danh sách phát.** Đồng bộ trên mọi máy tính.
+- **Video.** Xem phim lẻ, phim bộ với các tập theo thứ tự, hoặc clip. Trình phát có chế độ toàn màn hình, phụ đề và các rãnh âm thanh trong tệp. Xem tiếp từ chỗ dừng trên bất kỳ máy tính nào.
+- **Điện thoại.** Mở **Thư viện đa phương tiện** trong mục Plugin của TwinDesk trên Android, iPhone hoặc iPad. Duyệt, tìm kiếm, chọn máy phát và điều khiển từ điện thoại.
+- **Tải xuống.** Lưu bài hát, album, video hoặc danh sách phát để phát khi máy chứa tệp đã tắt. Plugin tải trước các bài tiếp theo.
+- **Chỉnh sửa thông tin.** Plugin suy ra thông tin thiếu từ tên tệp và thư mục. Chỉnh sửa từng bài hoặc nhiều bài cùng lúc. Có thể tra thông tin và ảnh bìa thiếu trên [MusicBrainz](https://musicbrainz.org).
+- **Kiểm tra tệp.** Tìm bài hát trùng âm thanh dù tên khác nhau và phát hiện tệp bị hỏng.
 
-MP3, FLAC, M4A, AAC, Ogg, Opus and WAV. WMA too, if the computer that has the file has [ffmpeg](https://ffmpeg.org).
+Plugin hỗ trợ MP3, FLAC, M4A, AAC, Ogg, Opus và WAV. WMA cần [ffmpeg](https://ffmpeg.org) trên máy có tệp. MP4 và WebM phát trực tiếp. Video MKV, AVI, WMV, MPG, MOV, FLV và các định dạng khác cần ffmpeg trên máy có tệp để chuyển đổi trong khi xem. Việc trích ảnh và phụ đề trong tệp cũng cần ffmpeg.
 
-MP4 and WebM videos play as they are. The rest (MKV, AVI, WMV, MPG, MOV, FLV…) are converted while you watch, which needs ffmpeg on the
-computer that has the file. So do the pictures and the subtitles inside a file.
+## Cài đặt
 
-## Install
+Trong TwinDesk 3.6 trở lên, mở Chung › Plugin & mô-đun › Mở › Duyệt, chọn Cài đặt rồi khởi động lại TwinDesk. Cài plugin trên mỗi máy có tệp hoặc cần phát nội dung. Sau đó mở **Thư viện đa phương tiện** và bấm **Thêm thư mục**.
 
-In TwinDesk 3.6 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+## Hình ảnh
 
-Install it on each computer that has music, or should play it. Then open *Media Library* and choose *Add a folder*.
+![Nội dung đang phát ở chế độ phóng to](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/playing.png)
+![Bài hát và hàng đợi](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/queue.png)
+![Album từ mọi máy tính](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/albums.png)
+![Kết quả tìm kiếm bài hát, album và video](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/search.png)
+![Phim, phim bộ, clip và tên máy chứa từng tệp](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/videos.png)
+![Danh sách nghệ sĩ trong giao diện sáng](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/artists.png)
 
-## Pictures
+Nghệ sĩ, album và phim trong hình đều là ví dụ.
 
-![What plays, large](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/playing.png)
-*What plays, large*
+## Tệp và quyền truy cập
 
-![Your songs, with the queue beside them](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/queue.png)
-*Your songs, with the queue beside them*
+Plugin chỉ đọc tệp gốc. Thông tin chỉnh sửa được lưu trong thư viện. Khi bạn chọn thư mục trên ổ đĩa đám mây, plugin sẽ hỏi trước vì việc đọc thư mục đó tải một phần của mỗi tệp.
 
-![Albums of all your computers](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/albums.png)
-*Albums of all your computers*
+Các máy chia sẻ danh sách tệp qua kết nối TwinDesk. Mọi máy đã kết nối có plugin đều có thể xem và phát nội dung của thư viện. Để chặn một máy, chọn **Không cho phép** ở dòng của máy trong cửa sổ Plugin.
 
-![Search finds songs, albums and videos at once](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/search.png)
-*Search finds songs, albums and videos at once*
+Khi bạn yêu cầu tra thông tin trên Internet, plugin gửi tiêu đề và tên nghệ sĩ còn thiếu thông tin tới MusicBrainz, khoảng một bài mỗi giây. Plugin không gửi tên tệp hay thông tin cá nhân. Ảnh bìa đến từ Cover Art Archive.
 
-![Films, series and clips, and the computer each is on](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/videos.png)
-*Films, series and clips, and the computer each is on*
+- **Máy tính khác** để chia sẻ thư viện, phát và tải tệp.
+- **Cửa sổ** để mở trình phát và màn hình đang phát.
+- **Tệp** để chọn thư mục cho thư viện.
+- **Internet** để tra thông tin khi bạn yêu cầu. **Chạy chương trình** để dùng ffmpeg nếu đã cài.
 
-![Artists, in the light look](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/mesh-library/artists.png)
-*Artists, in the light look*
+## Giới hạn
 
-The artists, albums and films in the pictures are made up.
-
-## Your files
-
-They are only read: never changed, moved or deleted. What you correct is kept in the library.
-
-A folder on a cloud drive is a poor choice: reading its songs downloads part of every file. You are asked first.
-
-## What goes where
-
-- Your computers tell each other what they have, over TwinDesk's own connection. Every connected computer with this plugin can see
-  and play everything in the library. To keep one out, set it to *Not allowed* in the plugin's rows in the Plugins window.
-- Only if you ask for details from the internet: titles and artists of the songs without them go to MusicBrainz, one a second. No
-  file names, and nothing about you. Covers come from the Cover Art Archive.
-
-## Limits
-
-- A playlist, or the queue, holds 5,000 songs at most.
-- At most three videos at once are converted by one computer. Subtitles that are pictures (Blu-ray, DVD) aren't shown.
-- One computer plays its own queue: the same song in several rooms at once isn't possible.
-- The phone's page is for finding music and controlling what your computers play. It doesn't play on the phone itself.
-- Your home network, as far as TwinDesk's connection reaches.
-- The mouse and keyboard come first: on a slow Wi-Fi a big download takes longer, and a film in high quality may have to wait.
-
-## Permissions
-
-- **Other computers**: the library, and the songs and videos that are played or downloaded from them.
-- **Windows**: what plays, and the videos' own window.
-- **Files**: to choose the folders of the library.
-- **Internet**: only when you ask it to look up details. **Programs**: ffmpeg, if it is installed.
+Mỗi danh sách phát hoặc hàng đợi chứa tối đa 5.000 bài hát. Mỗi máy chuyển đổi đồng thời tối đa ba video. Plugin không hiển thị phụ đề dạng ảnh (Blu-ray và DVD). Mỗi máy phát hàng đợi riêng nên không phát đồng bộ một bài ở nhiều phòng. Điện thoại dùng để duyệt và điều khiển, còn nội dung được phát trên máy tính. Chia sẻ trong phạm vi mạng nội bộ mà TwinDesk kết nối được. Chuột và bàn phím được ưu tiên, nên tải tệp lớn hoặc xem video chất lượng cao có thể chậm trên Wi-Fi yếu.

@@ -17,7 +17,7 @@ const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (c
 const button = (cls, fn, ...kids) => { const b = el('button', cls, ...kids); b.type = 'button'; b.onclick = () => run(fn(b)); return b; };
 const key = (n, label, fn, cls = '', fill = '') => { const b = button(cls, fn, icon(n, fill)); b.setAttribute('aria-label', label); return b; };
 const time = (s) => { s = Math.max(0, Math.round(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
-const many = (n, one) => `${n.toLocaleString()} ${one}${n === 1 ? '' : 's'}`;
+const many = (n, unit) => `${n.toLocaleString('vi-VN')} ${unit}`;
 const words = (...l) => l.filter(Boolean).join(' · ');
 const ask = (op, x) => TwinDesk.call('page', { ...x, op });
 const lib = (call, ...args) => ask('lib', { call, args });
@@ -45,12 +45,12 @@ const all = () => (S ? S.players : []);
 const player = () => all().find((p) => p.dev === picked) || all().find((p) => p.playing) || all().find((p) => p.dev === S.me) || all()[0] || null;
 const pos = (p) => (p.playing && !p.wait ? Math.min(p.len || 1e9, p.pos + (Date.now() - at) / 1000) : p.pos || 0);
 function pick(dev) { picked = dev; if (phone && phone.store) Promise.resolve(phone.store.set('dev', dev)).catch(() => {}); draw(); }
-const ctl = (x) => { const p = player(); if (!p) throw new Error('No computer is connected.'); return ask('ctl', { ...x, dev: p.dev }); };
-async function play(q, from, place, mix) { const p = player(); if (!p) throw new Error('No computer is connected.'); tap(); picked = p.dev; await ask('play', { dev: p.dev, q, ...(from ? { from, pos: place } : {}), mix: !!mix }); if (all().length > 1) toast(`Playing on ${p.name}`); }
-async function add(q, next) { const p = player(); if (!p) throw new Error('No computer is connected.'); const r = await ask('add', { dev: p.dev, ...q, next }); toast(next ? 'Plays next' : `${many(r.n, 'item')} added to the queue`); }
+const ctl = (x) => { const p = player(); if (!p) throw new Error('Chưa có máy tính nào kết nối.'); return ask('ctl', { ...x, dev: p.dev }); };
+async function play(q, from, place, mix) { const p = player(); if (!p) throw new Error('Chưa có máy tính nào kết nối.'); tap(); picked = p.dev; await ask('play', { dev: p.dev, q, ...(from ? { from, pos: place } : {}), mix: !!mix }); if (all().length > 1) toast(`Đang phát trên ${p.name}`); }
+async function add(q, next) { const p = player(); if (!p) throw new Error('Chưa có máy tính nào kết nối.'); const r = await ask('add', { dev: p.dev, ...q, next }); toast(next ? 'Sẽ phát tiếp theo' : `${many(r.n, 'mục')} đã được thêm vào hàng đợi`); }
 
 // ---- the pages: {title, q: what the library is asked, kind: groups instead of songs} ----
-const TABS = [['songs', 'Songs'], ['album', 'Albums'], ['artist', 'Artists'], ['lists', 'Playlists'], ['videos', 'Videos'], ['genre', 'Genres'], ['year', 'Years']];
+const TABS = [['songs', 'Bài hát'], ['album', 'Album'], ['artist', 'Nghệ sĩ'], ['lists', 'Danh sách phát'], ['videos', 'Video'], ['genre', 'Thể loại'], ['year', 'Năm']];
 const SIGN = { album: 'disc', artist: 'person', genre: 'tag', year: 'tag', show: 'film' };
 let tab = 'songs', deep = [], seen = 0; // deep: the pages opened from a tab
 const where = () => (deep.length ? deep.at(-1) : $('q').value.trim() ? { find: $('q').value.trim() } : { tab });
@@ -58,8 +58,8 @@ const N = 80;
 
 function songRow(x, i, q) {
   const film = !!x.v, sub = film ? words(x.sh && `${x.sh}${x.sn ? ` S${x.sn}` : ''}${x.en ? `E${x.en}` : ''}`, x.y || '', x.l ? time(x.l) : '') : words(x.a, x.b);
-  const w = el('span', 'w', el('span', 'one', x.t), el('span', 'one soft', sub)), go = button('go', () => (x.on ? play(q, x.i, i) : toast('The computer that has it isn’t connected', true)), art(x.c || film ? x.i : '', film ? 'film' : 'note', film ? 'wide' : ''), w);
-  const r = el('div', `row${x.on ? '' : ' off'}`, go, key('dots', `More for ${x.t}`, () => more(x, q), 'more'));
+  const w = el('span', 'w', el('span', 'one', x.t), el('span', 'one soft', sub)), go = button('go', () => (x.on ? play(q, x.i, i) : toast('Máy tính chứa tệp chưa kết nối', true)), art(x.c || film ? x.i : '', film ? 'film' : 'note', film ? 'wide' : ''), w);
+  const r = el('div', `row${x.on ? '' : ' off'}`, go, key('dots', `Tùy chọn cho ${x.t}`, () => more(x, q), 'more'));
   r.dataset.song = x.i;
   return r;
 }
@@ -78,7 +78,7 @@ function endless(box, get, one, none) {
       n += r.rows.length; mark();
       if (!n && none) end.before(none());
       if (!r.rows.length || n >= r.total) watch.disconnect(); else { watch.unobserve(end); watch.observe(end); }
-    } catch (e) { watch.disconnect(); end.before(el('div', 'none', el('b', '', 'It couldn’t be loaded'), e.message, button('btn', () => show(true), 'Try again'))); }
+    } catch (e) { watch.disconnect(); end.before(el('div', 'none', el('b', '', 'Không tải được'), e.message, button('btn', () => show(true), 'Thử lại'))); }
     busy = false;
   };
   const watch = new IntersectionObserver((l) => { if (l.some((x) => x.isIntersecting)) go(); }, { root: $('page'), rootMargin: '600px' });
@@ -89,12 +89,12 @@ let watchers = [];
 const empty = (title, text) => () => el('div', 'none', el('b', '', title), text);
 const songs = (box, q, none) => endless(box, (n) => lib('list', { ...q, at: n, n: N }), (x, i) => songRow(x, i, q), none);
 const open = (page) => { deep.push(page); page.back = $('page').scrollTop; show(true); };
-const inside = (kind, g) => ({ title: g.name || 'Unknown', sub: kind === 'album' ? g.who : '', q: { by: kind === 'show' ? { video: 1, show: g.k } : { [kind]: g.k } } });
+const inside = (kind, g) => ({ title: g.name || 'Chưa rõ', sub: kind === 'album' ? g.who : '', q: { by: kind === 'show' ? { video: 1, show: g.k } : { [kind]: g.k } } });
 function groups(box, kind, q, none) {
   const tiles = kind === 'album', list = tiles ? el('div', 'grid') : el('div');
   box.append(list);
   endless(tiles ? list : box, (n) => lib('groups', { ...q, kind, at: n, n: N }), (g) => {
-    const text = [el('span', 'one', g.name || 'Unknown'), el('span', 'one soft', tiles ? g.who || '' : many(g.n, kind === 'show' ? 'episode' : 'song'))];
+    const text = [el('span', 'one', g.name || 'Chưa rõ'), el('span', 'one soft', tiles ? g.who || '' : many(g.n, kind === 'show' ? 'tập' : 'bài hát'))];
     if (tiles) return button('', () => open(inside(kind, g)), art(g.c, SIGN[kind], '', true), ...text);
     return el('div', 'row', button('go', () => open(inside(kind, g)), art(g.c, SIGN[kind], kind === 'artist' ? 'round' : ''), el('span', 'w', ...text)));
   }, none);
@@ -105,29 +105,29 @@ function show(top) {
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(!v.find && b.dataset.tab === tab));
   box.replaceChildren();
   if (top) box.scrollTop = 0;
-  if (!S || !S.sum) { box.append(el('div', 'none', S ? 'The library is starting…' : 'Loading…')); return; }
+  if (!S || !S.sum) { box.append(el('div', 'none', S ? 'Thư viện đang khởi động…' : 'Loading…')); return; }
   if (v.find) {
     const q = { q: v.find };
-    lib('groups', { ...q, kind: 'album', n: 6 }).then((r) => { if (!r.rows.length || where().find !== v.find) return; const g = el('div', 'grid'); g.append(...r.rows.map((x) => button('', () => open(inside('album', x)), art(x.c, 'disc', '', true), el('span', 'one', x.name), el('span', 'one soft', x.who)))); films.before(el('h2', '', 'Albums'), g); }).catch(() => {});
-    lib('list', { ...q, by: { video: 1 }, n: 10 }).then((r) => { if (r.rows.length && where().find === v.find) films.append(el('h2', '', 'Videos'), ...r.rows.map((x, i) => songRow(x, i, { ...q, by: { video: 1 } }))); mark(); }).catch(() => {});
+    lib('groups', { ...q, kind: 'album', n: 6 }).then((r) => { if (!r.rows.length || where().find !== v.find) return; const g = el('div', 'grid'); g.append(...r.rows.map((x) => button('', () => open(inside('album', x)), art(x.c, 'disc', '', true), el('span', 'one', x.name), el('span', 'one soft', x.who)))); films.before(el('h2', '', 'Album'), g); }).catch(() => {});
+    lib('list', { ...q, by: { video: 1 }, n: 10 }).then((r) => { if (r.rows.length && where().find === v.find) films.append(el('h2', '', 'Video'), ...r.rows.map((x, i) => songRow(x, i, { ...q, by: { video: 1 } }))); mark(); }).catch(() => {});
     const films = el('div');
-    box.append(films, el('h2', '', 'Songs')); songs(box, q, empty('No songs found', 'Try fewer or other words.'));
+    box.append(films, el('h2', '', 'Bài hát')); songs(box, q, empty('Không tìm thấy bài hát', 'Hãy thử bớt từ hoặc dùng từ khác.'));
     return;
   }
   if (v.q) {
-    box.append(el('div', 'head', key('back', 'Back', back), el('b', 'one', v.title)), v.sub ? el('div', 'soft', v.sub) : '',
-      el('div', 'acts', button('btn main', () => play(v.q), icon('play', 'f'), 'Play'), button('btn', () => play(v.q, null, 0, true), icon('mix'), 'Shuffle')));
-    songs(box, v.q, empty('Nothing here yet', 'Add songs with the three dots beside them.'));
+    box.append(el('div', 'head', key('back', 'Quay lại', back), el('b', 'one', v.title)), v.sub ? el('div', 'soft', v.sub) : '',
+      el('div', 'acts', button('btn main', () => play(v.q), icon('play', 'f'), 'Phát'), button('btn', () => play(v.q, null, 0, true), icon('mix'), 'Phát ngẫu nhiên')));
+    songs(box, v.q, empty('Chưa có gì ở đây', 'Thêm bài hát từ menu ba chấm bên cạnh bài hát.'));
     return;
   }
-  const nothing = S.sum.scan ? empty('Reading your folders…', 'Songs show up here as they are found.') : empty('Your library is empty', 'On your computer, open Media Library and choose “Add a folder”.');
-  if (tab === 'songs') { if (S.sum.songs) box.append(el('div', 'acts', button('btn main', () => play({ sort: 'artist' }), icon('play', 'f'), 'Play all'), button('btn', () => play({}, null, 0, true), icon('mix'), 'Shuffle'))); songs(box, { sort: 'artist' }, nothing); } else if (tab === 'videos') {
-    if (S.sum.shows) { const g = el('div'); box.append(el('h2', '', 'Series'), g, el('h2', '', 'All videos')); lib('groups', { kind: 'show', n: 100 }).then((r) => g.append(...r.rows.map((x) => el('div', 'row', button('go', () => open(inside('show', x)), art(x.c, 'film', 'wide'), el('span', 'w', el('span', 'one', x.name), el('span', 'one soft', many(x.n, 'episode'))))))), () => {}); }
-    songs(box, { by: { video: 1 }, sort: 'film' }, S.sum.scan ? nothing : empty('No videos yet', 'Videos in the folders you added on your computers show here.'));
+  const nothing = S.sum.scan ? empty('Đang đọc thư mục…', 'Bài hát sẽ hiện dần ở đây khi được tìm thấy.') : empty('Thư viện trống', 'Trên máy tính, mở Thư viện đa phương tiện và chọn “Thêm thư mục”.');
+  if (tab === 'songs') { if (S.sum.songs) box.append(el('div', 'acts', button('btn main', () => play({ sort: 'artist' }), icon('play', 'f'), 'Phát tất cả'), button('btn', () => play({}, null, 0, true), icon('mix'), 'Phát ngẫu nhiên'))); songs(box, { sort: 'artist' }, nothing); } else if (tab === 'videos') {
+    if (S.sum.shows) { const g = el('div'); box.append(el('h2', '', 'Phim bộ'), g, el('h2', '', 'Tất cả video')); lib('groups', { kind: 'show', n: 100 }).then((r) => g.append(...r.rows.map((x) => el('div', 'row', button('go', () => open(inside('show', x)), art(x.c, 'film', 'wide'), el('span', 'w', el('span', 'one', x.name), el('span', 'one soft', many(x.n, 'tập'))))))), () => {}); }
+    songs(box, { by: { video: 1 }, sort: 'film' }, S.sum.scan ? nothing : empty('Chưa có video', 'Video trong các thư mục bạn thêm trên máy tính sẽ hiện ở đây.'));
   } else if (tab === 'lists') {
-    box.append(el('div', 'acts', button('btn', () => newList([]), icon('plus'), 'New playlist')));
-    if (!S.sum.lists.length) box.append(empty('No playlists yet', 'One you make here is on all your computers.')());
-    box.append(...S.sum.lists.map((l) => el('div', 'row', button('go', () => open({ title: l.name, q: { by: { list: l.id } }, list: l.id }), art('', 'list'), el('span', 'w', el('span', 'one', l.name), el('span', 'one soft', many(l.n, 'song')))))));
+    box.append(el('div', 'acts', button('btn', () => newList([]), icon('plus'), 'Danh sách phát mới')));
+    if (!S.sum.lists.length) box.append(empty('Chưa có danh sách phát', 'Danh sách bạn tạo ở đây sẽ có trên mọi máy tính.')());
+    box.append(...S.sum.lists.map((l) => el('div', 'row', button('go', () => open({ title: l.name, q: { by: { list: l.id } }, list: l.id }), art('', 'list'), el('span', 'w', el('span', 'one', l.name), el('span', 'one soft', many(l.n, 'bài hát')))))));
   } else groups(box, tab, {}, nothing);
 }
 function back() {
@@ -147,31 +147,31 @@ $('shade').onclick = closeSheet;
 const item = (n, text, fn, sub, on) => button(`it${on ? ' on' : ''}`, () => { closeSheet(); return fn(); }, icon(n), el('span', 'w', el('span', 'one', text), sub ? el('span', 'one soft', sub) : ''), on ? icon('check') : '');
 function more(x, q) {
   const l = q && q.by && q.by.list;
-  sheet(x.t, item('play', 'Play next', () => add({ ids: [x.i] }, true)), item('queue', 'Add to the queue', () => add({ ids: [x.i] }, false)),
-    item('heart', x.fv ? 'Remove from Favorites' : 'Add to Favorites', async () => { await lib('fav', [x.i], !x.fv); x.fv = x.fv ? 0 : 1; toast(x.fv ? 'Added to Favorites' : 'Removed from Favorites'); }),
-    item('plus', 'Add to a playlist', () => toList([x.i])), l ? item('list', 'Remove from this playlist', async () => { await lib('listRemove', l, [x.i]); show(); }) : '');
+  sheet(x.t, item('play', 'Phát tiếp theo', () => add({ ids: [x.i] }, true)), item('queue', 'Thêm vào hàng đợi', () => add({ ids: [x.i] }, false)),
+    item('heart', x.fv ? 'Bỏ khỏi mục yêu thích' : 'Thêm vào mục yêu thích', async () => { await lib('fav', [x.i], !x.fv); x.fv = x.fv ? 0 : 1; toast(x.fv ? 'Đã thêm vào mục yêu thích' : 'Đã bỏ khỏi mục yêu thích'); }),
+    item('plus', 'Thêm vào danh sách phát', () => toList([x.i])), l ? item('list', 'Bỏ khỏi danh sách phát này', async () => { await lib('listRemove', l, [x.i]); show(); }) : '');
 }
-function toList(ids) { sheet('Add to a playlist', item('plus', 'New playlist', () => newList(ids)), ...S.sum.lists.map((l) => item('list', l.name, async () => { const r = await lib('listAdd', l.id, ids); toast(r && r.added ? `Added to ${l.name}` : `Already in ${l.name}`); }, many(l.n, 'song')))); }
+function toList(ids) { sheet('Thêm vào danh sách phát', item('plus', 'Danh sách phát mới', () => newList(ids)), ...S.sum.lists.map((l) => item('list', l.name, async () => { const r = await lib('listAdd', l.id, ids); toast(r && r.added ? `Đã thêm vào ${l.name}` : `Đã có trong ${l.name}`); }, many(l.n, 'bài hát')))); }
 function newList(ids) {
-  const i = el('input'), f = el('form', '', i), b = el('button', 'btn main', 'Create');
-  i.placeholder = 'Name'; i.maxLength = 100; i.setAttribute('aria-label', 'Name of the playlist'); b.type = 'submit'; f.append(b);
+  const i = el('input'), f = el('form', '', i), b = el('button', 'btn main', 'Tạo');
+  i.placeholder = 'Tên'; i.maxLength = 100; i.setAttribute('aria-label', 'Tên danh sách phát'); b.type = 'submit'; f.append(b);
   f.onsubmit = (e) => { e.preventDefault(); const name = i.value.trim(); if (!name) return; closeSheet(); run(lib('listNew', name, ids).then(() => toast(`${name} created`))); };
-  sheet('New playlist', f); i.focus();
+  sheet('Danh sách phát mới', f); i.focus();
 }
 // Where it plays. Another one is picked for what is played next; what plays now can go on there.
 function devices() {
   const p = player();
-  sheet('Play on', ...all().map((d) => item(d.phone ? 'phone' : 'pc', d.name, () => {
+  sheet('Phát trên', ...all().map((d) => item(d.phone ? 'phone' : 'pc', d.name, () => {
     if (!p || d.dev === p.dev || !p.row) return pick(d.dev);
-    sheet(d.name, item('play', 'Move what plays there', async () => { await ask('move', { from: p.dev, to: d.dev }); pick(d.dev); }, p.row.t), item('pc', 'Only control it', () => pick(d.dev)));
+    sheet(d.name, item('play', 'Chuyển nội dung đang phát sang đó', async () => { await ask('move', { from: p.dev, to: d.dev }); pick(d.dev); }, p.row.t), item('pc', 'Chỉ điều khiển', () => pick(d.dev)));
     return undefined;
-  }, d.playing && d.row ? words(d.row.t, d.row.a) : 'Nothing is playing', p && d.dev === p.dev)));
+  }, d.playing && d.row ? words(d.row.t, d.row.a) : 'Chưa phát gì', p && d.dev === p.dev)));
 }
 async function queue() {
   const p = player();
   if (!p) return;
   const first = Math.max(0, p.i || 0), r = await ask('queue', { dev: p.dev, at: first });
-  sheet(`Next on ${p.name}`, ...(r.rows.length ? r.rows.map((x, i) => item(i ? 'note' : 'play', x.t, () => ask('ctl', { dev: p.dev, do: 'go', to: first + i }), x.a, !i)) : [el('div', 'none', 'The queue is empty')]), r.total > first + r.rows.length ? el('div', 'soft', `${many(r.total - first - r.rows.length, 'more song')} after these`) : '');
+  sheet(`Sắp phát trên ${p.name}`, ...(r.rows.length ? r.rows.map((x, i) => item(i ? 'note' : 'play', x.t, () => ask('ctl', { dev: p.dev, do: 'go', to: first + i }), x.a, !i)) : [el('div', 'none', 'Hàng đợi trống')]), r.total > first + r.rows.length ? el('div', 'soft', `${many(r.total - first - r.rows.length, 'bài hát khác')} sau các bài này`) : '');
 }
 
 // ---- what plays ----
@@ -179,11 +179,11 @@ let held = 0, shownArt = '', P = null; // held: a finger on a slider, which stay
 const slide = (max, label, fn) => { const i = el('input'); i.type = 'range'; i.min = 0; i.max = max; i.setAttribute('aria-label', label); i.oninput = () => { held = Date.now() + 1500; if (i === P.seek) P.now.textContent = time(i.value); }; i.onchange = () => { held = Date.now() + 700; run(fn(Number(i.value))); }; return i; };
 function build() {
   P = { dev: el('span', 'one'), t: el('b', 'one'), a: el('span', 'one soft'), now: el('span', 'soft'), len: el('span', 'soft'), art: el('div'), note: el('div', 'soft') };
-  P.seek = slide(1, 'Position', (v) => ctl({ do: 'seek', to: v })); P.vol = slide(100, 'Volume on the computer', (v) => ctl({ do: 'vol', to: v }));
-  P.mix = key('mix', 'Shuffle', () => ctl({ do: 'mix', on: !player().mix })); P.rep = key('rep', 'Repeat', () => ctl({ do: 'rep', how: { off: 'all', all: 'one', one: 'off' }[player().rep] || 'all' }));
-  P.play = key('play', 'Play', () => { tap(); return ctl({ do: 'toggle' }); }, 'play', 'f');
-  $('player').append(el('div', 'bar', key('down', 'Close', closePlayer), button('dev', devices, icon('pc'), P.dev), key('queue', 'What plays next', queue)), P.art, el('div', 'name', el('div', 'w', P.t, P.a), key('plus', 'Add to a playlist', () => { const p = player(); if (p && p.row) toList([p.row.i]); })), P.seek, el('div', 'times', P.now, P.len),
-    el('div', 'keys', P.mix, key('prev', 'Previous', () => { tap(); return ctl({ do: 'prev' }); }, '', 'f'), P.play, key('next', 'Next', () => { tap(); return ctl({ do: 'next' }); }, '', 'f'), P.rep), el('div', 'vol', icon('vol'), P.vol), P.note);
+  P.seek = slide(1, 'Vị trí phát', (v) => ctl({ do: 'seek', to: v })); P.vol = slide(100, 'Âm lượng máy tính', (v) => ctl({ do: 'vol', to: v }));
+  P.mix = key('mix', 'Phát ngẫu nhiên', () => ctl({ do: 'mix', on: !player().mix })); P.rep = key('rep', 'Lặp lại', () => ctl({ do: 'rep', how: { off: 'all', all: 'one', one: 'off' }[player().rep] || 'all' }));
+  P.play = key('play', 'Phát', () => { tap(); return ctl({ do: 'toggle' }); }, 'play', 'f');
+  $('player').append(el('div', 'bar', key('down', 'Đóng', closePlayer), button('dev', devices, icon('pc'), P.dev), key('queue', 'Sắp phát', queue)), P.art, el('div', 'name', el('div', 'w', P.t, P.a), key('plus', 'Thêm vào danh sách phát', () => { const p = player(); if (p && p.row) toList([p.row.i]); })), P.seek, el('div', 'times', P.now, P.len),
+    el('div', 'keys', P.mix, key('prev', 'Trước đó', () => { tap(); return ctl({ do: 'prev' }); }, '', 'f'), P.play, key('next', 'Tiếp theo', () => { tap(); return ctl({ do: 'next' }); }, '', 'f'), P.rep), el('div', 'vol', icon('vol'), P.vol), P.note);
 }
 function closePlayer() { $('player').hidden = true; const g = $('mini').querySelector('.go'); if (g) g.focus({ preventScroll: true }); }
 let miniKey = '';
@@ -195,15 +195,15 @@ function draw() {
   m.hidden = false;
   if (k !== miniKey) {
     miniKey = k;
-    m.replaceChildren(...(p.row ? [button('go', () => { $('player').hidden = false; draw(); }, art(p.row.c || p.row.v ? p.row.i : '', p.row.v ? 'film' : 'note'), el('span', 'w', el('span', 'one', p.row.t), el('span', 'one soft', words(p.row.a, p.name)))), key(p.playing ? 'pause' : 'play', p.playing ? 'Pause' : 'Play', () => { tap(); return ctl({ do: 'toggle' }); }, '', 'f'), key('next', 'Next', () => { tap(); return ctl({ do: 'next' }); }, '', 'f')]
-      : [button('go', devices, icon('pc'), el('span', 'w', el('span', 'one', `Play on ${p.name}`), el('span', 'one soft', all().length > 1 ? 'Tap to choose another computer' : 'Pick something to play')))]));
+    m.replaceChildren(...(p.row ? [button('go', () => { $('player').hidden = false; draw(); }, art(p.row.c || p.row.v ? p.row.i : '', p.row.v ? 'film' : 'note'), el('span', 'w', el('span', 'one', p.row.t), el('span', 'one soft', words(p.row.a, p.name)))), key(p.playing ? 'pause' : 'play', p.playing ? 'Tạm dừng' : 'Phát', () => { tap(); return ctl({ do: 'toggle' }); }, '', 'f'), key('next', 'Tiếp theo', () => { tap(); return ctl({ do: 'next' }); }, '', 'f')]
+      : [button('go', devices, icon('pc'), el('span', 'w', el('span', 'one', `Phát trên ${ p.name}`), el('span', 'one soft', all().length > 1 ? 'Chạm để chọn máy tính khác' : 'Chọn nội dung để phát')))]));
   }
   if ($('player').hidden) return;
   if (!p.row) { $('player').hidden = true; return; }
   P.dev.textContent = p.name; P.t.textContent = p.row.t; P.a.textContent = words(p.row.a, p.row.b); P.note.textContent = p.note || '';
   if (shownArt !== p.row.i) { shownArt = p.row.i; P.art.replaceChildren(art(p.row.c || p.row.v ? p.row.i : '', p.row.v ? 'film' : 'note', 'big', true)); }
-  P.play.replaceChildren(icon(p.playing ? 'pause' : 'play', 'f')); P.play.setAttribute('aria-label', p.playing ? 'Pause' : 'Play');
-  P.mix.classList.toggle('on', !!p.mix); P.mix.setAttribute('aria-pressed', String(!!p.mix)); P.rep.classList.toggle('on', p.rep !== 'off'); P.rep.setAttribute('aria-label', { all: 'Repeat: all', one: 'Repeat: this one' }[p.rep] || 'Repeat: off'); P.rep.replaceChildren(icon('rep'), p.rep === 'one' ? '1' : '');
+  P.play.replaceChildren(icon(p.playing ? 'pause' : 'play', 'f')); P.play.setAttribute('aria-label', p.playing ? 'Tạm dừng' : 'Phát');
+  P.mix.classList.toggle('on', !!p.mix); P.mix.setAttribute('aria-pressed', String(!!p.mix)); P.rep.classList.toggle('on', p.rep !== 'off'); P.rep.setAttribute('aria-label', { all: 'Lặp lại tất cả', one: 'Lặp lại mục này' }[p.rep] || 'Đã tắt lặp lại'); P.rep.replaceChildren(icon('rep'), p.rep === 'one' ? '1' : '');
   P.len.textContent = time(p.len);
   if (Date.now() < held) return;
   P.seek.max = Math.max(1, Math.round(p.len || 1)); P.seek.value = Math.round(pos(p)); P.now.textContent = time(pos(p)); P.vol.value = p.vol === undefined ? 80 : p.vol;

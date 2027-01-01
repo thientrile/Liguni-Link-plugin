@@ -13,8 +13,8 @@
 
 const f = (key, type, label, o = {}) => ({ key, type, label, ...o });
 const need = { need: true };
-const DEV = (none = 'Any device') => f('device', 'device', 'Device', { none });
-const IT = 'The phone that started it, or the last one connected';
+const DEV = (none = 'Mọi thiết bị') => f('device', 'device', 'Thiết bị', { none });
+const IT = 'Điện thoại kích hoạt hoặc điện thoại kết nối gần nhất';
 const opts = (...a) => ({ options: a.map(([value, label]) => ({ value, label })) });
 
 // ---- matching ----
@@ -39,79 +39,79 @@ const level = (t, x, was) => {
   return t.is === 'below' ? was.level >= t.level && x.level < t.level : was.level <= t.level && x.level > t.level;
 };
 const BATTERY = [
-  f('is', 'select', 'When it', { def: 'below', ...opts(['below', 'Falls below'], ['above', 'Rises above'], ['charging', 'Starts charging'], ['unplugged', 'Stops charging']) }),
-  f('level', 'number', 'Percent', { min: 1, max: 99, def: 20, show: { is: ['below', 'above'] } }),
+  f('is', 'select', 'Khi', { def: 'below', ...opts(['below', 'Giảm xuống dưới'], ['above', 'Tăng lên trên'], ['charging', 'Bắt đầu sạc'], ['unplugged', 'Ngừng sạc']) }),
+  f('level', 'number', 'Phần trăm', { min: 1, max: 99, def: 20, show: { is: ['below', 'above'] } }),
 ];
 
 // events: whose names (ctx.events) it is told by. hit(t, x, was): does this event start it; was: the one before from the
 // same device. values(x): what {…} gives. family: what steps can bring about, for the check that nothing starts itself.
-const CALL = [DEV('Any phone'), f('from', 'text', 'Name or number', { hint: 'Empty for anyone. Several with commas.' })];
+const CALL = [DEV('Mọi điện thoại'), f('from', 'text', 'Tên hoặc số', { hint: 'Bỏ trống để khớp mọi người. Dùng dấu phẩy để ngăn cách nhiều mục.' })];
 const call = (type, label, more = [], hit = () => true) => ({
-  type, group: 'Calls', label, family: 'call', events: [type], needs: 'hub.calls', fields: [...CALL, ...more], hit: (t, x) => dev(t, x) && person(x, t.from) && hit(t, x),
+  type, group: 'Cuộc gọi', label, family: 'call', events: [type], needs: 'hub.calls', fields: [...CALL, ...more], hit: (t, x) => dev(t, x) && person(x, t.from) && hit(t, x),
   values: who, gives: ['sender', 'number', 'device'], sample: { name: 'Ann Example', number: '+15550100', dir: 'in' },
 });
 const simple = (type, group, label, family, o = {}) => ({ type, group, label, family, events: [type], fields: [DEV()], hit: dev, values: () => ({}), gives: ['device'], sample: {}, ...o });
 
 const TRIGGERS = [
-  simple('device.connected', 'Devices', 'A device connects', 'device'),
-  simple('device.disconnected', 'Devices', 'A device disconnects', 'device'),
-  simple('device.near', 'Devices', 'A device is nearby', 'device'),
-  simple('device.away', 'Devices', 'A device is no longer nearby', 'device'),
+  simple('device.connected', 'Thiết bị', 'Thiết bị kết nối', 'device'),
+  simple('device.disconnected', 'Thiết bị', 'Thiết bị ngắt kết nối', 'device'),
+  simple('device.near', 'Thiết bị', 'Thiết bị đến gần', 'device'),
+  simple('device.away', 'Thiết bị', 'Thiết bị rời xa', 'device'),
   {
-    type: 'battery', group: 'Devices', label: 'A device’s battery', family: 'battery', events: ['battery'], fields: [DEV(), ...BATTERY],
+    type: 'battery', group: 'Thiết bị', label: 'Pin của thiết bị', family: 'battery', events: ['battery'], fields: [DEV(), ...BATTERY],
     hit: (t, x, was) => dev(t, x) && level(t, x, was), values: (x) => ({ battery: x.level }), gives: ['battery', 'device'], sample: { level: 15, charging: false },
   },
-  call('call.ringing', 'A call rings'),
-  call('call.started', 'A call starts'),
-  call('call.ended', 'A call ends', [f('missed', 'select', 'Which', { def: 'any', ...opts(['any', 'Any call'], ['missed', 'Missed only'], ['answered', 'Answered only']) })], (t, x) => t.missed === 'any' || !!x.missed === (t.missed === 'missed')),
+  call('call.ringing', 'Có cuộc gọi đến'),
+  call('call.started', 'Cuộc gọi bắt đầu'),
+  call('call.ended', 'Cuộc gọi kết thúc', [f('missed', 'select', 'Loại', { def: 'any', ...opts(['any', 'Mọi cuộc gọi'], ['missed', 'Chỉ cuộc gọi nhỡ'], ['answered', 'Chỉ cuộc gọi đã nghe']) })], (t, x) => t.missed === 'any' || !!x.missed === (t.missed === 'missed')),
   {
-    type: 'sms', group: 'Messages', label: 'A text message arrives', family: 'sms', events: ['sms'], needs: 'hub.messages',
-    fields: [DEV('Any phone'), f('from', 'text', 'From', { hint: 'A name or number. Empty for anyone. Several with commas.' }), f('text', 'text', 'Contains', { hint: 'Empty for any text' })],
+    type: 'sms', group: 'Tin nhắn', label: 'Có tin nhắn mới', family: 'sms', events: ['sms'], needs: 'hub.messages',
+    fields: [DEV('Mọi điện thoại'), f('from', 'text', 'Từ', { hint: 'Nhập tên hoặc số, phân cách bằng dấu phẩy. Bỏ trống để khớp mọi người.' }), f('text', 'text', 'Chứa', { hint: 'Bỏ trống để khớp mọi nội dung' })],
     hit: (t, x) => dev(t, x) && person(x, t.from) && has(x.text, t.text),
     values: (x) => ({ ...who(x), text: x.text, code: codeIn(x.text) }), gives: ['sender', 'number', 'text', 'code', 'device'], sample: { name: 'Ann Example', from: '+15550100', text: 'Your code is 123456' },
   },
   {
-    type: 'notification', group: 'Messages', label: 'A notification arrives', family: 'notification', events: ['notification'], needs: 'notifs.receive',
-    fields: [DEV(), f('app', 'text', 'From the app', { hint: 'Empty for any app. Several with commas.' }), f('text', 'text', 'Contains', { hint: 'In its title or text' })],
+    type: 'notification', group: 'Tin nhắn', label: 'Có thông báo mới', family: 'notification', events: ['notification'], needs: 'notifs.receive',
+    fields: [DEV(), f('app', 'text', 'Từ ứng dụng', { hint: 'Bỏ trống để khớp mọi ứng dụng. Dùng dấu phẩy để ngăn cách nhiều mục.' }), f('text', 'text', 'Chứa', { hint: 'Trong tiêu đề hoặc nội dung' })],
     hit: (t, x) => dev(t, x) && app(x, t.app) && (has(x.title, t.text) || has(x.text, t.text)),
     values: (x) => ({ app: x.appName || x.app, title: x.title, text: x.text, code: codeIn(x.text) }), gives: ['app', 'title', 'text', 'code', 'device'], sample: { app: 'chat', appName: 'Chat', title: 'Ann Example', text: 'Hello from an example' },
   },
   {
-    type: 'file.received', group: 'Files', label: 'A file arrives', family: 'file', events: ['file.received'],
-    fields: [DEV(), f('name', 'text', 'Name contains'), f('types', 'text', 'Types', { hint: 'Like pdf, jpg. Empty for any.' })],
+    type: 'file.received', group: 'Tệp', label: 'Nhận được tệp', family: 'file', events: ['file.received'],
+    fields: [DEV(), f('name', 'text', 'Tên chứa'), f('types', 'text', 'Loại tệp', { hint: 'Ví dụ pdf, jpg. Bỏ trống để khớp mọi loại.' })],
     hit: (t, x) => dev(t, x) && (!t.name && !t.types ? true : (x.paths || []).some((p) => has(base(p), t.name) && any(t.types, (e) => low(ext(p)) === low(e).replace(/^\./, '')))),
     values: (x) => ({ file: base((x.paths || [])[0]), files: x.count }), gives: ['file', 'files', 'device'], sample: { paths: ['example.pdf'], count: 1 },
   },
   {
-    type: 'clipboard', group: 'This computer', label: 'Something is copied', family: 'clipboard', events: ['clipboard'], fields: [f('text', 'text', 'Contains', { hint: 'Empty for any text' })],
+    type: 'clipboard', group: 'Máy tính này', label: 'Có nội dung được sao chép', family: 'clipboard', events: ['clipboard'], fields: [f('text', 'text', 'Chứa', { hint: 'Bỏ trống để khớp mọi nội dung' })],
     hit: (t, x) => has(x.text, t.text), values: (x) => ({ text: x.text, code: codeIn(x.text) }), gives: ['text', 'code'], sample: { text: 'Copied text' },
   },
   {
-    type: 'app.front', group: 'This computer', label: 'An app comes to the front', family: 'front', events: ['app.front'],
-    fields: [DEV('This computer'), f('app', 'text', 'App', { hint: 'Its name, or part of it. Several with commas.', ...need }), f('title', 'text', 'Window title contains')],
+    type: 'app.front', group: 'Máy tính này', label: 'Ứng dụng được đưa lên trước', family: 'front', events: ['app.front'],
+    fields: [DEV('Máy tính này'), f('app', 'text', 'Ứng dụng', { hint: 'Nhập tên hoặc một phần tên. Dùng dấu phẩy để ngăn cách nhiều mục.', ...need }), f('title', 'text', 'Tiêu đề cửa sổ chứa')],
     hit: (t, x, was) => { const is = (y) => !!y && app(y, t.app) && has(y.title, t.title); return (t.device || '') === (x.device || '') && is(x) && !is(was); },
     values: (x) => ({ app: x.app, title: x.title }), gives: ['app', 'title'], sample: { app: 'Example', title: 'A window' },
   },
   {
-    type: 'media', group: 'This computer', label: 'Media starts or stops', family: 'media', events: ['media'],
-    fields: [DEV('This computer'), f('is', 'select', 'When it', { def: 'starts', ...opts(['starts', 'Starts'], ['stops', 'Stops']) }), f('app', 'text', 'In the app', { hint: 'Empty for any' })],
+    type: 'media', group: 'Máy tính này', label: 'Bắt đầu hoặc ngừng phát', family: 'media', events: ['media'],
+    fields: [DEV('Máy tính này'), f('is', 'select', 'Khi', { def: 'starts', ...opts(['starts', 'Bắt đầu'], ['stops', 'Dừng']) }), f('app', 'text', 'Trong ứng dụng', { hint: 'Bỏ trống để khớp mọi mục' })],
     hit: (t, x, was) => (t.device || '') === (x.device || '') && app(t.is === 'stops' && was ? was : x, t.app) && (t.is === 'starts' ? x.playing && !(was && was.playing) : !x.playing && !!was && was.playing),
     values: (x) => ({ app: x.app, title: x.title, artist: x.artist }), gives: ['app', 'title', 'artist'], sample: { app: 'Music', title: 'A song', artist: 'Someone', playing: true },
   },
-  simple('computer.locked', 'This computer', 'It is locked', 'lock', { fields: [], hit: () => true, gives: [] }),
-  simple('computer.unlocked', 'This computer', 'It is unlocked', 'lock', { fields: [], hit: () => true, gives: [] }),
+  simple('computer.locked', 'Máy tính này', 'Máy bị khóa', 'lock', { fields: [], hit: () => true, gives: [] }),
+  simple('computer.unlocked', 'Máy tính này', 'Máy được mở khóa', 'lock', { fields: [], hit: () => true, gives: [] }),
   {
-    type: 'computer.idle', group: 'This computer', label: 'Nobody uses it', family: 'idle', events: ['computer.idle'],
-    fields: [f('minutes', 'number', 'For minutes', { min: 1, max: 720, def: 10 }), f('is', 'select', 'When', { def: 'idle', ...opts(['idle', 'That time is up'], ['back', 'You are back after it']) })],
+    type: 'computer.idle', group: 'Máy tính này', label: 'Máy không được sử dụng', family: 'idle', events: ['computer.idle'],
+    fields: [f('minutes', 'number', 'Trong số phút', { min: 1, max: 720, def: 10 }), f('is', 'select', 'Khi', { def: 'idle', ...opts(['idle', 'Hết thời gian trên'], ['back', 'Bạn quay lại sau thời gian đó']) })],
     hit: (t, x) => (t.is === 'idle') === !!x.idle, values: () => ({}), gives: [], sample: { idle: true },
   },
   {
-    type: 'computer.battery', group: 'This computer', label: 'Its battery', family: 'battery', events: ['computer.battery'], fields: BATTERY,
+    type: 'computer.battery', group: 'Máy tính này', label: 'Pin máy tính', family: 'battery', events: ['computer.battery'], fields: BATTERY,
     hit: level, values: (x) => ({ battery: x.level }), gives: ['battery'], sample: { level: 15, charging: false },
   },
   {
-    type: 'wifi', group: 'This computer', label: 'Wi-Fi changes', family: 'wifi', events: ['wifi'],
-    fields: [DEV('This computer'), f('is', 'select', 'When it', { def: 'joins', ...opts(['joins', 'Joins'], ['leaves', 'Leaves']) }), f('network', 'text', 'Network', { hint: 'Its exact name. Empty for any network.' })],
+    type: 'wifi', group: 'Máy tính này', label: 'Kết nối Wi-Fi thay đổi', family: 'wifi', events: ['wifi'],
+    fields: [DEV('Máy tính này'), f('is', 'select', 'Khi', { def: 'joins', ...opts(['joins', 'Kết nối'], ['leaves', 'Ngắt kết nối']) }), f('network', 'text', 'Mạng', { hint: 'Nhập đúng tên mạng hoặc bỏ trống để khớp mọi mạng.' })],
     hit: (t, x, was) => {
       if ((t.device || '') !== (x.device || '')) return false;
       const on = (y) => !!y && !!y.ssid && (!t.network || low(y.ssid) === low(t.network));
@@ -120,81 +120,81 @@ const TRIGGERS = [
     values: (x) => ({ network: x.ssid }), gives: ['network'], sample: { ssid: 'Example Wi-Fi' },
   },
   {
-    type: 'kvm', group: 'This computer', label: 'Mouse and keyboard move', family: 'kvm', events: ['kvm'],
-    fields: [f('is', 'select', 'When they', { def: 'away', ...opts(['away', 'Go to another device'], ['home', 'Come back here']) }), { ...DEV(), show: { is: ['away'] } }],
+    type: 'kvm', group: 'Máy tính này', label: 'Chuột và bàn phím đổi thiết bị', family: 'kvm', events: ['kvm'],
+    fields: [f('is', 'select', 'Khi', { def: 'away', ...opts(['away', 'Chuyển sang thiết bị khác'], ['home', 'Quay về máy này']) }), { ...DEV(), show: { is: ['away'] } }],
     hit: (t, x, was) => (t.is === 'home' ? x.mode === 'home' && !!was && was.mode !== 'home' : x.mode !== 'home' && dev(t, x) && !(was && was.mode === x.mode && was.device === x.device)),
     values: () => ({}), gives: ['device'], sample: { mode: 'driving' },
   },
   {
-    type: 'time', group: 'Time', label: 'At a time of day', family: 'time', events: [],
-    fields: [f('at', 'time', 'Time', { def: '09:00' }), f('days', 'days', 'Days', { hint: 'None chosen: every day' }), f('late', 'select', 'If the computer slept then', { def: 'skip', ...opts(['skip', 'Skip it'], ['run', 'Run when it wakes']) })],
+    type: 'time', group: 'Thời gian', label: 'Vào một giờ trong ngày', family: 'time', events: [],
+    fields: [f('at', 'time', 'Thời gian', { def: '09:00' }), f('days', 'days', 'Ngày', { hint: 'Bỏ trống để chạy mỗi ngày' }), f('late', 'select', 'Nếu lúc đó máy đang ngủ', { def: 'skip', ...opts(['skip', 'Bỏ qua'], ['run', 'Chạy khi máy thức']) })],
     values: () => ({}), gives: [], sample: {},
   },
-  { type: 'every', group: 'Time', label: 'Every few minutes', family: 'time', events: [], fields: [f('minutes', 'number', 'Minutes', { min: 1, max: 1440, def: 60 })], values: () => ({}), gives: [], sample: {} },
-  { type: 'shortcut', group: 'You', label: 'A keyboard shortcut', family: 'shortcut', events: [], fields: [f('keys', 'keys', 'Shortcut', need)], values: () => ({}), gives: [], sample: {} },
+  { type: 'every', group: 'Thời gian', label: 'Theo khoảng phút', family: 'time', events: [], fields: [f('minutes', 'number', 'Phút', { min: 1, max: 1440, def: 60 })], values: () => ({}), gives: [], sample: {} },
+  { type: 'shortcut', group: 'Người dùng', label: 'Bấm phím tắt', family: 'shortcut', events: [], fields: [f('keys', 'keys', 'Phím tắt', need)], values: () => ({}), gives: [], sample: {} },
 ];
 
-const IS = opts(['yes', 'Is'], ['no', 'Is not']);
+const IS = opts(['yes', 'Là'], ['no', 'Không phải']);
 const CONDITIONS = [
-  { type: 'time', label: 'Time of day', fields: [f('from', 'time', 'From', { def: '09:00' }), f('to', 'time', 'Until', { def: '17:00', hint: 'May be the next morning' })] },
-  { type: 'days', label: 'Days', fields: [f('days', 'days', 'Days', need)] },
-  { type: 'from', label: 'The device that started it', fields: [f('is', 'select', '', { def: 'yes', ...IS }), { ...DEV('Choose'), ...need }] },
-  { type: 'connected', label: 'Connection', fields: [DEV('Any device'), f('is', 'select', '', { def: 'yes', ...opts(['yes', 'Is connected'], ['no', 'Is not connected']) })] },
+  { type: 'time', label: 'Giờ trong ngày', fields: [f('from', 'time', 'Từ', { def: '09:00' }), f('to', 'time', 'Đến', { def: '17:00', hint: 'Có thể là sáng hôm sau' })] },
+  { type: 'days', label: 'Ngày', fields: [f('days', 'days', 'Ngày', need)] },
+  { type: 'from', label: 'Thiết bị kích hoạt', fields: [f('is', 'select', '', { def: 'yes', ...IS }), { ...DEV('Chọn'), ...need }] },
+  { type: 'connected', label: 'Kết nối', fields: [DEV('Mọi thiết bị'), f('is', 'select', '', { def: 'yes', ...opts(['yes', 'Đã kết nối'], ['no', 'Chưa kết nối']) })] },
   {
-    type: 'battery', label: 'Battery', fields: [DEV('This computer'), f('is', 'select', '', { def: 'below', ...opts(['below', 'Is below'], ['above', 'Is above'], ['charging', 'Is charging'], ['unplugged', 'Is not charging']) }),
-      f('level', 'number', 'Percent', { min: 1, max: 100, def: 20, show: { is: ['below', 'above'] } })],
+    type: 'battery', label: 'Pin', fields: [DEV('Máy tính này'), f('is', 'select', '', { def: 'below', ...opts(['below', 'Dưới'], ['above', 'Trên'], ['charging', 'Đang sạc'], ['unplugged', 'Không sạc']) }),
+      f('level', 'number', 'Phần trăm', { min: 1, max: 100, def: 20, show: { is: ['below', 'above'] } })],
   },
-  { type: 'front', label: 'App in front', fields: [f('is', 'select', '', { def: 'yes', ...IS }), f('app', 'text', 'App', { hint: 'Its name, or part of it. Several with commas.', ...need })] },
-  { type: 'network', label: 'Wi-Fi network', fields: [f('is', 'select', '', { def: 'yes', ...IS }), f('network', 'text', 'Network', need)] },
-  { type: 'locked', label: 'This computer', fields: [f('is', 'select', '', { def: 'no', ...opts(['yes', 'Is locked'], ['no', 'Is not locked']) })] },
+  { type: 'front', label: 'Ứng dụng ở phía trước', fields: [f('is', 'select', '', { def: 'yes', ...IS }), f('app', 'text', 'Ứng dụng', { hint: 'Nhập tên hoặc một phần tên. Dùng dấu phẩy để ngăn cách nhiều mục.', ...need })] },
+  { type: 'network', label: 'Mạng Wi-Fi', fields: [f('is', 'select', '', { def: 'yes', ...IS }), f('network', 'text', 'Mạng', need)] },
+  { type: 'locked', label: 'Máy tính này', fields: [f('is', 'select', '', { def: 'no', ...opts(['yes', 'Đang khóa'], ['no', 'Không khóa']) })] },
   {
-    type: 'value', label: 'A value or variable', fields: [f('name', 'text', 'Name', { hint: 'Like text, sender, choice, or a variable of yours', ...need }),
-      f('is', 'select', '', { def: 'is', ...opts(['is', 'Is'], ['not', 'Is not'], ['contains', 'Contains'], ['lacks', 'Does not contain'], ['empty', 'Is empty'], ['some', 'Is not empty'], ['less', 'Is less than'], ['more', 'Is more than']) }),
-      f('to', 'text', 'This', { fill: true, show: { is: ['is', 'not', 'contains', 'lacks', 'less', 'more'] } })],
+    type: 'value', label: 'Giá trị hoặc biến', fields: [f('name', 'text', 'Tên', { hint: 'Ví dụ text, sender, choice hoặc tên biến của bạn', ...need }),
+      f('is', 'select', '', { def: 'is', ...opts(['is', 'Là'], ['not', 'Không phải'], ['contains', 'Chứa'], ['lacks', 'Không chứa'], ['empty', 'Trống'], ['some', 'Không trống'], ['less', 'Nhỏ hơn'], ['more', 'Lớn hơn']) }),
+      f('to', 'text', 'Giá trị này', { fill: true, show: { is: ['is', 'not', 'contains', 'lacks', 'less', 'more'] } })],
   },
 ];
 
 const PHONE = DEV(IT);
 const STEPS = [
-  { type: 'action', label: 'Action', fields: [] }, // {id, args}: one of the Deck's, or a phone's (ctx.actions.catalog)
-  { type: 'notify', group: 'Tell and ask', label: 'Show a notification here', fields: [f('title', 'text', 'Title', { fill: true, def: 'Automations' }), f('text', 'lines', 'Text', { fill: true })] },
-  { type: 'ask', group: 'Tell and ask', label: 'Ask me first', fields: [f('title', 'text', 'Question', { fill: true, def: 'Go on?' }), f('text', 'lines', 'More', { fill: true })], hint: 'Goes on only if you allow it' },
-  { type: 'choose', group: 'Tell and ask', label: 'Choose from a list', fields: [f('title', 'text', 'Question', { fill: true, def: 'Choose one' }), f('options', 'lines', 'Choices', { hint: 'One on each line', ...need })], hint: 'What you choose is {choice}' },
-  { type: 'wait', group: 'Flow', label: 'Wait', fields: [f('seconds', 'number', 'Seconds', { min: 0.1, max: 3600, def: 5 })] },
-  { type: 'if', group: 'Flow', label: 'If', fields: [] }, // {match, if: [conditions], then: [steps], else: [steps]}
-  { type: 'repeat', group: 'Flow', label: 'Repeat', fields: [f('times', 'number', 'Times', { min: 1, max: 50, def: 2 })] }, // {steps}
-  { type: 'run', group: 'Flow', label: 'Run another automation', fields: [f('automation', 'automation', 'Automation', need)] },
-  { type: 'stop', group: 'Flow', label: 'Stop here', fields: [] },
+  { type: 'action', label: 'Hành động', fields: [] }, // {id, args}: one of the Deck's, or a phone's (ctx.actions.catalog)
+  { type: 'notify', group: 'Thông báo và hỏi', label: 'Hiện thông báo trên máy này', fields: [f('title', 'text', 'Tiêu đề', { fill: true, def: 'Tự động hóa' }), f('text', 'lines', 'Văn bản', { fill: true })] },
+  { type: 'ask', group: 'Thông báo và hỏi', label: 'Hỏi trước', fields: [f('title', 'text', 'Câu hỏi', { fill: true, def: 'Tiếp tục?' }), f('text', 'lines', 'Chi tiết', { fill: true })], hint: 'Chỉ tiếp tục khi bạn cho phép' },
+  { type: 'choose', group: 'Thông báo và hỏi', label: 'Chọn từ danh sách', fields: [f('title', 'text', 'Câu hỏi', { fill: true, def: 'Chọn một mục' }), f('options', 'lines', 'Các lựa chọn', { hint: 'Mỗi dòng một mục', ...need })], hint: 'Mục bạn chọn được lưu trong {choice}' },
+  { type: 'wait', group: 'Luồng', label: 'Chờ', fields: [f('seconds', 'number', 'Giây', { min: 0.1, max: 3600, def: 5 })] },
+  { type: 'if', group: 'Luồng', label: 'Nếu', fields: [] }, // {match, if: [conditions], then: [steps], else: [steps]}
+  { type: 'repeat', group: 'Luồng', label: 'Lặp lại', fields: [f('times', 'number', 'Số lần', { min: 1, max: 50, def: 2 })] }, // {steps}
+  { type: 'run', group: 'Luồng', label: 'Chạy tự động hóa khác', fields: [f('automation', 'automation', 'Tự động hóa', need)] },
+  { type: 'stop', group: 'Luồng', label: 'Dừng tại đây', fields: [] },
   {
-    type: 'set', group: 'Values', label: 'Set a variable', fields: [f('name', 'text', 'Name', { max: 30, hint: 'Letters and digits. Use it as {name}.', ...need }), f('how', 'select', '', { def: 'set', ...opts(['set', 'Set to'], ['add', 'Add the number'], ['clear', 'Forget it']) }),
-      f('value', 'lines', 'Value', { fill: true, show: { how: ['set', 'add'] } })],
+    type: 'set', group: 'Giá trị', label: 'Đặt biến', fields: [f('name', 'text', 'Tên', { max: 30, hint: 'Dùng chữ cái và chữ số. Chèn biến bằng {name}.', ...need }), f('how', 'select', '', { def: 'set', ...opts(['set', 'Đặt thành'], ['add', 'Cộng số'], ['clear', 'Xóa biến']) }),
+      f('value', 'lines', 'Giá trị', { fill: true, show: { how: ['set', 'add'] } })],
   },
-  { type: 'copy', group: 'Values', label: 'Copy text', fields: [f('text', 'lines', 'Text', { fill: true, ...need })] },
-  { type: 'link', group: 'Open and send', label: 'Open a link', fields: [f('url', 'url', 'Address', { hint: 'Values can be used after the ?', ...need })], risk: 'Opens an address' },
+  { type: 'copy', group: 'Giá trị', label: 'Sao chép văn bản', fields: [f('text', 'lines', 'Văn bản', { fill: true, ...need })] },
+  { type: 'link', group: 'Mở và gửi', label: 'Mở liên kết', fields: [f('url', 'url', 'Địa chỉ', { hint: 'Có thể chèn giá trị sau dấu ?', ...need })], risk: 'Mở một địa chỉ' },
   {
-    type: 'files', group: 'Open and send', label: 'Send files', risk: 'Sends files',
-    fields: [DEV('The first one connected'), f('what', 'select', 'Which', { def: 'these', ...opts(['these', 'These files'], ['received', 'The files that just arrived']) }), f('paths', 'paths', 'Files', { show: { what: ['these'] }, ...need })],
+    type: 'files', group: 'Mở và gửi', label: 'Gửi tệp', risk: 'Gửi tệp',
+    fields: [DEV('Thiết bị kết nối đầu tiên'), f('what', 'select', 'Loại', { def: 'these', ...opts(['these', 'Các tệp này'], ['received', 'Các tệp vừa nhận']) }), f('paths', 'paths', 'Tệp', { show: { what: ['these'] }, ...need })],
   },
-  { type: 'sms', group: 'Phone', label: 'Send a text message', risk: 'Sends a message', fields: [PHONE, f('to', 'text', 'To', { fill: true, hint: 'A number, or {number}', ...need }), f('text', 'lines', 'Text', { fill: true, ...need })] },
-  { type: 'reply', group: 'Phone', label: 'Reply', risk: 'Sends a message', fields: [f('text', 'lines', 'Text', { fill: true, ...need })], hint: 'To the message or notification that started it' },
-  { type: 'call', group: 'Phone', label: 'Calls', risk: 'Uses the phone for calls', fields: [PHONE, f('what', 'select', '', { def: 'hangup', ...opts(['hangup', 'Hang up or decline'], ['answer', 'Answer'], ['dial', 'Call a number']) }), f('number', 'text', 'Number', { fill: true, show: { what: ['dial'] }, ...need })] },
-  { type: 'phonemedia', group: 'Phone', label: 'Media on the phone', fields: [PHONE, f('what', 'select', '', { def: 'pause', ...opts(['play', 'Play'], ['pause', 'Pause'], ['next', 'Next'], ['prev', 'Previous']) })] },
+  { type: 'sms', group: 'Điện thoại', label: 'Gửi tin nhắn SMS', risk: 'Gửi tin nhắn', fields: [PHONE, f('to', 'text', 'Đến', { fill: true, hint: 'Một số điện thoại hoặc {number}', ...need }), f('text', 'lines', 'Văn bản', { fill: true, ...need })] },
+  { type: 'reply', group: 'Điện thoại', label: 'Trả lời', risk: 'Gửi tin nhắn', fields: [f('text', 'lines', 'Văn bản', { fill: true, ...need })], hint: 'Trả lời tin nhắn hoặc thông báo đã kích hoạt' },
+  { type: 'call', group: 'Điện thoại', label: 'Cuộc gọi', risk: 'Dùng điện thoại để gọi', fields: [PHONE, f('what', 'select', '', { def: 'hangup', ...opts(['hangup', 'Cúp máy hoặc từ chối'], ['answer', 'Trả lời'], ['dial', 'Gọi một số']) }), f('number', 'text', 'Số', { fill: true, show: { what: ['dial'] }, ...need })] },
+  { type: 'phonemedia', group: 'Điện thoại', label: 'Nội dung đang phát trên điện thoại', fields: [PHONE, f('what', 'select', '', { def: 'pause', ...opts(['play', 'Phát'], ['pause', 'Tạm dừng'], ['next', 'Tiếp theo'], ['prev', 'Trước']) })] },
   {
-    type: 'toggle', group: 'Phone', label: 'Switch something on the phone', risk: 'Changes the phone’s settings', fields: [PHONE,
-      f('name', 'select', 'What', { def: 'wifi', ...opts(['wifi', 'Wi-Fi'], ['bluetooth', 'Bluetooth'], ['data', 'Mobile data'], ['hotspot', 'Hotspot'], ['rotate', 'Auto-rotate'], ['saver', 'Battery saver']) }), f('on', 'bool', 'On', { def: true })],
+    type: 'toggle', group: 'Điện thoại', label: 'Bật hoặc tắt cài đặt điện thoại', risk: 'Thay đổi cài đặt điện thoại', fields: [PHONE,
+      f('name', 'select', 'Cài đặt', { def: 'wifi', ...opts(['wifi', 'Wi-Fi'], ['bluetooth', 'Bluetooth'], ['data', 'Dữ liệu di động'], ['hotspot', 'Điểm phát sóng'], ['rotate', 'Tự động xoay'], ['saver', 'Tiết kiệm pin']) }), f('on', 'bool', 'Bật', { def: true })],
   },
-  { type: 'home', group: 'TwinDesk', label: 'Bring mouse and keyboard back here', fields: [] },
-  { type: 'setting', group: 'TwinDesk', label: 'Change a TwinDesk setting', risk: 'Changes TwinDesk’s settings', fields: [f('path', 'setting', 'Setting', need)] }, // and value
+  { type: 'home', group: 'TwinDesk', label: 'Đưa chuột và bàn phím trở về đây', fields: [] },
+  { type: 'setting', group: 'TwinDesk', label: 'Đổi cài đặt TwinDesk', risk: 'Thay đổi cài đặt TwinDesk', fields: [f('path', 'setting', 'Cài đặt', need)] }, // and value
   {
-    type: 'web', group: 'Open and send', label: 'Call a web address', risk: 'Contacts an address', hint: 'What it answers is {answer}',
-    fields: [f('url', 'url', 'Address', { hint: 'Values can be used after the ?', ...need }), f('method', 'select', 'Method', { def: 'GET', ...opts(['GET', 'GET'], ['POST', 'POST']) }),
-      f('send', 'select', 'Send', { def: 'none', show: { method: ['POST'] }, ...opts(['none', 'Nothing'], ['values', 'All values, as JSON'], ['text', 'This text']) }), f('body', 'lines', 'Text', { fill: true, show: { method: ['POST'], send: ['text'] } })],
+    type: 'web', group: 'Mở và gửi', label: 'Gửi yêu cầu tới địa chỉ web', risk: 'Kết nối tới một địa chỉ', hint: 'Phản hồi được lưu trong {answer}',
+    fields: [f('url', 'url', 'Địa chỉ', { hint: 'Có thể chèn giá trị sau dấu ?', ...need }), f('method', 'select', 'Phương thức', { def: 'GET', ...opts(['GET', 'GET'], ['POST', 'POST']) }),
+      f('send', 'select', 'Gửi', { def: 'none', show: { method: ['POST'] }, ...opts(['none', 'Không gửi gì'], ['values', 'Tất cả giá trị dưới dạng JSON'], ['text', 'Văn bản này']) }), f('body', 'lines', 'Văn bản', { fill: true, show: { method: ['POST'], send: ['text'] } })],
   },
 ];
 
 const VALUES = {
-  app: 'App', title: 'Title', text: 'Text', sender: 'Sender or caller', number: 'Number', code: 'Sign-in code in the text', file: 'File name', files: 'Number of files', battery: 'Battery', device: 'Device',
-  network: 'Network', artist: 'Artist', time: 'Time', date: 'Date', choice: 'What you chose', answer: 'What the address answered', count: 'Round of the repeat',
+  app: 'Ứng dụng', title: 'Tiêu đề', text: 'Văn bản', sender: 'Người gửi hoặc người gọi', number: 'Số', code: 'Mã đăng nhập trong văn bản', file: 'Tên tệp', files: 'Số tệp', battery: 'Pin', device: 'Thiết bị',
+  network: 'Mạng', artist: 'Nghệ sĩ', time: 'Thời gian', date: 'Ngày', choice: 'Mục bạn đã chọn', answer: 'Phản hồi từ địa chỉ', count: 'Số thứ tự lượt lặp',
 };
 
 const map = (l) => new Map(l.map((x) => [x.type, x]));

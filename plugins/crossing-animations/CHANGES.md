@@ -1,1 +1,1 @@
-Multicolour, every animation as a picture on the Mouse page, any colour you like, and a second colour.
+Việt hóa tên, mô tả và nội dung hiển thị của plugin.

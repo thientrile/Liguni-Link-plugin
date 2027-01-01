@@ -54,7 +54,7 @@ class Shared {
   }
   set(key, v) {
     const was = this.all.get(key);
-    if (!this._take(key, { t: Math.max(Date.now(), was ? was.t + 1 : 0), by: this.me, v })) throw new Error('That can’t be saved.');
+    if (!this._take(key, { t: Math.max(Date.now(), was ? was.t + 1 : 0), by: this.me, v })) throw new Error('Không lưu được.');
     this.changed(key);
   }
 

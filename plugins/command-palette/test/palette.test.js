@@ -47,7 +47,7 @@ const NOW = 1e12;
   assert.ok(found.indexOf('Lock Pixel') < found.indexOf('Lock tablet') && found.indexOf('Lock Pixel') < found.indexOf('Lock screen'), found.join());
   assert.strictEqual(found.pop(), 'Block', 'use never beats a much better match');
   const home = S.home(l, NOW);
-  assert.deepStrictEqual(home.map((x) => [x.title, names(x.items)]), [['Pinned', ['Locker']], ['Recent', ['Block', 'Lock Pixel', 'Lock tablet']]]);
+  assert.deepStrictEqual(home.map((x) => [x.title, names(x.items)]), [['Đã ghim', ['Locker']], ['Gần đây', ['Block', 'Lock Pixel', 'Lock tablet']]]);
 }
 
 // ---- 3,000 entries, each key press ----
@@ -119,9 +119,9 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   // ---- step by step ----
   const level = find('Set volume');
   let r = await next(level);
-  assert.deepStrictEqual([r.step.key, r.step.type, r.step.hint], ['level', 'number', '0 to 100']);
+  assert.deepStrictEqual([r.step.key, r.step.type, r.step.hint], ['level', 'number', 'Từ 0 đến 100']);
   r = await next(level, { vals: { level: '130' } });
-  assert.strictEqual(r.error, 'A number from 0 to 100');
+  assert.strictEqual(r.error, 'Nhập số từ 0 đến 100');
   assert.deepStrictEqual(await next(level, { vals: { level: '30' } }), { done: true });
   assert.ok(win.visible === true, 'the window empties itself, then goes');
   await tick(60);
@@ -129,7 +129,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.deepStrictEqual([win.got.at(-1), w.did.length], [{ do: 'clear' }, 0], 'run once the app in front is back');
   await tick(150);
   assert.deepStrictEqual(w.did.pop(), ['volume', { level: 0.3 }]);
-  await assert.rejects(next(level), /closed/);
+  await assert.rejects(next(level), /đã đóng/);
 
   // Two things: which phone is settled by itself, then the title (may be empty) and the text; then it asks.
   await open();
@@ -138,7 +138,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.deepStrictEqual([r.step.key, r.vals], ['title', { device: 'phone1' }]);
   r = await next(show, { vals: { ...r.vals, title: '' } });
   assert.strictEqual(r.step.key, 'text');
-  assert.strictEqual((await next(show, { vals: { ...r.vals, text: ' ' } })).error, 'Type something first');
+  assert.strictEqual((await next(show, { vals: { ...r.vals, text: ' ' } })).error, 'Hãy nhập nội dung trước');
   let [ask, end] = await yes(show, { vals: { device: 'phone1', title: '', text: 'Hi' } });
   assert.ok(ask.text === 'Hi' && end.done && w.sent.pop().body === 'Hi');
   // An app from the list, and nothing that isn't on it.
@@ -146,18 +146,18 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   const app = find('Open app');
   r = await next(app);
   assert.deepStrictEqual(r.step.options.map((o) => o.label), ['Editor', 'Browser']);
-  assert.match((await next(app, { vals: { id: '/bin/sh' } })).error, /from the list/);
-  assert.strictEqual((await next(find('Keyboard shortcut'), { vals: { combo: 'Ctrl+K;rm' } })).error, 'Press a shortcut');
-  assert.match((await next(find('Run script'), { vals: { path: 'evil.cmd' } })).error, /full path/);
+  assert.match((await next(app, { vals: { id: '/bin/sh' } })).error, /trong danh sách/);
+  assert.strictEqual((await next(find('Keyboard shortcut'), { vals: { combo: 'Ctrl+K;rm' } })).error, 'Bấm phím tắt');
+  assert.match((await next(find('Run script'), { vals: { path: 'evil.cmd' } })).error, /đường dẫn đầy đủ/);
 
   // ---- a contact: which number, what to say, then Send ----
   const zoe = find('Zoë Müller', 'person');
-  assert.deepStrictEqual(zoe.ops.map((o) => o.label), ['Message', 'Call']);
+  assert.deepStrictEqual(zoe.ops.map((o) => o.label), ['Nhắn tin', 'Gọi']);
   r = await next(zoe);
   assert.deepStrictEqual(r.step.options.map((o) => o.value), ['+49 151 2345', '030 1234']);
   const vals = { to: '030 1234', text: 'On my way' };
   r = await next(zoe, { vals });
-  assert.deepStrictEqual(r.ask, { title: 'Send to Zoë Müller, 030 1234?', text: 'On my way', yes: 'Send', danger: false });
+  assert.deepStrictEqual(r.ask, { title: 'Gửi tới Zoë Müller, số 030 1234?', text: 'On my way', yes: 'Gửi', danger: false });
   const texts = () => w.sent.filter((m) => m.t === T.SMS_SEND).length;
   assert.ok((await next(zoe, { vals, token: r.token })).ask, 'a yes at once is not one');
   assert.ok((await next(zoe, { vals, token: 'made up' })).ask);
@@ -174,13 +174,13 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   await open();
   const ann = find('Ann Lee', 'person');
   assert.ok(find('Zoë Müller', 'person').n === 1);
-  [ask, end] = await yes(ann, { op: opOf(ann, 'Call') });
-  assert.ok(ask.title === 'Call Ann Lee?' && end.done && w.sent.at(-1).number === '5550100');
+  [ask, end] = await yes(ann, { op: opOf(ann, 'Gọi') });
+  assert.ok(ask.title === 'Gọi Ann Lee?' && end.done && w.sent.at(-1).number === '5550100');
 
   // ---- notifications ----
   await open();
   const lunch = find('Ann Lee', 'notif');
-  assert.deepStrictEqual([lunch.ops.map((o) => o.label), lunch.keep], [['Reply', 'Archive', 'Dismiss'], 0]);
+  assert.deepStrictEqual([lunch.ops.map((o) => o.label), lunch.keep], [['Trả lời', 'Archive', 'Bỏ qua'], 0]);
   assert.ok((await next(lunch, { op: 1 })).ask.danger);
   await yes(lunch, { vals: { text: 'Yes' } });
   assert.deepStrictEqual(w.did.pop(), ['reply', 'n1', 'Yes']);
@@ -191,7 +191,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   // ---- settings: the palette stays and says so ----
   await open();
   r = await next(find('Clipboard sharing', 'setting'));
-  assert.ok(r.stay && r.note === 'Clipboard sharing: Off' && r.entry.v === 'Off' && w.app.clipboard.enabled === false);
+  assert.ok(r.stay && r.note === 'Clipboard sharing: Tắt' && r.entry.v === 'Tắt' && w.app.clipboard.enabled === false);
   const calls = find('Calls', 'setting');
   assert.ok((await next(calls)).ask.danger, 'what only the person can switch on again');
   const locked = find('Receive what is copied there', 'setting');
@@ -200,19 +200,19 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.deepStrictEqual(w.did.pop(), ['page', 'clipboard'], 'it opens its page instead');
   await open();
   r = await next(find('Keep files to send', 'setting'));
-  assert.deepStrictEqual(r.step.options.map((o) => o.label), ['Don’t keep', '1 hour', '1 day', '1 week']);
-  assert.strictEqual((await next(find('Keep files to send', 'setting'), { vals: { v: 168 } })).entry.v, '1 week');
+  assert.deepStrictEqual(r.step.options.map((o) => o.label), ['Không giữ', '1 giờ', '1 ngày', '1 tuần']);
+  assert.strictEqual((await next(find('Keep files to send', 'setting'), { vals: { v: 168 } })).entry.v, '1 tuần');
 
   // ---- files: only what the person picked ----
-  const files = find('Send files to Pixel');
+  const files = find('Gửi tệp tới Pixel');
   r = await next(files);
   assert.strictEqual(r.step.type, 'paths');
-  assert.match((await next(files, { vals: { paths: ['C:\\secret'] } })).error, /No files/);
+  assert.match((await next(files, { vals: { paths: ['C:\\secret'] } })).error, /Chưa chọn tệp/);
   w.picks = [path.resolve('/a/one.txt'), path.resolve('/a/two.txt')];
   const pick = await w.call('pick', { n });
   assert.deepStrictEqual(pick, { pick: 0, count: 2 });
   [ask] = await yes(files, { vals: { paths: 0 } });
-  assert.strictEqual(ask.title, 'Send 2 files to Pixel?');
+  assert.strictEqual(ask.title, 'Gửi 2 tệp tới Pixel?');
   assert.deepStrictEqual(w.did.pop(), ['files', w.picks]);
 
   // ---- this computer's apps, media, volume ----
@@ -226,16 +226,16 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   r = await next(find('Volume up'));
   assert.ok(r.stay && !r.step, 'nothing asked, and it stays for the next Enter');
   assert.deepStrictEqual(w.did.pop(), ['volume', { level: 0.56 }]);
-  assert.ok((await next(find('Next track on Pixel'))).stay);
+  assert.ok((await next(find('Bài tiếp theo trên Pixel'))).stay);
   assert.deepStrictEqual([w.sent.at(-1).t, w.sent.at(-1).a], [T.PHONE_MEDIA_CTL, 'next']);
   w.app.audio.phoneMedia = false;
-  await assert.rejects(next(find('Next track on Pixel')), /off in TwinDesk/);
+  await assert.rejects(next(find('Bài tiếp theo trên Pixel')), /off in TwinDesk/);
   w.app.audio.phoneMedia = true;
   await w.call('hide');
 
   // ---- power: always asked; the window in front; copies ----
   await open();
-  const off = find('Shut down');
+  const off = find('Tắt máy');
   assert.ok((await next(off)).ask.danger);
   assert.ok((await next(off, { token: 'made up' })).ask);
   assert.deepStrictEqual(ran, [], 'nothing without a yes');
@@ -247,10 +247,10 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   }
   await open();
   const top = (q) => S.find([...got.values()].map((e) => S.prep({ ...e })), q).slice(0, 3).map((e) => e.t);
-  assert.deepStrictEqual([top('reboot')[0], top('power off')[0], top('snap left')[0]], ['Restart', 'Shut down', 'Left half']);
+  assert.deepStrictEqual([top('reboot')[0], top('power off')[0], top('snap left')[0]], ['Khởi động lại', 'Tắt máy', 'Left half']);
   assert.ok(find('Close window').ops.length && (await next(find('Close window'))).ask.danger);
   const copy = find('copied words', 'clip');
-  assert.deepStrictEqual(copy.ops.map((o) => o.label), ['Copy again', 'Paste it in the app before']);
+  assert.deepStrictEqual(copy.ops.map((o) => o.label), ['Sao chép lại', 'Dán trong ứng dụng trước đó']);
   {
     const { Deck } = require(path.join(process.env.TWINDESK_APP, 'shared/deck.js'));
     const { _press } = Deck.prototype;
@@ -315,7 +315,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
       await tick();
       x.got.slice(from).forEach(take);
       const pdf = find('Tax return 2026.pdf', 'file');
-      assert.deepStrictEqual([pdf.keep, pdf.ops.map((o) => o.label)], [0, ['Open', 'Open the folder it is in', 'Send to Pixel', 'Copy its path']]);
+      assert.deepStrictEqual([pdf.keep, pdf.ops.map((o) => o.label)], [0, ['Mở', 'Mở thư mục chứa tệp', 'Gửi tới Pixel', 'Sao chép đường dẫn']]);
       assert.ok((await next(find('setup tax.exe', 'file'))).ask.danger, 'a program is asked about');
       assert.ok((await next(pdf, { op: 2 })).ask, 'and so is sending');
       const count = x.got.length;
@@ -325,7 +325,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
       assert.ok((await next(pdf)).done);
       await tick(230);
       assert.deepStrictEqual(w.did.pop(), ['open', path.join(home, 'Documents/Tax/Tax return 2026.pdf')]);
-      await assert.rejects(w.call('files', { n, q: 'tax' }), /closed/);
+      await assert.rejects(w.call('files', { n, q: 'tax' }), /đã đóng/);
       w.host.setSettings('command-palette', { files: false });
       const y = await open();
       const was = y.got.length;
@@ -339,14 +339,14 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
 
   // ---- layouts, devices ----
   await open();
-  await next(find('The other computer is above'));
+  await next(find('Máy tính kia ở phía trên'));
   assert.strictEqual(w.app.kvm.pcSide, 'bottom'); // on Windows: where this one is, seen from the other
   await open();
-  await next(find('Connect to Old Mac'));
+  await next(find('Kết nối tới Old Mac'));
   assert.deepStrictEqual(w.did.pop(), ['connect']);
   await open();
-  assert.ok(find('Ring Pixel').ops.some((o) => o.label === 'Lock Pixel'), 'Tab: the rest of that device');
-  await next(find('Open Pixel’s screen'));
+  assert.ok(find('Đổ chuông Pixel').ops.some((o) => o.label === 'Khóa Pixel'), 'Tab: the rest of that device');
+  await next(find('Mở màn hình Pixel'));
   await tick(230);
   assert.deepStrictEqual(w.did.pop(), ['screen']);
 
@@ -366,7 +366,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   win.emit('blur');
   await tick(60);
   assert.ok(!win.visible && win.got.at(-1).do === 'clear' && live().timers.size === 1);
-  await assert.rejects(w.call('next', { n, i: 1, op: 0 }), /closed/);
+  await assert.rejects(w.call('next', { n, i: 1, op: 0 }), /đã đóng/);
   await tick(20);
   assert.strictEqual(w.windows.length, 1, 'one window all along');
   press(); press();
@@ -384,7 +384,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   w.app.hub.calls = false;
   w.app.notifs.receive = false;
   await open();
-  assert.deepStrictEqual(got.failed.map((f) => `${f.label}: ${f.why}`).sort(), ['Contacts: Calls is off in TwinDesk', 'Notifications: Notifications is off in TwinDesk']);
+  assert.deepStrictEqual(got.failed.map((f) => `${f.label}: ${f.why}`).sort(), ['Danh bạ: Calls is off in TwinDesk', 'Thông báo: Notifications is off in TwinDesk']);
   assert.ok(find('Set volume') && find('Maps', 'app'), 'the rest is there');
   await w.call('hide');
   w.app.hub.calls = true;
@@ -402,7 +402,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   w.taken = 'Alt+Space';
   await w.call('shortcut', { value: 'Alt+Space' });
   let g = w.host.surface('command-palette', 'page', 'main').cards[0];
-  assert.match(g.note.text, /Alt\+Space doesn’t work: Another app uses it/);
+  assert.match(g.note.text, /Không dùng được Alt\+Space · Another app uses it/);
   assert.strictEqual(w.keys.size, 0);
   await w.call('default');
   g = w.host.surface('command-palette', 'page', 'main').cards[0];
@@ -423,15 +423,15 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
     [...m.keys.values()][0]();
     const x = await m.call('ready');
     const of = (t) => x.entries.find((e) => e.t === t) || assert.fail(t);
-    await m.call('next', { n: x.n, i: of('Save this layout of devices…').i, op: 0, vals: { name: 'Desk' } });
+    await m.call('next', { n: x.n, i: of('Lưu bố cục thiết bị này…').i, op: 0, vals: { name: 'Desk' } });
     [...m.keys.values()][0]();
     const y = m.windows[0].got.at(-1);
-    const desk = y.entries.find((e) => e.t === 'Layout: Desk');
+    const desk = y.entries.find((e) => e.t === 'Bố cục · Desk');
     await m.call('next', { n: y.n, i: desk.i, op: 0 });
     assert.deepStrictEqual(m.did.pop(), ['layout', { cells: [{ id: 'self', x: 0, y: 0 }, { id: 'pc2', x: 1, y: 0 }] }]);
     [...m.keys.values()][0]();
     const z = m.windows[0].got.at(-1);
-    await m.call('next', { n: z.n, i: z.entries.find((e) => e.t === 'Move keyboard and mouse to Studio').i, op: 0 });
+    await m.call('next', { n: z.n, i: z.entries.find((e) => e.t === 'Chuyển bàn phím và chuột sang Studio').i, op: 0 });
     await tick(230);
     assert.deepStrictEqual(m.did.pop(), ['jump', 'pc2']);
     m.done();

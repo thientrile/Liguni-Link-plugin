@@ -1,89 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:">
 <link rel="stylesheet" href="style.css">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shared notepad</title>
+<title>Sổ ghi chú dùng chung</title>
 </head>
 <body>
 <div id="app">
-  <aside id="side" aria-label="Notes">
+  <aside id="side" aria-label="Ghi chú">
     <div class="side-head">
       <div class="search">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="search" type="search" placeholder="Search notes" aria-label="Search notes" title="Search notes (Ctrl+Shift+F)" autocomplete="off" spellcheck="false">
+        <input id="search" type="search" placeholder="Tìm ghi chú" aria-label="Tìm ghi chú" title="Tìm ghi chú (Ctrl+Shift+F)" autocomplete="off" spellcheck="false">
       </div>
-      <button id="add" class="icon-btn accent" type="button" aria-label="New note" title="New note (Ctrl+Shift+N)">
+      <button id="add" class="icon-btn accent" type="button" aria-label="Ghi chú mới" title="Ghi chú mới (Ctrl+Shift+N)">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
     <div class="side-sub">
       <span id="count"></span>
-      <select id="sort" aria-label="Sort notes">
-        <option value="edited">Recently edited</option>
-        <option value="created">Oldest first</option>
-        <option value="title">By title</option>
+      <select id="sort" aria-label="Sắp xếp ghi chú">
+        <option value="edited">Sửa gần đây</option>
+        <option value="created">Cũ nhất trước</option>
+        <option value="title">Theo tiêu đề</option>
       </select>
     </div>
-    <nav id="list" aria-label="Notes list"></nav>
+    <nav id="list" aria-label="Danh sách ghi chú"></nav>
     <p id="noMatch" class="muted" hidden></p>
     <details id="keys">
-      <summary>Keyboard shortcuts</summary>
+      <summary>Phím tắt</summary>
       <dl>
-        <div><dt>Ctrl+Shift+N</dt><dd>New note</dd></div>
-        <div><dt>Ctrl+Shift+F</dt><dd>Search notes</dd></div>
-        <div><dt>Ctrl+F</dt><dd>Find in note</dd></div>
-        <div><dt>Enter / Shift+Enter</dt><dd>Next / previous match</dd></div>
-        <div><dt>Ctrl+S</dt><dd>Save now</dd></div>
-        <div><dt>↑ ↓</dt><dd>Move through the list</dd></div>
+        <div><dt>Ctrl+Shift+N</dt><dd>Ghi chú mới</dd></div>
+        <div><dt>Ctrl+Shift+F</dt><dd>Tìm ghi chú</dd></div>
+        <div><dt>Ctrl+F</dt><dd>Tìm trong ghi chú</dd></div>
+        <div><dt>Enter / Shift+Enter</dt><dd>Kết quả sau / trước</dd></div>
+        <div><dt>Ctrl+S</dt><dd>Lưu ngay</dd></div>
+        <div><dt>↑ ↓</dt><dd>Di chuyển trong danh sách</dd></div>
       </dl>
     </details>
   </aside>
 
   <section id="main">
     <div id="bar" hidden>
-      <button class="icon-btn" id="back" type="button" aria-label="All notes" title="All notes" hidden>
+      <button class="icon-btn" id="back" type="button" aria-label="Tất cả ghi chú" title="Tất cả ghi chú" hidden>
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>
       </button>
       <div class="title-wrap">
-        <input id="title" aria-label="Note title" placeholder="Untitled" maxlength="80" autocomplete="off" spellcheck="false">
+        <input id="title" aria-label="Tiêu đề ghi chú" placeholder="Chưa có tiêu đề" maxlength="80" autocomplete="off" spellcheck="false">
         <div id="meta" class="muted small"></div>
       </div>
-      <div class="tools" role="toolbar" aria-label="Note actions">
-        <button class="icon-btn" id="talk" type="button" aria-label="Speak" title="Speak" hidden>
+      <div class="tools" role="toolbar" aria-label="Thao tác với ghi chú">
+        <button class="icon-btn" id="talk" type="button" aria-label="Nhập bằng giọng nói" title="Nhập bằng giọng nói" hidden>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
         </button>
-        <button class="icon-btn" id="copy" type="button" aria-label="Copy text" title="Copy text">
+        <button class="icon-btn" id="copy" type="button" aria-label="Sao chép văn bản" title="Sao chép văn bản">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
         </button>
-        <button class="icon-btn" id="dup" type="button" aria-label="Duplicate note" title="Duplicate note">
+        <button class="icon-btn" id="dup" type="button" aria-label="Nhân bản ghi chú" title="Nhân bản ghi chú">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9M14.5 12v5M12 14.5h5"/></svg>
         </button>
-        <button class="icon-btn" id="attach" type="button" aria-label="Add pictures or files" title="Add pictures or files (or paste, or drop them on the note)" hidden>
+        <button class="icon-btn" id="attach" type="button" aria-label="Thêm ảnh hoặc tệp" title="Thêm ảnh hoặc tệp (có thể dán hoặc kéo thả vào ghi chú)" hidden>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5l-8.2 8.2a5 5 0 0 1-7-7l8.7-8.7a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8"/></svg>
         </button>
-        <button class="icon-btn" id="export" type="button" aria-label="Export" title="Export as .txt, with its files">
+        <button class="icon-btn" id="export" type="button" aria-label="Xuất" title="Xuất thành .txt cùng các tệp đính kèm">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
         </button>
         <span class="sep" aria-hidden="true"></span>
-        <button class="icon-btn" id="findBtn" type="button" aria-label="Find in note" title="Find in note (Ctrl+F)">
+        <button class="icon-btn" id="findBtn" type="button" aria-label="Tìm trong ghi chú" title="Tìm trong ghi chú (Ctrl+F)">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
         </button>
-        <button class="icon-btn" id="wrap" type="button" aria-pressed="true" aria-label="Wrap long lines" title="Wrap long lines">
+        <button class="icon-btn" id="wrap" type="button" aria-pressed="true" aria-label="Tự ngắt dòng dài" title="Tự ngắt dòng dài">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h13a3 3 0 0 1 0 6h-4M15 16l-2 2 2 2M4 18h5"/></svg>
         </button>
-        <button class="icon-btn" id="font" type="button" aria-pressed="true" aria-label="Monospace font" title="Monospace font">
+        <button class="icon-btn" id="font" type="button" aria-pressed="true" aria-label="Phông chữ đơn cách" title="Phông chữ đơn cách">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg>
         </button>
-        <button class="icon-btn txt" id="smaller" type="button" aria-label="Smaller text" title="Smaller text">A<small>−</small></button>
-        <button class="icon-btn txt" id="bigger" type="button" aria-label="Bigger text" title="Bigger text">A<small>+</small></button>
+        <button class="icon-btn txt" id="smaller" type="button" aria-label="Chữ nhỏ hơn" title="Chữ nhỏ hơn">A<small>−</small></button>
+        <button class="icon-btn txt" id="bigger" type="button" aria-label="Chữ lớn hơn" title="Chữ lớn hơn">A<small>+</small></button>
         <span class="sep" aria-hidden="true"></span>
-        <button class="icon-btn" id="clear" type="button" aria-label="Clear text" title="Clear text">
+        <button class="icon-btn" id="clear" type="button" aria-label="Xóa nội dung" title="Xóa nội dung">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 20H9l-5-5a1.5 1.5 0 0 1 0-2l8.5-8.5a1.5 1.5 0 0 1 2 0l5.5 5.5a1.5 1.5 0 0 1 0 2L12 20M8 9l7 7"/></svg>
         </button>
-        <button class="icon-btn danger" id="del" type="button" aria-label="Delete note" title="Delete note">
+        <button class="icon-btn danger" id="del" type="button" aria-label="Xóa ghi chú" title="Xóa ghi chú">
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
         </button>
       </div>
@@ -91,45 +91,45 @@
 
     <div id="ask" role="alertdialog" aria-labelledby="askText" hidden>
       <span id="askText"></span>
-      <button class="btn danger-fill" id="askYes" type="button">Yes</button>
-      <button class="btn" id="askNo" type="button">Cancel</button>
+      <button class="btn danger-fill" id="askYes" type="button">Có</button>
+      <button class="btn" id="askNo" type="button">Hủy</button>
     </div>
 
     <div id="toast" hidden>
       <span id="toastText"></span>
-      <button class="btn small" id="toastUndo" type="button">Undo</button>
-      <button class="icon-btn small" id="toastClose" type="button" aria-label="Dismiss" title="Dismiss">
+      <button class="btn small" id="toastUndo" type="button">Hoàn tác</button>
+      <button class="icon-btn small" id="toastClose" type="button" aria-label="Bỏ qua" title="Bỏ qua">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
-    <div id="find" role="search" aria-label="Find in note" hidden>
+    <div id="find" role="search" aria-label="Tìm trong ghi chú" hidden>
       <svg class="ico muted" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="findIn" type="search" placeholder="Find in note" aria-label="Find in note" autocomplete="off" spellcheck="false">
+      <input id="findIn" type="search" placeholder="Tìm trong ghi chú" aria-label="Tìm trong ghi chú" autocomplete="off" spellcheck="false">
       <span id="findCount" class="muted small" aria-live="polite"></span>
-      <button class="icon-btn small" id="findPrev" type="button" aria-label="Previous match" title="Previous match (Shift+Enter)">
+      <button class="icon-btn small" id="findPrev" type="button" aria-label="Kết quả trước" title="Kết quả trước (Shift+Enter)">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
       </button>
-      <button class="icon-btn small" id="findNext" type="button" aria-label="Next match" title="Next match (Enter)">
+      <button class="icon-btn small" id="findNext" type="button" aria-label="Kết quả sau" title="Kết quả sau (Enter)">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </button>
-      <button class="icon-btn small" id="findClose" type="button" aria-label="Close find" title="Close (Esc)">
+      <button class="icon-btn small" id="findClose" type="button" aria-label="Đóng tìm kiếm" title="Đóng (Esc)">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
 
     <div id="edwrap" hidden>
-      <div id="text" class="blank" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note text" spellcheck="false" data-hint="Start writing, or paste a picture… it saves as you type and shows on your other computers."></div>
+      <div id="text" class="blank" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Nội dung ghi chú" spellcheck="false" data-hint="Bắt đầu viết hoặc dán ảnh… Nội dung tự lưu và hiện trên các máy tính khác của bạn."></div>
     </div>
 
-    <ul id="files" aria-label="Files in this note" hidden></ul>
-    <input id="pick" type="file" multiple hidden aria-label="Pictures or files to add">
+    <ul id="files" aria-label="Tệp trong ghi chú này" hidden></ul>
+    <input id="pick" type="file" multiple hidden aria-label="Ảnh hoặc tệp cần thêm">
 
     <div id="empty" hidden>
       <svg class="big" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>
-      <h2>No notes yet</h2>
-      <p class="muted">Notes you write here show on every computer that has Shared notepad on.</p>
-      <button class="btn primary" id="add2" type="button">New note</button>
+      <h2>Chưa có ghi chú</h2>
+      <p class="muted">Ghi chú bạn viết ở đây sẽ hiện trên mọi máy tính đã bật Sổ ghi chú dùng chung.</p>
+      <button class="btn primary" id="add2" type="button">Ghi chú mới</button>
     </div>
 
     <footer id="foot">
@@ -138,15 +138,15 @@
       <span id="stats" class="muted small"></span>
       <span id="status" class="small" role="status" aria-live="polite"></span>
     </footer>
-    <div id="dropHere" aria-hidden="true" hidden>Drop to add to this note</div>
+    <div id="dropHere" aria-hidden="true" hidden>Thả để thêm vào ghi chú này</div>
   </section>
 </div>
 
 <dialog id="viewer" aria-labelledby="viewName">
   <div class="view-head">
     <span id="viewName"></span>
-    <button class="btn small" id="viewSave" type="button">Save a copy</button>
-    <button class="icon-btn small" id="viewClose" type="button" aria-label="Close" title="Close (Esc)">
+    <button class="btn small" id="viewSave" type="button">Lưu một bản sao</button>
+    <button class="icon-btn small" id="viewClose" type="button" aria-label="Đóng" title="Đóng (Esc)">
       <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </div>

@@ -1,1 +1,1 @@
-Its own icon in the sidebar.
+Việt hóa tên, mô tả và nội dung hiển thị của plugin.

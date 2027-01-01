@@ -92,7 +92,7 @@ async function hosted() {
   assert.deepStrictEqual(host.run('key-mapping'), { ok: true });
   assert.ok(buttons.length === 1 && !layers.length, 'nothing set up: a button, and the window untouched');
   let card = host.surface('key-mapping', 'card', 'keys').cards[0];
-  assert.ok(/ban accounts/.test(card.note.text) && card.rows[0].switch && card.rows.some((r) => r.select && r.select.options.length === 1));
+  assert.ok(/khóa tài khoản/.test(card.note.text) && card.rows[0].switch && card.rows.some((r) => r.select && r.select.options.length === 1));
 
   await ok('edit', { win: { id: 1 } });
   const ed = live()[0];
@@ -128,7 +128,7 @@ async function hosted() {
   picks = [path.join(tmp, 'missing.json')]; assert.ok(!(await call('import')).ok);
   card = host.surface('key-mapping', 'card', 'keys').cards[0]; assert.strictEqual(card.list.length, 2);
   await ok('edit', { win: { id: 1 } });
-  assert.match((await call('delete', { id: 'shooter' })).error, /Close the editor/);
+  assert.match((await call('delete', { id: 'shooter' })).error, /đóng trình chỉnh sửa/);
   host.setSettings('key-mapping', { on: false });
   assert.ok(!live().length && buttons.every((b) => b.gone) && !Object.keys(subs).length, 'off: nothing left');
   host.setSettings('key-mapping', { on: true }); assert.ok(live().length >= 1);
