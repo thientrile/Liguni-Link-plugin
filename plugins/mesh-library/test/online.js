@@ -55,7 +55,7 @@ const rec = (title, artist, length, o = {}) => ({ id: 'x', score: 100, title, le
   assert.strictEqual(lib.undoFound(), 4); assert.deepStrictEqual([get('estoy').b, get('estoy').y, get('rayando').G], ['Mi disco', 0, 1]);
   assert.deepStrictEqual((await lib.net.art(RG)).data, JPEG); assert.strictEqual(await lib.net.art(RG2), null); assert.strictEqual(await lib.net.art('../x'), null);
   // No connection: it stops and says so. Stopped by the person: it stops.
-  fail.push(...Array(12).fill('net')); lib.net.start([p]); await until('gave up', () => !lib.net.run); assert.ok(/No connection/.test(notes.at(-1))); fail.length = 0;
+  fail.push(...Array(12).fill('net')); lib.net.start([p]); await until('gave up', () => !lib.net.run); assert.ok(/Không kết nối được với MusicBrainz/.test(notes.at(-1))); fail.length = 0;
   lib.net.start([e.i, r.i, p]); lib.net.halt(); await until('stopped', () => !lib.net.run);
   assert.ok(files.every(([name, was]) => fs.readFileSync(path.join(M, name)).equals(was)), 'no file changed');
   lib.stop(); fs.rmSync(tmp, { recursive: true, force: true });

@@ -186,16 +186,16 @@ DRAW.editor = (r) => {
   return box;
 };
 // A shortcut, as TwinDesk's own recorder writes it.
-const KEY = { ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Trái', ArrowRight: 'Phải', Enter: 'Return' };
+const KEY = { ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'Return' };
 addEventListener('keydown', (e) => {
   if (!recording) return;
   e.preventDefault(); e.stopPropagation();
   if (e.key === 'Escape') { recording.end(); return; }
-  if (['Điều khiển', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return;
+  if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph'].includes(e.key)) return;
   const mac = /Mac/.test(navigator.platform), code = /^(?:Key|Digit)(.)$/.exec(e.code), key = code ? code[1] : /^Numpad\d$/.test(e.code) ? `num${e.code.slice(6)}` : KEY[e.key] || (e.key.length === 1 ? e.key.toUpperCase() : e.key);
   const { r } = recording;
   recording.end();
-  run(r, [e.ctrlKey && 'Điều khiển', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && (mac ? 'Command' : 'Super'), key === '+' ? 'Plus' : key].filter(Boolean).join('+'));
+  run(r, [e.ctrlKey && 'Control', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && (mac ? 'Command' : 'Super'), key === '+' ? 'Plus' : key].filter(Boolean).join('+'));
 }, true);
 
 function rowOf(r) {

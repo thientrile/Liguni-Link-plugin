@@ -52,6 +52,7 @@ function pages(o) {
     };
   };
   const adding = layout.pages.length ? { widgets: Object.entries(WIDGETS).map(([value, [label]]) => ({ value, label })), actions: catalog.map((x) => ({ value: x.id, label: x.label, group: x.group, off: !x.ok })), icons: ICONS } : null;
+  const shortcutGroups = { Media: 'Đa phương tiện', Devices: 'Thiết bị', Tools: 'Công cụ', Pages: 'Trang' };
   return [
     { id: 'type', title: 'Kiểu', cards: [{ rows: rows(pick('style', { value: o.style }), o.real && { label: 'Tai thỏ tích hợp', hint: 'Kiểu tai thỏ ôm quanh phần khoét màn hình. Các kiểu khác nằm bên dưới.', kind: 'info', value: round ? 'Đang dùng' : 'Chưa dùng' }) }, themes] },
     ...(widget ? [{ id: 'widget', title: 'Tiện ích', cards: [shows, { title: 'Bố cục', rows: rows(pick('wLines'), pick('wIcon'), 'wFont', 'wMost', row('size', { label: 'Kích thước bảng khi mở', hint: '' })) }] }] : []),
@@ -82,7 +83,7 @@ function pages(o) {
       { title: 'Hẹn giờ tập trung', rows: rows('focus', 'rest') },
     ] },
     ...(s.tabAsk ? [{ id: 'ask', title: 'Hỏi Gemini', cards: [{ rows: rows({ label: 'Khóa API Gemini', hint: `${o.key ? 'Đã đặt' : 'Tạo khóa tại aistudio.google.com'}. Khóa được mã hóa khi lưu. Yêu cầu sẽ được gửi tới Google.`, kind: 'input', password: true, op: 'gemini', value: o.key, placeholder: 'Khóa API', max: 200 }, ...(o.key ? ['askModel', 'askLanguage'] : [])) }] }] : []),
-    { id: 'keys', title: 'Phím tắt', cards: Object.entries(KEYS).map(([title, l]) => ({ title, note: title === 'Thiết bị' ? 'Đánh số theo thứ tự trên trang Thiết bị. Thiết bị Bluetooth được sắp xếp theo tên.' : '', rows: Object.entries(l).map(([id, label]) => key(id, title === 'Trang' ? `Mở ${label}` : label)) })) },
+    { id: 'keys', title: 'Phím tắt', cards: Object.entries(KEYS).map(([group, l]) => ({ title: shortcutGroups[group] || group, note: group === 'Devices' ? 'Đánh số theo thứ tự trên trang Thiết bị. Thiết bị Bluetooth được sắp xếp theo tên.' : '', rows: Object.entries(l).map(([id, label]) => key(id, group === 'Pages' ? `Mở ${label}` : label)) })) },
     { id: 'privacy', title: 'Quyền riêng tư', cards: [{ rows: rows('private') }] },
   ];
 }

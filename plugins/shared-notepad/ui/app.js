@@ -134,14 +134,15 @@
       b.dataset.id = n.id;
       b.tabIndex = n.id === active ? 0 : -1;
       if (cur && cur.id === n.id) b.setAttribute('aria-current', 'true');
-      const t = document.createElement('span'); t.className = 't'; withMarks(t, n.title, q);
+      const title = displayTitle(n.title);
+      const t = document.createElement('span'); t.className = 't'; withMarks(t, title, q);
       const s = document.createElement('span'); s.className = 's' + (n.snippet ? '' : ' none');
-      withMarks(s, n.snippet || ((n.files || []).length ? n.files[0].name : 'Empty note'), n.snippet ? q : '');
+      withMarks(s, n.snippet || ((n.files || []).length ? n.files[0].name : 'Ghi chú trống'), n.snippet ? q : '');
       const m = document.createElement('span'); m.className = 'm';
       const nFiles = (n.files || []).length;
       m.textContent = ago(n.updatedAt) + (n.byName ? ' · ' + n.byName : '') + (nFiles ? ' · ' + quantity(nFiles, 'tệp') : '');
       b.append(t, s, m);
-      b.title = n.title;
+      b.title = title;
       b.addEventListener('click', () => openNote(n.id));
       return b;
     });
@@ -496,12 +497,13 @@
   $('askNo').addEventListener('click', () => { hideAsk(); toText(); });
   ask.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); hideAsk(); toText(); } });
 
+  const displayTitle = (title) => !title || title === 'Untitled' ? 'Chưa có tiêu đề' : title;
   async function bringBack(title, text, files) {
     try {
       const d = await call('new', { title: title, text: text, files: files || [] });
       if (!notes.some((n) => n.id === d.id)) notes.push(d);
       await openNote(d.id);
-      say('Đã khôi phục “' + d.title + '”', 'good');
+      say('Đã khôi phục “' + displayTitle(d.title) + '”', 'good');
     } catch (e) { say(msg(e), 'bad'); }
   }
 
@@ -512,7 +514,7 @@
   titleIn.addEventListener('input', () => {
     if (!cur) return;
     titleDirty = true; say('Đang chỉnh sửa…', 'busy'); schedule();
-    notes.forEach((n) => { if (n.id === cur.id) n.title = titleIn.value || 'Chưa có tiêu đề'; });
+    notes.forEach((n) => { if (n.id === cur.id) n.title = titleIn.value || 'Untitled'; });
     renderList();
   });
   titleIn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); toText(); } });
@@ -560,11 +562,11 @@
   $('clear').addEventListener('click', () => {
     if (!cur) return;
     if (!ed.value) { say('Ghi chú này đang trống'); return; }
-    const id = cur.id, old = ed.value, title = titleIn.value || 'Chưa có tiêu đề';
+    const id = cur.id, old = ed.value, title = titleIn.value || 'Untitled';
     const had = filesOf(id).filter((f) => picturesIn(old).has(f.sha));
     ed.replace(''); saveNow(); renderStats(); toText();
     if (find.open) runFind(false);
-    showToast('Đã xóa nội dung “' + title + '” trên mọi máy tính.', async () => {
+    showToast('Đã xóa nội dung “' + displayTitle(title) + '” trên mọi máy tính.', async () => {
       if (cur && cur.id === id) { ed.replace(old); await saveNow(); renderStats(); say('Đã khôi phục văn bản', 'good'); return; }
       try { await call('save', { id: id, text: old, back: had }); await openNote(id); say('Đã khôi phục văn bản', 'good'); }
       catch (e) { await bringBack(title, old, had); }
@@ -573,8 +575,8 @@
   $('del').addEventListener('click', () => {
     if (!cur) return;
     const id = cur.id;
-    askFirst('Xóa “' + (titleIn.value || 'Chưa có tiêu đề') + '” khỏi mọi máy tính?', 'Xóa', async () => {
-      const title = titleIn.value || 'Chưa có tiêu đề', old = ed.value, had = filesOf(id);
+    askFirst('Xóa “' + displayTitle(titleIn.value) + '” khỏi mọi máy tính?', 'Xóa', async () => {
+      const title = titleIn.value || 'Untitled', old = ed.value, had = filesOf(id);
       try {
         clearTimeout(timer);
         await call('delete', { id: id });
@@ -584,7 +586,7 @@
         if (phone) document.documentElement.classList.remove('open');
         if (next) await openNote(next.id);
         render();
-        showToast('Đã xóa “' + title + '” khỏi mọi máy tính.', () => bringBack(title, old, had));
+        showToast('Đã xóa “' + displayTitle(title) + '” khỏi mọi máy tính.', () => bringBack(title, old, had));
       } catch (e) { say(msg(e), 'bad'); }
     });
   });
