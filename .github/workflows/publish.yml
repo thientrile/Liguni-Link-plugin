@@ -4,11 +4,13 @@ name: Publish
 on:
   push:
     branches: [main]
-    paths: ['plugins/**', 'media/**', 'tools/**', 'featured.json']
+    paths: ['plugins/**', 'media/**', 'tools/**', 'featured.json', '.github/workflows/publish.yml']
   schedule:
     - cron: '17 3 * * 1' # the order by downloads, once a week; nothing is committed when it's the same
   workflow_dispatch:
-concurrency: publish
+concurrency:
+  group: publish
+  queue: max
 permissions:
   contents: write
 jobs:
@@ -16,12 +18,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: store
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'thientrile/Liguni-Link-plugin' && github.ref == 'refs/heads/main'
+    env:
+      STORE_RELEASES: https://github.com/thientrile/Liguni-Link-plugin/releases/download
+      STORE_RELEASES_API: https://api.github.com/repos/thientrile/Liguni-Link-plugin/releases
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 } # the day each plugin last changed
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
+      - name: Check store signing configuration
+        env: { STORE_KEY: '${{ secrets.STORE_KEY }}' }
+        run: node -e 'require("node:crypto").createPrivateKey(process.env.STORE_KEY)'
       - run: node tools/build.js pack
       - name: Release the new versions
         env: { GH_TOKEN: '${{ github.token }}' }
