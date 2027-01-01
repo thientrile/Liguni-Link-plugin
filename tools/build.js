@@ -18,6 +18,7 @@ const ROOT = process.env.STORE_ROOT || path.join(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
 const INDEX = path.join(ROOT, 'index.json');
 const RELEASES = process.env.STORE_RELEASES || 'https://github.com/InukaAsith/twindesk-plugins/releases/download';
+const RELEASES_API = process.env.STORE_RELEASES_API || 'https://api.github.com/repos/InukaAsith/twindesk-plugins/releases';
 const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
 const readIndex = () => (fs.existsSync(INDEX) ? JSON.parse(fs.readFileSync(INDEX, 'utf8')) : { format: 1, serial: 0, plugins: [] });
 
@@ -136,7 +137,7 @@ async function downloads() {
   const out = {};
   if (process.env.STORE_ROOT) return out; // a test store has no releases
   for (let page = 1; page <= 50; page++) {
-    const r = await fetch(`https://api.github.com/repos/InukaAsith/twindesk-plugins/releases?per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {}) }, signal: AbortSignal.timeout(20000) });
+    const r = await fetch(`${RELEASES_API}?per_page=100&page=${page}`, { headers: { accept: 'application/vnd.github+json', ...(process.env.GH_TOKEN ? { authorization: `Bearer ${process.env.GH_TOKEN}` } : {}) }, signal: AbortSignal.timeout(20000) });
     if (!r.ok) throw new Error(`the download counts: GitHub answered ${r.status}`);
     const list = await r.json();
     for (const a of list.flatMap((x) => x.assets)) {
@@ -149,7 +150,10 @@ async function downloads() {
 }
 
 async function index() {
-  const pem = process.env.STORE_KEY || fs.readFileSync(process.env.STORE_KEY_FILE, 'utf8');
+  const pem = process.env.STORE_KEY || (process.env.STORE_KEY_FILE && fs.readFileSync(process.env.STORE_KEY_FILE, 'utf8'));
+  if (!pem) throw new Error('Set STORE_KEY in the store environment before publishing');
+  const key = crypto.createPrivateKey(pem);
+  if (key.asymmetricKeyType !== 'ed25519') throw new Error('The store signing key must be Ed25519');
   const v = readIndex();
   const fresh = check();
   const now = new Set(fs.readdirSync(path.join(ROOT, 'plugins')));
@@ -189,7 +193,7 @@ async function index() {
   if (JSON.stringify(kept) === was && fs.existsSync(INDEX + '.sig')) return console.log('index: nothing new');
   const text = JSON.stringify({ format: 1, serial: v.serial + 1, plugins: kept }, null, 2) + '\n';
   fs.writeFileSync(INDEX, text);
-  fs.writeFileSync(INDEX + '.sig', crypto.sign(null, Buffer.from(text), crypto.createPrivateKey(pem)).toString('base64') + '\n');
+  fs.writeFileSync(INDEX + '.sig', crypto.sign(null, Buffer.from(text), key).toString('base64') + '\n');
   console.log(`index: serial ${v.serial + 1}, ${kept.length} plugins`);
 }
 

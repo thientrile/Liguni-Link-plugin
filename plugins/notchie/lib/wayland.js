@@ -48,8 +48,8 @@ class Wayland {
 
   get moves() { return this.kind && this.kind !== 'other'; }
   get said() {
-    if (this.kind === 'other') return 'This Wayland desktop does not let apps position their windows. Use an X11 session, or start TwinDesk with --ozone-platform=x11.';
-    return this.failed ? `The desktop did not position the window: ${this.failed}` : '';
+    if (this.kind === 'other') return 'Môi trường Wayland này không cho ứng dụng tự đặt vị trí cửa sổ. Hãy dùng phiên X11 hoặc khởi động TwinDesk với --ozone-platform=x11.';
+    return this.failed ? `Môi trường màn hình nền không thể đặt vị trí cửa sổ: ${this.failed}` : '';
   }
 
   put(r) {
@@ -65,7 +65,7 @@ class Wayland {
   async _go() {
     this.busy = true;
     try { while (this.next) { const r = this.next; this.next = null; await this[`_${this.kind}`](r); this.failed = ''; } } catch (e) {
-      const why = e.code === 'ENOENT' ? `${e.path} is missing` : String(e.message).split('\n')[0];
+      const why = e.code === 'ENOENT' ? `${e.path} chưa được cài đặt` : String(e.message).split('\n')[0];
       if (why !== this.failed) this.log(`wayland: ${why}`);
       this.failed = why;
     }
@@ -104,7 +104,7 @@ class Wayland {
     if (this.lua !== true) {
       const old = (await this.exec('hyprctl', hyprArgs(a, to, first))).split('\n').map((x) => x.trim()).filter(Boolean);
       if (old.length && old.every((x) => x === 'ok')) { this.lua = false; if (first) await this.exec('hyprctl', hyprProps(a)).catch(() => {}); this.pinned = a; return; }
-      said = said || old[0] || 'no answer';
+      said = said || old[0] || 'không có phản hồi';
     }
     this.address = ''; // gone, or another by now: looked for again
     throw new Error(`Hyprland: ${said}`);
@@ -116,7 +116,7 @@ class Wayland {
     try {
       fs.writeFileSync(file, kwinScript(this.pid, r));
       const id = /-?\d+/.exec((await call('/Scripting', 'org.kde.kwin.Scripting.loadScript', file, name)).replace('int32', ''));
-      if (!id || Number(id[0]) < 0) throw new Error('KWin did not take the script');
+      if (!id || Number(id[0]) < 0) throw new Error('KWin từ chối chạy tập lệnh');
       try { await call(`/Scripting/Script${id[0]}`, 'org.kde.kwin.Script.run'); } catch (_) { await call(`/${id[0]}`, 'org.kde.kwin.Script.run'); } // Plasma 5
       await new Promise((ok) => { setTimeout(ok, 60); });
     } finally {

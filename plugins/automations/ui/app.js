@@ -33,21 +33,21 @@ async function call(op, args) {
 }
 function sure(title, text, label, go) {
   const d = $('ask');
-  d.replaceChildren(el('h3', { textContent: title }), el('p', { textContent: text }), el('div', { className: 'controls' }, [button('Cancel', () => d.close()), button(label, () => { d.close(); go(); }, { kind: 'danger' })]));
+  d.replaceChildren(el('h3', { textContent: title }), el('p', { textContent: text }), el('div', { className: 'controls' }, [button('Hủy', () => d.close()), button(label, () => { d.close(); go(); }, { kind: 'danger' })]));
   d.showModal();
 }
-const when = (at) => { const d = new Date(at), today = new Date().toDateString() === d.toDateString(); return d.toLocaleString([], today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }); };
-const RESULT = { done: ['Done', 'good'], nothing: ['Did nothing', ''], failed: ['Failed', 'bad'], stopped: ['Stopped', 'warn'] };
-const resultText = (h) => `${RESULT[h.result][0]}${h.why ? `: ${h.why}` : ''}${h.n > 1 ? ` (${h.n} times)` : ''}`;
+const when = (at) => { const d = new Date(at), today = new Date().toDateString() === d.toDateString(); return d.toLocaleString('vi', today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }); };
+const RESULT = { done: ['Hoàn tất', 'good'], nothing: ['Không thực hiện', ''], failed: ['Thất bại', 'bad'], stopped: ['Đã dừng', 'warn'] };
+const resultText = (h) => `${RESULT[h.result][0]}${h.why ? `: ${h.why}` : ''}${h.n > 1 ? ` (${h.n} lượt)` : ''}`;
 
 // ---- the frame ----
 
-const TABS = [['list', 'Automations'], ['examples', 'Ready-made'], ['history', 'History'], ['vars', 'Variables']];
+const TABS = [['list', 'Tự động hóa'], ['examples', 'Mẫu có sẵn'], ['history', 'Lịch sử'], ['vars', 'Biến']];
 function drawTabs() {
   $('tabs').replaceChildren(...TABS.map(([id, label]) => el('button', { type: 'button', textContent: label, role: 'tab', 'aria-selected': String(tab === id && !draft && !review), onclick: () => leave(() => { tab = id; draft = review = null; draw(); }) })));
 }
 const changedDraft = () => draft && JSON.stringify(draft.a) !== draft.was;
-function leave(go) { if (changedDraft()) sure('Leave without saving?', 'What you changed is lost.', 'Leave', go); else go(); }
+function leave(go) { if (changedDraft()) sure('Thoát mà không lưu?', 'Các thay đổi sẽ bị mất.', 'Thoát', go); else go(); }
 
 function draw() {
   if (!S || !defs) return;
@@ -68,49 +68,49 @@ function list() {
   file.onchange = async () => {
     const f = file.files[0];
     if (!f) return;
-    if (f.size > 1024 * 1024) return say('The file is too large', true);
+    if (f.size > 1024 * 1024) return say('Tệp quá lớn', true);
     const text = await f.text();
     const r = await call('import', { text });
     if (r) { review = { text, items: r.v }; draw(); }
   };
   const bar = el('div', { className: 'bar' }, [
-    button('New automation', () => edit(null), { kind: 'primary', key: 'new' }), button('Import', () => file.click(), { key: 'import' }),
-    S.list.length ? button('Export all', () => save(null), { key: 'export' }) : null, file,
+    button('Tự động hóa mới', () => edit(null), { kind: 'primary', key: 'new' }), button('Nhập', () => file.click(), { key: 'import' }),
+    S.list.length ? button('Xuất tất cả', () => save(null), { key: 'export' }) : null, file,
   ]);
   const note = S.note ? el('p', { className: 'warn', textContent: S.note }) : null;
-  if (!S.list.length) return [bar, note, el('div', { className: 'card' }, el('div', { className: 'empty', textContent: 'Nothing here yet. Make one, or start from a ready-made one.' }))].filter(Boolean);
+  if (!S.list.length) return [bar, note, el('div', { className: 'card' }, el('div', { className: 'empty', textContent: 'Chưa có tự động hóa. Hãy tạo mới hoặc bắt đầu từ mẫu có sẵn.' }))].filter(Boolean);
   return [bar, note, el('div', { className: 'card' }, S.list.map(row))].filter(Boolean);
 }
 
 function row(a, i) {
-  const t = a.whenText.length ? a.whenText.join(' or ') : 'Runs when you or another automation runs it';
+  const t = a.whenText.length ? a.whenText.join(' hoặc ') : 'Chạy khi bạn hoặc một tự động hóa khác khởi chạy';
   const info = [
-    el('div', { className: 'name', textContent: a.name }), sub(`${t} → ${a.doText.join(', ') || 'nothing yet'}`.slice(0, 260)),
+    el('div', { className: 'name', textContent: a.name }), sub(`${t} → ${a.doText.join(', ') || 'chưa có hành động'}`.slice(0, 260)),
     a.problems.length ? sub(a.problems.join('. '), 'warn') : null,
     a.on ? a.warn.map((w) => sub(w, 'warn')) : null,
-    a.on && a.loops ? sub('Its steps may start it again. It is held back when that happens.', 'warn') : null,
-    a.from === 'import' && a.risks.length ? sub(a.allowed ? 'Imported, and allowed to do all of its steps' : 'Imported: it asks you before some of its steps', a.allowed ? '' : 'warn') : null,
-    a.running ? sub('Running') : a.last ? sub(`${when(a.last.at)}: ${resultText(a.last)}`, a.last.result === 'failed' ? 'bad' : '') : null,
-    a.on && !S.paused && Number.isFinite(a.next) ? sub(`Next: ${when(a.next)}`) : null,
+    a.on && a.loops ? sub('Các bước có thể kích hoạt lại tự động hóa này. TwinDesk sẽ ngăn lần chạy lặp đó.', 'warn') : null,
+    a.from === 'import' && a.risks.length ? sub(a.allowed ? 'Đã nhập và được phép làm tất cả các bước' : 'Đã nhập và cần xác nhận trước một số bước', a.allowed ? '' : 'warn') : null,
+    a.running ? sub('Đang chạy') : a.last ? sub(`${when(a.last.at)}: ${resultText(a.last)}`, a.last.result === 'failed' ? 'bad' : '') : null,
+    a.on && !S.paused && Number.isFinite(a.next) ? sub(`Tiếp theo · ${when(a.next)}`) : null,
   ].flat().filter(Boolean);
   const menu = [
-    ['Copy', () => call('copy', { id: a.id })], ['Export', () => save(a.id)], i ? ['Move up', () => call('move', { id: a.id, by: -1 })] : null, i < S.list.length - 1 ? ['Move down', () => call('move', { id: a.id, by: 1 })] : null,
-    a.from === 'import' && a.risks.length ? (a.allowed ? ['Ask me again', () => call('allow', { id: a.id, allow: false })] : ['Allow its steps', () => allow(a)]) : null,
-    ['Delete', () => sure(`Delete “${a.name}”?`, 'This can’t be undone.', 'Delete', () => call('remove', { id: a.id }))],
+    ['Sao chép', () => call('copy', { id: a.id })], ['Xuất', () => save(a.id)], i ? ['Chuyển lên', () => call('move', { id: a.id, by: -1 })] : null, i < S.list.length - 1 ? ['Chuyển xuống', () => call('move', { id: a.id, by: 1 })] : null,
+    a.from === 'import' && a.risks.length ? (a.allowed ? ['Hỏi lại', () => call('allow', { id: a.id, allow: false })] : ['Cho phép các bước', () => allow(a)]) : null,
+    ['Xóa', () => sure(`Xóa “${a.name}”?`, 'Không thể hoàn tác.', 'Xóa', () => call('remove', { id: a.id }))],
   ].filter(Boolean);
-  const more = el('select', { 'aria-label': `More for ${a.name}`, data: { key: `more-${a.id}` } }, [el('option', { value: '', textContent: 'More' }), ...menu.map(([l], n) => el('option', { value: String(n), textContent: l }))]);
+  const more = el('select', { 'aria-label': `Thêm tùy chọn cho ${a.name}`, data: { key: `more-${a.id}` } }, [el('option', { value: '', textContent: 'Thêm tùy chọn' }), ...menu.map(([l], n) => el('option', { value: String(n), textContent: l }))]);
   more.onchange = () => { const m = menu[Number(more.value)]; more.value = ''; m[1](); };
   const on = el('input', { type: 'checkbox', className: 'switch', checked: a.on, 'aria-label': a.name, data: { key: `on-${a.id}` } });
   on.onchange = async () => { if (!await call('on', { id: a.id, on: on.checked })) on.checked = a.on; };
   return el('div', { className: 'row' }, [el('div', { className: 'text' }, info), el('div', { className: 'controls' }, [
-    a.running ? button('Stop', () => call('stop', { id: a.id }), { key: `run-${a.id}` }) : button('Run now', () => call('run', { id: a.id }), { key: `run-${a.id}`, name: `Run ${a.name} now` }),
-    button('Edit', () => edit(a), { key: `edit-${a.id}`, name: `Edit ${a.name}` }), more, on])]);
+    a.running ? button('Dừng', () => call('stop', { id: a.id }), { key: `run-${a.id}` }) : button('Chạy ngay', () => call('run', { id: a.id }), { key: `run-${a.id}`, name: `Chạy ${a.name} ngay` }),
+    button('Chỉnh sửa', () => edit(a), { key: `edit-${a.id}`, name: `Chỉnh sửa ${a.name}` }), more, on])]);
 }
 
 function allow(a) {
   const d = $('ask');
-  d.replaceChildren(el('h3', { textContent: `Let “${a.name}” do this without asking?` }), el('ul', { className: 'lines' }, a.risks.map((r) => el('li', { textContent: `${r.why}: ${r.text}` }))),
-    el('p', { textContent: '' }), el('div', { className: 'controls' }, [button('Cancel', () => d.close()), button('Allow', () => { d.close(); call('allow', { id: a.id, allow: true }); })]));
+  d.replaceChildren(el('h3', { textContent: `Cho phép “${a.name}” thực hiện các bước này mà không hỏi?` }), el('ul', { className: 'lines' }, a.risks.map((r) => el('li', { textContent: `${r.why}: ${r.text}` }))),
+    el('p', { textContent: '' }), el('div', { className: 'controls' }, [button('Hủy', () => d.close()), button('Cho phép', () => { d.close(); call('allow', { id: a.id, allow: true }); })]));
   d.showModal();
 }
 
@@ -120,7 +120,7 @@ async function save(id) {
   const url = URL.createObjectURL(new Blob([r.v], { type: 'application/json' }));
   el('a', { href: url, download: 'automations.json' }).click();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  say('Addresses, numbers and texts in your steps are in the file. Look through it before you give it to someone.');
+  say('Tệp chứa địa chỉ, số và văn bản trong các bước. Hãy xem lại trước khi chia sẻ.');
 }
 
 // ---- an import, in full ----
@@ -128,41 +128,41 @@ async function save(id) {
 function importing() {
   const risky = review.items.some((x) => x.risks.length);
   return [
-    el('h2', { textContent: `${review.items.length === 1 ? 'One automation' : `${review.items.length} automations`} in this file` }),
-    sub('This is all of it. It is added switched off.'), risky ? sub('What is marked can do harm in the wrong hands. TwinDesk asks you each time, until you allow that automation.', 'warn') : null, el('p'),
+    el('h2', { textContent: `${review.items.length} mục tự động hóa trong tệp này` }),
+    sub('Đây là toàn bộ nội dung. Khi thêm, các mục này mặc định tắt.'), risky ? sub('Các bước được đánh dấu có thể gây hại nếu bị lạm dụng. TwinDesk sẽ hỏi mỗi lần đến khi bạn cho phép tự động hóa đó.', 'warn') : null, el('p'),
     ...review.items.map((x) => el('div', { className: 'card' }, el('div', { className: 'part' }, [
       el('div', { className: 'name', textContent: x.name }), el('ul', { className: 'lines' }, x.lines.map((l) => el('li', { className: `in${Math.min(6, l.in)}`, textContent: l.text }))), sub(x.limits),
-      ...x.risks.map((r) => sub(`${r.why}: ${r.text}`, 'warn')), ...(x.problems.length ? [sub(`Before it can be switched on: ${x.problems.join('. ')}`)] : []),
+      ...x.risks.map((r) => sub(`${r.why}: ${r.text}`, 'warn')), ...(x.problems.length ? [sub(`Cần xử lý trước khi bật · ${x.problems.join('. ')}`)] : []),
     ]))),
-    el('div', { className: 'foot' }, [button(review.items.length === 1 ? 'Add it' : 'Add them', async () => { if (await call('import', { text: review.text, add: true })) { review = null; tab = 'list'; draw(); } }, { kind: 'primary' }), button('Cancel', () => { review = null; draw(); })]),
+    el('div', { className: 'foot' }, [button(review.items.length === 1 ? 'Thêm' : 'Thêm tất cả', async () => { if (await call('import', { text: review.text, add: true })) { review = null; tab = 'list'; draw(); } }, { kind: 'primary' }), button('Hủy', () => { review = null; draw(); })]),
   ].filter(Boolean);
 }
 
 // ---- ready-made, history, variables ----
 
 const examples = () => [
-  sub('Adding one doesn’t switch it on: look at it first, and change what you like.'), el('p'),
+  sub('Mẫu vẫn tắt sau khi thêm. Hãy xem và chỉnh sửa trước khi bật.'), el('p'),
   el('div', { className: 'card' }, defs.examples.map((x) => el('div', { className: 'row' }, [
     el('div', { className: 'text' }, [el('div', { className: 'name', textContent: x.name }), sub(x.about)]),
-    button('Add', async () => { const r = await call('example', { n: x.n }); if (r) { tab = 'list'; draw(); say(`${x.name} was added, switched off.`); } }, { name: `Add ${x.name}`, key: `ex-${x.n}` }),
+    button('Thêm', async () => { const r = await call('example', { n: x.n }); if (r) { tab = 'list'; draw(); say(`Đã thêm ${x.name} ở trạng thái tắt.`); } }, { name: `Thêm ${x.name}`, key: `ex-${x.n}` }),
   ]))),
 ];
 
 const stepName = (s) => (defs.actions.find((a) => a.id === s.label) || {}).label || s.label;
 const trace = (h) => (h.steps || []).map((s) => el('li', { className: s.ok ? '' : 'bad', textContent: `${s.ok ? '✓' : '✗'} ${stepName(s)}${s.why ? `: ${s.why}` : ''}` }));
 const history = () => (S.history.length ? [
-  el('div', { className: 'bar' }, button('Clear history', () => call('clearHistory'), { key: 'clear' })),
+  el('div', { className: 'bar' }, button('Xóa lịch sử', () => call('clearHistory'), { key: 'clear' })),
   el('div', { className: 'card' }, S.history.map((h) => el('div', { className: 'row' }, [el('div', { className: 'text' }, [
-    el('div', { className: 'name', textContent: h.name }), sub(resultText(h), RESULT[h.result][1]), sub(`${when(h.at)}, by ${h.by}${h.ms >= 1000 ? `, ${Math.round(h.ms / 1000)} seconds` : ''}`),
-    h.steps ? el('details', {}, [el('summary', { textContent: 'Steps' }), el('ul', { className: 'lines' }, trace(h))]) : null,
+    el('div', { className: 'name', textContent: h.name }), sub(resultText(h), RESULT[h.result][1]), sub(`${when(h.at)} · Nguồn: ${h.by}${h.ms >= 1000 ? `, ${Math.round(h.ms / 1000)} giây` : ''}`),
+    h.steps ? el('details', {}, [el('summary', { textContent: 'Các bước' }), el('ul', { className: 'lines' }, trace(h))]) : null,
   ])]))),
-] : [el('div', { className: 'card' }, el('div', { className: 'empty', textContent: 'Nothing ran yet.' }))]);
+] : [el('div', { className: 'card' }, el('div', { className: 'empty', textContent: 'Chưa có lượt chạy.' }))]);
 
 const vars = () => {
   const all = Object.entries(S.vars);
-  return [sub('What your automations remember, for all of them. Set in a step, used as {name}.'), el('p'), el('div', { className: 'card' }, all.length ? all.map(([k, v]) => el('div', { className: 'row' }, [
-    el('div', { className: 'text' }, [el('div', { className: 'name', textContent: k }), sub(v.slice(0, 300))]), button('Forget', () => call('forget', { name: k }), { name: `Forget ${k}`, key: `var-${k}` })]))
-    : el('div', { className: 'empty', textContent: 'None yet.' }))];
+  return [sub('Biến dùng chung giữa các tự động hóa. Đặt biến trong một bước rồi truy cập bằng {name}.'), el('p'), el('div', { className: 'card' }, all.length ? all.map(([k, v]) => el('div', { className: 'row' }, [
+    el('div', { className: 'text' }, [el('div', { className: 'name', textContent: k }), sub(v.slice(0, 300))]), button('Xóa biến', () => call('forget', { name: k }), { name: `Xóa biến ${k}`, key: `var-${k}` })]))
+    : el('div', { className: 'empty', textContent: 'Chưa có biến.' }))];
 };
 
 // ---- the editor ----
@@ -205,11 +205,11 @@ function valuesHere() {
   const set = [];
   const go = (l) => l.forEach((s) => { if (s.type === 'set' && s.name) set.push(s.name); for (const k of ['then', 'else', 'steps']) if (s[k]) go(s[k]); });
   go(draft.a.do);
-  return [...[...names].map((n) => [n, defs.values[n] || n]), ...[...new Set([...set, ...Object.keys(S.vars)])].map((n) => [n, `${n} (variable)`])];
+  return [...[...names].map((n) => [n, defs.values[n] || n]), ...[...new Set([...set, ...Object.keys(S.vars)])].map((n) => [n, `${n} (biến)`])];
 }
 // Text a value may go into: the box, and a list that puts {name} where the cursor is.
 function withValues(input, put) {
-  const s = el('select', { className: 'values', 'aria-label': 'Put in a value' }, [el('option', { value: '', textContent: 'Values' }), ...valuesHere().map(([n, l]) => el('option', { value: n, textContent: l }))]);
+  const s = el('select', { className: 'values', 'aria-label': 'Chèn giá trị' }, [el('option', { value: '', textContent: 'Giá trị' }), ...valuesHere().map(([n, l]) => el('option', { value: n, textContent: l }))]);
   s.onchange = () => {
     if (!s.value) return;
     const t = `{${s.value}}`, at = input.selectionStart ?? input.value.length;
@@ -225,7 +225,7 @@ function withValues(input, put) {
 function recorder(value, set) {
   const b = button('', () => (on ? stop() : start()));
   let on = false;
-  const show = () => { b.textContent = on ? 'Press the keys' : value ? value.replace(/\b(Key|Digit)(?=\w$)/, '') : 'Record'; b.classList.toggle('recording', on); };
+  const show = () => { b.textContent = on ? 'Bấm tổ hợp phím' : value ? value.replace(/\b(Key|Digit)(?=\w$)/, '') : 'Ghi phím'; b.classList.toggle('recording', on); };
   const key = (e) => {
     e.preventDefault();
     e.stopPropagation();
@@ -239,14 +239,14 @@ function recorder(value, set) {
   function stop() { on = false; window.removeEventListener('keydown', key, true); show(); }
   b.onblur = stop;
   show();
-  return el('span', { className: 'with' }, [b, button('Clear', () => { value = ''; set(''); show(); }, { kind: 'small' })]);
+  return el('span', { className: 'with' }, [b, button('Xóa', () => { value = ''; set(''); show(); }, { kind: 'small' })]);
 }
 
 function deviceList(f, value) {
-  const known = new Map(S.devices.map((d) => [d.id, d.name || 'A device']));
-  for (const [id, n] of Object.entries(S.names)) if (!known.has(id)) known.set(id, `${n} (not connected)`);
-  if (value && value !== '?' && !known.has(value)) known.set(value, 'A device that isn’t here');
-  return [{ value: '', label: f.none || 'The last one connected' }, ...(value === '?' ? [{ value: '?', label: 'Choose the device' }] : []), ...[...known].map(([v, label]) => ({ value: v, label }))];
+  const known = new Map(S.devices.map((d) => [d.id, d.name || 'Một thiết bị']));
+  for (const [id, n] of Object.entries(S.names)) if (!known.has(id)) known.set(id, `${n} (chưa kết nối)`);
+  if (value && value !== '?' && !known.has(value)) known.set(value, 'Thiết bị không có sẵn');
+  return [{ value: '', label: f.none || 'Thiết bị kết nối gần nhất' }, ...(value === '?' ? [{ value: '?', label: 'Chọn thiết bị' }] : []), ...[...known].map(([v, label]) => ({ value: v, label }))];
 }
 
 // One control for a field. o: the object that has it.
@@ -257,22 +257,22 @@ function control(f, o, redraw) {
     case 'select': return pick(f.options, v, (x) => { put(x); redraw(); });
     case 'bool': case 'switch': { const i = el('input', { type: 'checkbox', className: 'switch', checked: v === true }); i.onchange = () => put(i.checked); return i; }
     case 'time': { const i = el('input', { type: 'time', value: v, required: true }); i.onchange = () => { if (i.value) put(i.value.slice(0, 5)); }; return i; }
-    case 'days': return el('span', { className: 'days' }, ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((l, i) => { const d = (i + 1) % 7; const b = button(l, () => { put(o[f.key].includes(d) ? o[f.key].filter((x) => x !== d) : [...o[f.key], d]); b.setAttribute('aria-pressed', String(o[f.key].includes(d))); }, { kind: 'small' }); b.setAttribute('aria-pressed', String(v.includes(d))); return b; }));
+    case 'days': return el('span', { className: 'days' }, ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((l, i) => { const d = (i + 1) % 7; const b = button(l, () => { put(o[f.key].includes(d) ? o[f.key].filter((x) => x !== d) : [...o[f.key], d]); b.setAttribute('aria-pressed', String(o[f.key].includes(d))); }, { kind: 'small' }); b.setAttribute('aria-pressed', String(v.includes(d))); return b; }));
     case 'device': return pick(deviceList(f, v || ''), v || '', put);
     case 'keys': return recorder(v || '', put);
-    case 'automation': return pick([{ value: '', label: 'Choose' }, ...S.list.filter((a) => a.id !== draft.a.id).map((a) => ({ value: a.id, label: a.name }))], v, put);
+    case 'automation': return pick([{ value: '', label: 'Chọn' }, ...S.list.filter((a) => a.id !== draft.a.id).map((a) => ({ value: a.id, label: a.name }))], v, put);
     case 'app': {
-      const s = el('select', {}, [el('option', { value: v || '', textContent: v || 'Choose' })]);
-      const fillIn = () => s.replaceChildren(...optionsOf([{ value: '', label: 'Choose' }, ...(v && !apps.some((x) => x.id === v) ? [{ value: v, label: v }] : []), ...apps.map((x) => ({ value: x.id, label: x.name }))], v || ''));
+      const s = el('select', {}, [el('option', { value: v || '', textContent: v || 'Chọn' })]);
+      const fillIn = () => s.replaceChildren(...optionsOf([{ value: '', label: 'Chọn' }, ...(v && !apps.some((x) => x.id === v) ? [{ value: v, label: v }] : []), ...apps.map((x) => ({ value: x.id, label: x.name }))], v || ''));
       if (apps) fillIn(); else TwinDesk.call('apps').then((l) => { apps = l; fillIn(); }, () => {});
       s.onchange = () => put(s.value);
       return s;
     }
     case 'path': case 'paths': {
-      const many = f.type === 'paths', i = el(many ? 'textarea' : 'input', { value: many ? (v || []).join('\n') : v || '', spellcheck: false, placeholder: many ? 'One path on each line' : 'Path' });
+      const many = f.type === 'paths', i = el(many ? 'textarea' : 'input', { value: many ? (v || []).join('\n') : v || '', spellcheck: false, placeholder: many ? 'Mỗi đường dẫn một dòng' : 'Đường dẫn' });
       if (!many) i.type = 'text';
       i.oninput = () => put(many ? i.value.split('\n').map((x) => x.trim()).filter(Boolean) : i.value.trim());
-      return el('span', { className: 'with' }, [i, defs.can.files ? button('Choose', async () => { const r = await call('pick'); if (r && r.v.length) { put(many ? [...(o[f.key] || []), ...r.v] : r.v[0]); redraw(); } }) : null]);
+      return el('span', { className: 'with' }, [i, defs.can.files ? button('Chọn', async () => { const r = await call('pick'); if (r && r.v.length) { put(many ? [...(o[f.key] || []), ...r.v] : r.v[0]); redraw(); } }) : null]);
     }
     default: {
       const long = f.type === 'lines' || f.multiline;
@@ -298,9 +298,9 @@ function blocks(items, one, what, redraw) {
   return items.map((x, i) => {
     const swap = (j) => { [items[i], items[j]] = [items[j], items[i]]; redraw(); };
     const tools = [
-      items.length > 1 && what === 'step' ? button('↑', () => swap(i - 1), { kind: 'small', name: 'Move up', disabled: !i }) : null,
-      items.length > 1 && what === 'step' ? button('↓', () => swap(i + 1), { kind: 'small', name: 'Move down', disabled: i === items.length - 1 }) : null,
-      button('Remove', () => { items.splice(i, 1); redraw(); }, { kind: 'small', name: `Remove this ${what}` }),
+      items.length > 1 && what === 'step' ? button('↑', () => swap(i - 1), { kind: 'small', name: 'Chuyển lên', disabled: !i }) : null,
+      items.length > 1 && what === 'step' ? button('↓', () => swap(i + 1), { kind: 'small', name: 'Chuyển xuống', disabled: i === items.length - 1 }) : null,
+      button('Gỡ', () => { items.splice(i, 1); redraw(); }, { kind: 'small', name: `Gỡ ${{ step: 'bước', condition: 'điều kiện', trigger: 'sự kiện kích hoạt' }[what]} này` }),
     ];
     return one(x, tools, i);
   });
@@ -309,12 +309,12 @@ const kinds = (l) => l.map((d) => ({ value: d.type, label: d.label, group: d.gro
 
 function conditions(o, redraw) {
   return [
-    o.if.length > 1 ? el('div', { className: 'with' }, pick([{ value: 'all', label: 'All of these' }, { value: 'any', label: 'Any of these' }], o.match, (v) => { o.match = v; }, 'How many have to be so')) : null,
+    o.if.length > 1 ? el('div', { className: 'with' }, pick([{ value: 'all', label: 'Tất cả các điều kiện' }, { value: 'any', label: 'Bất kỳ điều kiện nào' }], o.match, (v) => { o.match = v; }, 'Số điều kiện cần thỏa mãn')) : null,
     ...blocks(o.if, (c, tools, i) => {
       const def = defs.conditions.find((d) => d.type === c.type);
-      return el('div', { className: 'block' }, [el('div', { className: 'head' }, [pick(kinds(defs.conditions), c.type, (v) => { o.if[i] = make(defs.conditions.find((d) => d.type === v)); redraw(); }, 'Condition'), el('span', { className: 'sub' }), ...tools]), fields(def.fields, c, redraw)]);
+      return el('div', { className: 'block' }, [el('div', { className: 'head' }, [pick(kinds(defs.conditions), c.type, (v) => { o.if[i] = make(defs.conditions.find((d) => d.type === v)); redraw(); }, 'Điều kiện'), el('span', { className: 'sub' }), ...tools]), fields(def.fields, c, redraw)]);
     }, 'condition', redraw),
-    el('div', { className: 'add' }, button('Add a condition', () => { o.if.push(make(defs.conditions[0])); redraw(); })),
+    el('div', { className: 'add' }, button('Thêm điều kiện', () => { o.if.push(make(defs.conditions[0])); redraw(); })),
   ].filter(Boolean);
 }
 
@@ -327,16 +327,16 @@ function steps(items, depth, redraw) {
       const a = defs.actions.find((x) => x.id === s.id);
       if (a && !a.ok) kids.push(sub(a.why, 'warn'));
       if (a && a.desc) kids.push(sub(a.desc));
-      if (a) kids.push(fields(a.fields.map((f) => ({ ...f, max: f.type === 'number' ? f.max : undefined, none: 'The phone that started it, or the last one connected', fill: a.id === 'phone.notify' && f.type === 'text' })), s.args, redraw));
-      if (s.id === 'text') kids.push(sub('Values aren’t filled in here: typed text can run commands. Copy the text instead.'));
+      if (a) kids.push(fields(a.fields.map((f) => ({ ...f, max: f.type === 'number' ? f.max : undefined, none: 'Điện thoại kích hoạt hoặc điện thoại kết nối gần nhất', fill: a.id === 'phone.notify' && f.type === 'text' })), s.args, redraw));
+      if (s.id === 'text') kids.push(sub('Giá trị không được chèn ở đây vì văn bản nhập có thể chạy lệnh. Hãy dùng bước sao chép văn bản.'));
     } else kids.push(fields(def.fields.filter((f) => f.type !== 'setting'), s, redraw));
     if (s.type === 'setting') kids.push(setting(s, redraw));
-    if (s.type === 'if') kids.push(el('div', { className: 'nested' }, conditions(s, redraw)), el('div', { className: 'nested' }, [sub('Then'), ...steps(s.then, depth + 1, redraw)]), el('div', { className: 'nested' }, [sub('Otherwise'), ...steps(s.else, depth + 1, redraw)]));
+    if (s.type === 'if') kids.push(el('div', { className: 'nested' }, conditions(s, redraw)), el('div', { className: 'nested' }, [sub('Thì'), ...steps(s.then, depth + 1, redraw)]), el('div', { className: 'nested' }, [sub('Nếu không'), ...steps(s.else, depth + 1, redraw)]));
     if (s.type === 'repeat') kids.push(el('div', { className: 'nested' }, steps(s.steps, depth + 1, redraw)));
     return el('div', { className: 'block' }, kids);
   }, 'step', redraw);
   const all = defs.steps.filter((d) => d.type !== 'action' && (depth < 4 || !['if', 'repeat'].includes(d.type)));
-  const add = grouped([{ value: 'action', label: 'An action of this computer or a phone', group: 'Actions' }, ...kinds(all)], '', (v) => { if (v) { items.push(make(defs.steps.find((d) => d.type === v))); redraw(); } }, 'Add a step', 'Add a step');
+  const add = grouped([{ value: 'action', label: 'Hành động trên máy tính này hoặc điện thoại', group: 'Hành động' }, ...kinds(all)], '', (v) => { if (v) { items.push(make(defs.steps.find((d) => d.type === v))); redraw(); } }, 'Thêm bước', 'Thêm bước');
   return [...box, el('div', { className: 'add' }, add)];
 }
 function actionPick(s, redraw) {
@@ -346,24 +346,24 @@ function actionPick(s, redraw) {
     s.args = {};
     for (const f of a ? a.fields : []) if (f.type === 'number') s.args[f.key] = Math.round((f.min + f.max) / 2); else if (f.type === 'switch') s.args[f.key] = f.key === 'on';
     redraw();
-  }, 'Action', 'Choose an action');
+  }, 'Hành động', 'Chọn hành động');
 }
 function setting(s, redraw) {
   const d = defs.settings.find((x) => x.path === s.path);
-  const kids = [pick([{ value: '', label: 'Choose a setting' }, ...defs.settings.map((x) => ({ value: x.path, label: x.label }))], s.path, (v) => { s.path = v; const n = defs.settings.find((x) => x.path === v); s.value = n ? (n.offOnly ? false : n.value) : ''; redraw(); }, 'Setting')];
+  const kids = [pick([{ value: '', label: 'Chọn cài đặt' }, ...defs.settings.map((x) => ({ value: x.path, label: x.label }))], s.path, (v) => { s.path = v; const n = defs.settings.find((x) => x.path === v); s.value = n ? (n.offOnly ? false : n.value) : ''; redraw(); }, 'Cài đặt')];
   if (d) kids.push(control({ key: 'value', type: d.type === 'switch' ? 'bool' : d.type === 'color' ? 'text' : d.type, options: (d.options || []).map((v) => ({ value: v, label: String(v) })), min: d.min, max: d.max }, s, redraw));
-  if (d && d.offOnly) kids.push(sub('An automation can only switch this off.'));
+  if (d && d.offOnly) kids.push(sub('Tự động hóa chỉ có thể tắt cài đặt này.'));
   return el('div', { className: 'fields' }, kids);
 }
 
 function editor() {
   const { a } = draft, redraw = () => { const t = main.scrollTop; draw(); main.scrollTop = t; };
-  const name = el('input', { type: 'text', value: a.name, maxLength: 80, placeholder: 'Name', 'aria-label': 'Name' });
+  const name = el('input', { type: 'text', value: a.name, maxLength: 80, placeholder: 'Tên', 'aria-label': 'Tên' });
   name.oninput = () => { a.name = name.value; };
   const triggers = blocks(a.when, (t, tools, i) => {
     const def = defs.triggers.find((d) => d.type === t.type);
     return el('div', { className: 'block' }, [
-      el('div', { className: 'head' }, [grouped(kinds(defs.triggers), t.type, (v) => { a.when[i] = make(defs.triggers.find((d) => d.type === v)); redraw(); }, 'When'), el('span', { className: 'sub' }), ...tools]),
+      el('div', { className: 'head' }, [grouped(kinds(defs.triggers), t.type, (v) => { a.when[i] = make(defs.triggers.find((d) => d.type === v)); redraw(); }, 'Khi'), el('span', { className: 'sub' }), ...tools]),
       def.why && !t.device ? sub(def.why, 'warn') : null, fields(def.fields, t, redraw)]);
   }, 'trigger', redraw);
   const N = (key, label, min, max, hint) => ({ key, type: 'number', label, min, max, hint });
@@ -371,18 +371,18 @@ function editor() {
   const send = async (more) => { const r = await call('save', { automation: { ...a, ...more } }); if (r) { draft = null; tab = 'list'; draw(); } };
   const t = tested;
   return [
-    ...card(draft.isNew ? 'New automation' : 'Automation', [name]),
-    ...card('When any of these happens', [...(a.when.length ? triggers : [sub('Nothing: it runs when you press Run now, or another automation runs it.')]), el('div', { className: 'add' }, button('Add a trigger', () => { a.when.push(make(defs.triggers[0])); redraw(); }))]),
-    ...card('Only if', conditions(a, redraw)),
-    ...card('Do', steps(a.do, 0, redraw)),
-    ...card('Limits', [fields([
-      { key: 'busy', type: 'select', label: 'When it is still running', options: [{ value: 'skip', label: 'Skip the new one' }, { value: 'queue', label: 'Wait its turn' }, { value: 'restart', label: 'Stop and start again' }] },
-      N('cooldown', 'Seconds between runs', 0, 86400, '0: none'), N('perMinute', 'Times in a minute, at most', 1, 60), N('limit', 'Minutes a run may take', 1, 1440), { key: 'keepGoing', type: 'bool', label: 'Go on when a step fails' }], a, () => {})]),
-    t ? el('div', { className: 'card' }, el('div', { className: 'part', role: 'status' }, t === 'on' ? sub('Testing') : [sub(resultText(t), RESULT[t.result][1]), el('ul', { className: 'lines' }, trace(t))])) : null,
+    ...card(draft.isNew ? 'Tự động hóa mới' : 'Tự động hóa', [name]),
+    ...card('Khi xảy ra một trong các sự kiện sau', [...(a.when.length ? triggers : [sub('Chưa có sự kiện kích hoạt. Tự động hóa chạy khi bạn bấm Chạy ngay hoặc khi tự động hóa khác gọi.')]), el('div', { className: 'add' }, button('Thêm sự kiện kích hoạt', () => { a.when.push(make(defs.triggers[0])); redraw(); }))]),
+    ...card('Chỉ khi', conditions(a, redraw)),
+    ...card('Thực hiện', steps(a.do, 0, redraw)),
+    ...card('Giới hạn', [fields([
+      { key: 'busy', type: 'select', label: 'Khi lượt trước vẫn đang chạy', options: [{ value: 'skip', label: 'Bỏ qua lượt mới' }, { value: 'queue', label: 'Xếp hàng chờ' }, { value: 'restart', label: 'Dừng và chạy lại' }] },
+      N('cooldown', 'Số giây giữa các lượt chạy', 0, 86400, '0 để bỏ giới hạn'), N('perMinute', 'Số lượt tối đa mỗi phút', 1, 60), N('limit', 'Số phút tối đa mỗi lượt', 1, 1440), { key: 'keepGoing', type: 'bool', label: 'Tiếp tục nếu một bước thất bại' }], a, () => {})]),
+    t ? el('div', { className: 'card' }, el('div', { className: 'part', role: 'status' }, t === 'on' ? sub('Đang thử') : [sub(resultText(t), RESULT[t.result][1]), el('ul', { className: 'lines' }, trace(t))])) : null,
     el('div', { className: 'foot' }, [
-      button('Save', () => send({}), { kind: 'primary' }), a.on ? button('Save switched off', () => send({ on: false })) : button('Save and switch on', () => send({ on: true })),
-      button('Test', async () => { tested = 'on'; redraw(); const r = await call('test', { automation: a }); tested = r ? r.v : null; if (draft) redraw(); }, { disabled: t === 'on' }),
-      button('Cancel', () => leave(() => { draft = null; draw(); })), el('span', { className: 'text sub', textContent: 'Test really does the steps, with made-up values and without “Only if”.' })]),
+      button('Lưu', () => send({}), { kind: 'primary' }), a.on ? button('Lưu và tắt', () => send({ on: false })) : button('Lưu và bật', () => send({ on: true })),
+      button('Chạy thử', async () => { tested = 'on'; redraw(); const r = await call('test', { automation: a }); tested = r ? r.v : null; if (draft) redraw(); }, { disabled: t === 'on' }),
+      button('Hủy', () => leave(() => { draft = null; draw(); })), el('span', { className: 'text sub', textContent: 'Chạy thử sẽ thực hiện các bước thật với dữ liệu mẫu và bỏ qua mục “Chỉ khi”.' })]),
   ].filter(Boolean);
 }
 

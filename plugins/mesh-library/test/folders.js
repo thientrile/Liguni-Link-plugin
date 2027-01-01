@@ -21,15 +21,15 @@ const { id3, sound } = require('./mp3.js');
   // The one they are in: said first, and only then in their place.
   assert.deepStrictEqual((await a.lib('look', at('disk'))).holds.map((p) => path.relative(tmp, p)).sort(), ['disk/Music', 'disk/Music 2']);
   assert.deepStrictEqual((await a.lib('look', at('usb'))).holds, []);
-  await assert.rejects(a.lib('addFolder', at('disk')), /inside the other/); await assert.rejects(a.lib('addFolder', at('disk/Music'), true), /already/); assert.strictEqual(names().length, 3);
+  await assert.rejects(a.lib('addFolder', at('disk')), /lồng nhau/); await assert.rejects(a.lib('addFolder', at('disk/Music'), true), /đã có trong thư viện/); assert.strictEqual(names().length, 3);
   await a.lib('addFolder', at('disk'), true); await done(5); assert.deepStrictEqual(names(), ['disk', 'usb']);
   for (const x of await a.list()) if (before.has(x.t)) assert.strictEqual(x.i, before.get(x.t), 'the same songs, for the playlists');
-  await assert.rejects(a.lib('addFolder', at('disk/Music'), true), /already/, 'never one inside another');
+  await assert.rejects(a.lib('addFolder', at('disk/Music'), true), /đã có trong thư viện/, 'never one inside another');
 
   // Another place for one.
   const f = (p) => a.sum().folders.find((x) => x.path === at(p)).id;
-  await assert.rejects(a.lib('changeFolder', f('usb'), at('disk/Other')), /inside the other/); await assert.rejects(a.lib('changeFolder', 'x', at('usb')), /No such/); await assert.rejects(a.lib('changeFolder', f('usb'), at('none')), /ENOENT/);
-  await assert.rejects(a.lib('changeFolder', f('usb'), at('usb/cuatro.mp3')), /isn’t a folder/); assert.deepStrictEqual(names(), ['disk', 'usb'], 'as they were');
+  await assert.rejects(a.lib('changeFolder', f('usb'), at('disk/Other')), /lồng nhau/); await assert.rejects(a.lib('changeFolder', 'x', at('usb')), /Không tìm thấy thư mục/); await assert.rejects(a.lib('changeFolder', f('usb'), at('none')), /ENOENT/);
+  await assert.rejects(a.lib('changeFolder', f('usb'), at('usb/cuatro.mp3')), /không phải thư mục/); assert.deepStrictEqual(names(), ['disk', 'usb'], 'as they were');
   await a.lib('changeFolder', f('disk'), at('disk/Music')); await done(2); assert.deepStrictEqual(names(), ['disk/Music', 'usb']);
   await a.lib('changeFolder', f('disk/Music'), at('disk')); await done(5); await a.lib('changeFolder', f('disk'), at('disk')); await done(5);
   await a.lib('removeFolder', f('disk')); await done(1); assert.deepStrictEqual(names(), ['usb']);

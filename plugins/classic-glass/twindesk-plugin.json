@@ -1,8 +1,8 @@
 {
   "id": "classic-glass",
-  "name": "Classic Glass",
-  "version": "1.0.0",
-  "description": "TwinDesk’s look before Aether: frosted panes with a lit edge over a soft gradient of your accent colour. Light and dark.",
+  "name": "Kính cổ điển",
+  "version": "1.0.1",
+  "description": "Giao diện TwinDesk trước Aether, với các ô kính mờ viền sáng trên nền chuyển sắc nhẹ theo màu nhấn. Có chế độ sáng và tối.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-glass",
@@ -19,7 +19,7 @@
     "themes": [
       {
         "id": "glass",
-        "name": "Classic Glass",
+        "name": "Kính cổ điển",
         "base": "glass",
         "light": {
           "background": "#eef2fa",

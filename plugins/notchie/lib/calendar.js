@@ -80,7 +80,7 @@ function between(all, from, to, most = 40) {
     if (e.off) continue;
     const zone = e.start.day ? '' : e.start.zone, first = moment(zone, e.start.wall);
     const lasts = e.end ? Math.max(0, moment(e.end.day ? '' : e.end.zone, e.end.wall) - first) : e.lasts || (e.start.day ? DAY : 0);
-    const add = (start) => { if (start < to && start + Math.max(lasts, 60000) > from) out.push({ title: e.title || 'Busy', place: e.place || '', join: e.join || '', start, end: start + lasts, day: e.start.day }); };
+    const add = (start) => { if (start < to && start + Math.max(lasts, 60000) > from) out.push({ title: e.title || 'Bận', place: e.place || '', join: e.join || '', start, end: start + lasts, day: e.start.day }); };
     if (!e.rule || e.instead !== undefined) { add(first); continue; }
     const day0 = Math.floor(e.start.wall / DAY) * DAY, clock = e.start.wall - day0;
     const until = e.rule.UNTIL ? when(e.rule.UNTIL) : null, stop = until ? (until.day ? moment('', until.wall + DAY - 1000) : moment(until.zone, until.wall)) : Infinity;
@@ -105,16 +105,52 @@ class Calendar {
   // A link people paste: webcal:// is https://.
   static link(v) { try { const u = new URL(String(v).trim().replace(/^webcals?:/i, 'https:')); return u.protocol === 'https:' ? u.href : ''; } catch (_) { return ''; } }
   set(link) { if (link !== this.link) { this.link = link; this.all = []; this.at = 0; } }
+  setPhone(id) {
+    if ((this.phone ? this.phone.id : null) !== id) this.phone = id === null ? null : { id, month: {}, upcoming: {} };
+  }
+  async readPhone(from, to, older, get, view = 'month') {
+    const phone = this.phone;
+    if (!phone || !phone.id) throw new Error('Connect your Android phone to read its calendar');
+    const state = phone[view];
+    if (state.from <= from && state.to >= to && Date.now() - state.at < older) return;
+    if (this.pending) {
+      const { from: a, to: b, state: pending, read } = this.pending;
+      if (pending === state && a <= from && b >= to) return read;
+      await read.catch(() => {});
+      if (this.phone === phone) return this.readPhone(from, to, older, get, view);
+      return;
+    }
+    const localDate = (t) => {
+      const d = new Date(t);
+      return +new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+    };
+    const read = Promise.resolve().then(() => get(from, to, phone.id)).then((items) => {
+      state.events = items.map((e) => ({
+        ...e, title: e.title || 'Busy', join: '',
+        start: e.day ? localDate(e.start) : e.start, end: e.day ? localDate(e.end) : e.end,
+      }));
+      Object.assign(state, { from, to, at: Date.now() });
+    }).catch((error) => {
+      for (const cache of [phone.month, phone.upcoming]) { cache.events = []; cache.at = 0; }
+      throw error;
+    }).finally(() => { this.pending = null; });
+    this.pending = { from, to, state, read };
+    return read;
+  }
   async read(older = 0) {
     if (!this.link || Date.now() - this.at < older) return;
     const link = this.link, r = await this.get(link, { signal: AbortSignal.timeout(15000), credentials: 'omit' });
-    if (!r.ok) throw new Error(`The calendar said ${r.status}`);
+    if (!r.ok) throw new Error(`Máy chủ lịch trả về mã ${r.status}`);
     const t = await r.text();
-    if (!/BEGIN:VCALENDAR/.test(t.slice(0, 2000))) throw new Error('That link isn’t a calendar');
+    if (!/BEGIN:VCALENDAR/.test(t.slice(0, 2000))) throw new Error('Liên kết này không dẫn đến lịch');
     if (link === this.link) { this.all = events(t); this.at = Date.now(); }
   }
-  range(from, to) { return between(this.all, from, to, 400); }
-  next(now = Date.now()) { return between(this.all, now, now + 2 * DAY); }
+  range(from, to, view = 'month') {
+    if (!this.phone) return between(this.all, from, to, 400);
+    return (this.phone[view].events || []).filter((e) => e.start < to && Math.max(e.end, e.start + 60000) > from)
+      .sort((a, b) => a.start - b.start || a.end - b.end);
+  }
+  next(now = Date.now()) { return this.range(now, now + 2 * DAY, 'upcoming').slice(0, 40); }
 }
 
 module.exports = { Calendar, events, between };

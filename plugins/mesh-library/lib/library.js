@@ -106,7 +106,7 @@ class Library {
   async look(p) {
     p = path.resolve(String(p || ''));
     const st = await fs.promises.stat(p);
-    if (!st.isDirectory()) throw new Error('That isn’t a folder.');
+    if (!st.isDirectory()) throw new Error('Đây không phải thư mục.');
     let label = '';
     if (process.platform === 'win32' && /^[a-z]:/i.test(p)) label = await new Promise((r) => execFile('cmd.exe', ['/d', '/c', 'vol', p.slice(0, 2)], { windowsHide: true, timeout: 5000 }, (e, out) => r(String(out || ''))));
     const near = this.folders.find((f) => inside(f.path, p) || inside(p, f.path)); 
@@ -116,16 +116,16 @@ class Library {
   async addFolder(p, instead) {
     const x = await this.look(p);
     const over = instead === true ? this.folders.filter((y) => x.holds.includes(y.path)) : [];
-    if (x.already && !over.length) throw new Error(x.already === x.path ? 'That folder is in the library already.' : `${x.already} is in the library already, and one is inside the other.`);
+    if (x.already && !over.length) throw new Error(x.already === x.path ? 'Thư mục đã có trong thư viện.' : `${x.already} đã có trong thư viện và hai thư mục lồng nhau.`);
     this._place(over, x.path); this.scanAll(true);
   }
   // Another place for one: moved to another disk, or chosen wrongly.
   async changeFolder(id, p) {
     const f = this.folders.find((x) => x.id === id);
-    if (!f) throw new Error('No such folder.');
+    if (!f) throw new Error('Không tìm thấy thư mục.');
     const others = this.folders; this.folders = others.filter((x) => x !== f);
     let x;
-    try { x = await this.look(p); if (x.already) throw new Error(`${x.already} is in the library already, and one is inside the other.`); } finally { this.folders = others; }
+    try { x = await this.look(p); if (x.already) throw new Error(`${x.already} đã có trong thư viện và hai thư mục lồng nhau.`); } finally { this.folders = others; }
     if (x.path === f.path) return;
     this._place([f], x.path); this.scanAll(true);
   }
@@ -146,7 +146,7 @@ class Library {
   skip(id, rel, on) {
     const f = this.folders.find((x) => x.id === id);
     rel = String(rel || '').split(/[\\/]+/).filter((x) => x && x !== '.' && x !== '..').join('/');
-    if (!f || !rel) throw new Error('No such folder.');
+    if (!f || !rel) throw new Error('Không tìm thấy thư mục.');
     f.skip = f.skip.filter((x) => x !== rel); if (on) f.skip.push(rel);
     if (on) for (const [p, r] of this.own) if (r.r === id && `${this._rel(f, p)}/`.startsWith(`${rel}/`)) this.own.delete(p);
     this._saveFolders(); this._ownChanged(); this.scanAll(true);
@@ -396,7 +396,7 @@ class Library {
     }
     if (changed) { this._later(dev, 1500); this.rebuildSoon(); }
   }
-  forget(dev) { if (this.online.has(dev)) throw new Error('That computer is connected.'); this.lists.delete(dev); fs.rmSync(this._peerFile(dev), { force: true }); this.rebuildSoon(); }
+  forget(dev) { if (this.online.has(dev)) throw new Error('Máy tính đó đang kết nối.'); this.lists.delete(dev); fs.rmSync(this._peerFile(dev), { force: true }); this.rebuildSoon(); }
   setKept(ids) { this.kept = new Set(ids); this.views.clear(); this.rev++; }
 
   // ---- everything together ----
@@ -591,7 +591,7 @@ class Library {
   }
   info(id) {
     const x = this.songs.get(id);
-    if (!x) throw new Error('That song isn’t in the library any more.');
+    if (!x) throw new Error('Bài hát không còn trong thư viện.');
     const v = this.shared.get(`e:${id}`);
     return { ...this.row(x), was: x.was || null, me: (v && v.me) || [], copies: x.copies, lists: [...this.shared.of('p')].filter(([, p]) => p.ids.includes(id)).map(([k, p]) => ({ id: k, name: p.name })) };
   }
@@ -616,7 +616,7 @@ class Library {
 
   // ---- playlists ----
 
-  _list(id) { const p = this.shared.get(`p:${id}`); if (!p) throw new Error('That playlist isn’t there any more.'); return p; }
+  _list(id) { const p = this.shared.get(`p:${id}`); if (!p) throw new Error('Danh sách phát không còn tồn tại.'); return p; }
   listNew(name, ids = []) { const id = crypto.randomBytes(6).toString('hex'); this.shared.set(`p:${id}`, { name: str(name, 100) || 'New playlist', ids: [...new Set(ids)], at: Date.now() }); return id; }
   listName(id, name) { this.shared.set(`p:${id}`, { ...this._list(id), name: str(name, 100) || this._list(id).name }); }
   // The songs a person likes: a playlist as the others, with a name of its own in the page, the same on every computer.
@@ -629,7 +629,7 @@ class Library {
   listDelete(id) { this._list(id); this.shared.set(`p:${id}`, null); }
   listAdd(id, ids) {
     const p = this._list(id), had = new Set(p.ids), more = ids.filter((x) => !had.has(x));
-    if (p.ids.length + more.length > MAX_LIST) throw new Error(`A playlist holds ${MAX_LIST.toLocaleString('en')} songs at most.`);
+    if (p.ids.length + more.length > MAX_LIST) throw new Error(`Danh sách phát chứa tối đa ${MAX_LIST.toLocaleString('vi-VN')} bài hát.`);
     if (more.length) this.shared.set(`p:${id}`, { ...p, ids: [...p.ids, ...more] });
     return { added: more.length, already: ids.length - more.length };
   }

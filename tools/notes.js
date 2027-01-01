@@ -7,4 +7,4 @@ const dir = path.join(__dirname, '../plugins', id);
 const m = JSON.parse(fs.readFileSync(path.join(dir, 'twindesk-plugin.json'), 'utf8'));
 const read = (f) => { try { return fs.readFileSync(path.join(dir, f), 'utf8'); } catch { return ''; } };
 const picture = (/^!\[.*\]\(https:.*\)$/m.exec(read('README.md')) || [''])[0];
-console.log([m.description, picture, read('CHANGES.md').trim(), m.homepage && `[About this plugin](${m.homepage})`, 'Install it in TwinDesk: General › Plugins & Modules › Open › Browse.'].filter(Boolean).join('\n\n'));
+console.log([m.description, picture, read('CHANGES.md').trim(), m.homepage && `[Giới thiệu plugin](${m.homepage})`, 'Trong TwinDesk, vào Chung › Plugin và mô-đun › Mở › Duyệt để cài plugin.'].filter(Boolean).join('\n\n'));

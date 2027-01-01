@@ -1,8 +1,8 @@
 {
   "id": "shared-canvas",
-  "name": "Shared canvas",
-  "version": "1.0.0",
-  "description": "A whiteboard shared by your computers. Draw, write and mark up images on one, and see it on the others as you do.",
+  "name": "Bảng vẽ dùng chung",
+  "version": "1.0.1",
+  "description": "Bảng trắng dùng chung giữa các máy tính. Vẽ, viết và chú thích ảnh trên một máy, các máy khác thấy ngay.",
   "author": "Inuka Asith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-canvas",
@@ -11,13 +11,13 @@
   "main": "main.js",
   "needs": ["peer"],
   "wants": ["clipboard", "open", "screen"],
-  "phone": { "title": "Shared canvas", "desc": "Draw here, see it on your computer", "html": "ui/index.html" },
+  "phone": { "title": "Bảng vẽ dùng chung", "desc": "Vẽ ở đây, xem trên máy tính", "html": "ui/index.html" },
   "contributes": {
     "pages": [
       {
         "id": "main",
-        "title": "Shared canvas",
-        "desc": "A whiteboard shared by your computers",
+        "title": "Bảng vẽ dùng chung",
+        "desc": "Bảng trắng dùng chung giữa các máy tính",
         "icon": { "line": "M14 14h36a4 4 0 0 1 4 4v26a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4zM18 38c5-14 9-14 11-6s6 6 9-2 5-6 9-4" },
         "color": "#7c5cff",
         "html": "ui/index.html"

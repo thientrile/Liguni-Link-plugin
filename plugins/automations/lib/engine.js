@@ -278,13 +278,13 @@ class Engine {
   async _mayI(run) {
     const { env } = this, a = run.auto, s = this.stat(a.id);
     const detail = M.risks(a, env.names()).map((r) => `${r.why}: ${r.text}`).join('\n');
-    if (detail.length > 7500) throw new Error('It has more to show than a question can: open it in Automations and allow it there');
-    const r = await run.guard(env.confirm({ title: `Let “${a.name}” do this?`, body: 'You got this automation from a file.', detail, allow: 'Allow once', deny: 'Don’t allow', timeout: 120000 }));
+    if (detail.length > 7500) throw new Error('Hộp thoại không đủ chỗ hiển thị các bước. Hãy mở trang Tự động hóa để xem và cấp quyền');
+    const r = await run.guard(env.confirm({ title: `Cho phép “${a.name}” thực hiện các bước này?`, body: 'Bạn đã nhập tự động hóa này từ tệp.', detail, allow: 'Cho phép một lần', deny: 'Từ chối', timeout: 120000 }));
     if (r === 'always') env.allow(a);
     if (r === 'once' || r === 'always') { run.asked = true; s.no = 0; return; }
     if (++s.no >= 3 && a.on) { env.off(a, 'you didn’t allow what it does'); s.no = 0; }
-    run.end('nothing', 'You didn’t allow it');
-    throw new Error('You didn’t allow it');
+    run.end('nothing', 'Bạn chưa cho phép');
+    throw new Error('Bạn chưa cho phép');
   }
 
   stop(id, why = 'You stopped it') {

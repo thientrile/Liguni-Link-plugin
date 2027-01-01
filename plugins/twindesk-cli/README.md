@@ -1,75 +1,61 @@
 # TwinDesk CLI
 
-**TwinDesk from your terminal and your scripts.**
+**Dùng TwinDesk từ cửa sổ dòng lệnh và tập lệnh.**
 
-![A few commands and their answers](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/examples.png)
+![Một số lệnh TwinDesk và kết quả](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/examples.png)
 
-## What you get
+TwinDesk CLI cung cấp 24 lệnh cho bố cục, chuột, bàn phím, âm thanh, bộ nhớ tạm, tệp, chia sẻ màn hình và cài đặt. Lệnh hỗ trợ `--json`, mã thoát, theo dõi sự kiện bằng `watch` và tự hoàn thành trong shell. Có thể sửa bố cục và cài đặt khi TwinDesk đã đóng. Plugin liên lạc nội bộ trên cùng máy, không qua mạng.
 
-- **Twenty-four commands** for layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.
-- **Made for scripts.** `--json` with every command, clear exit codes, and `watch` to follow what happens.
-- **Works while TwinDesk is closed** for settings and layouts. They apply when it starts.
-- **Nothing else to install**, and completion for your shell.
-- **Private.** It uses a pipe on this computer, not the network, and never shows keys or passwords.
+## Cài đặt
 
-## Install
+1. Trong TwinDesk 3.4 trở lên, mở Chung › Plugin & mô-đun › Mở › Duyệt, cài plugin rồi khởi động lại TwinDesk.
+2. Mở **TwinDesk CLI** ở thanh bên. Chọn **Thêm vào PATH** trên Windows hoặc **Thêm** trên macOS và Linux, rồi xác nhận.
+3. Mở cửa sổ dòng lệnh mới và chạy `twindesk help`.
 
-In TwinDesk 3.4 or later: General › Plugins & Modules › Open › Browse, then Install. Restart TwinDesk to finish.
+Trên Windows, plugin ghi `twindesk.cmd` vào thư mục dữ liệu của plugin và thêm thư mục vào PATH của tài khoản hiện tại. Plugin giữ nguyên các mục khác và kiểu dữ liệu của PATH, đồng thời sao lưu PATH cũ vào `path-backup.json`. Trên macOS và Linux, plugin tạo `~/.local/bin/twindesk`. Nếu shell không thấy lệnh, trang plugin hiển thị dòng cấu hình để bạn tự thêm. Bấm **Gỡ** trước khi gỡ cài đặt plugin.
 
-## Pictures
+![Danh sách các lệnh TwinDesk CLI](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/commands.png)
 
-![Every command](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/twindesk-cli/commands.png)
-*Every command*
-
-The devices, people and messages in the pictures are made up.
-
-## In detail
-
-A `twindesk` command for your terminal: layouts, mouse, keyboard, sound, clipboard, files, screen sharing and settings.
-
-## Setup
-
-1. Install the plugin and restart TwinDesk.
-2. TwinDesk CLI in the sidebar: press **Add to PATH** (Windows) or **Add** (Mac, Linux). It asks first, and **Remove** undoes it.
-3. Open a new terminal: `twindesk help`.
-
-On Windows it writes `twindesk.cmd` in the plugin's data folder and adds that folder to your own PATH, keeping the rest of it and its type as they are; the PATH from before is kept in `path-backup.json`. On Mac and Linux it writes `~/.local/bin/twindesk` and never edits a shell's profile: it shows the line to add if your terminal doesn't find the command. Press Remove before you uninstall the plugin.
-
-## Examples
+## Ví dụ
 
 ```
 twindesk status
-twindesk layout set "Work PC" left            twindesk layout save desk
-twindesk mouse speed 1.5                      twindesk settings list
-twindesk kvm to Mac                           twindesk clipboard send "hello"
-twindesk send report.pdf --to "Work PC"       twindesk share start --mode extend
-twindesk watch --json                         twindesk completion powershell
+twindesk layout set "Work PC" left
+twindesk layout save desk
+twindesk mouse speed 1.5
+twindesk settings list
+twindesk kvm to Mac
+twindesk clipboard send "hello"
+twindesk send report.pdf --to "Work PC"
+twindesk share start --mode extend
+twindesk watch --json
+twindesk completion powershell
 ```
 
-`--json` works with every command. Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.
+Mã thoát của lệnh gồm 0 (thành công), 1 (bị từ chối hoặc thất bại), 2 (sai cú pháp), 3 (cần TwinDesk đang chạy) và 4 (tệp cài đặt bị hỏng hoặc đang bận).
 
-## With and without TwinDesk running
+## Khi TwinDesk đã đóng
 
-- **Running:** the command asks TwinDesk, and changes apply at once.
-- **Not running:** settings, layouts, the paired devices and the last known monitors work on TwinDesk's own files, through its own checks, with a copy in the data folder's `backup`. Changes apply when TwinDesk starts. When another computer connects, values the two share can still come from that one.
-- **Only while it runs:** moving the keyboard and mouse, the pointer lock, connecting, the clipboard, sending files, notifications, phones, actions, plugins, watch and screen sharing. `twindesk start --hidden` starts it in the background; `share start` does so itself.
+Lệnh đọc cài đặt, bố cục, thiết bị đã ghép đôi và màn hình đã biết từ tệp TwinDesk. Lệnh dùng cùng quy tắc kiểm tra với TwinDesk và lưu bản sao trong thư mục dữ liệu `backup`. Thay đổi có hiệu lực khi ứng dụng khởi động. Cài đặt đồng bộ giữa các máy vẫn có thể nhận giá trị từ máy kia khi kết nối lại.
 
-## Does it start Electron?
+Chuyển chuột và bàn phím, khóa con trỏ, kết nối, bộ nhớ tạm, gửi tệp, thông báo, điều khiển điện thoại, thao tác, plugin, theo dõi sự kiện và chia sẻ màn hình yêu cầu TwinDesk đang chạy. Dùng `twindesk start --hidden` để khởi động trong nền. `share start` có thể tự khởi động TwinDesk.
 
-It starts TwinDesk's own program file, which is Electron, with `ELECTRON_RUN_AS_NODE=1`. That makes it a plain Node.js: no window, no Chromium, no graphics process, and it ends with the command. So you need no Node.js of your own. Measured on a Windows 11 PC with Electron 44: `twindesk status` took about 0.1 s and 41 MB while it ran (the first one after a while can take over a second).
+## Môi trường chạy
 
-## Limits
+Plugin chạy tệp chương trình Electron của TwinDesk ở chế độ Node.js bằng `ELECTRON_RUN_AS_NODE=1`. Lệnh không mở cửa sổ, Chromium hay tiến trình đồ họa và không cần cài Node.js riêng. Trên máy Windows 11 dùng Electron 44, `twindesk status` mất khoảng 0,1 giây và dùng 41 MB trong lúc chạy. Lượt đầu sau một thời gian chờ có thể mất hơn một giây.
 
-- Pairing, and switching on what lets another device in, need you at TwinDesk's window. Keys, tokens and passwords are never shown.
-- One-to-one has a side and an offset; the grid, the map and `kvm to` are Multi-device's.
-- TwinDesk has no settings for pointer acceleration or screen corners.
-- cmd replaces `%NAME%` in what you type, and Windows PowerShell drops double quotes inside a word. For such text use `-` and standard input: `Get-Content note.txt | twindesk clipboard set -`.
-- TwinDesk Portable unpacks itself for each run, so its command works only while it runs.
+## Giới hạn
 
-## Private
+- Ghép đôi và bật tùy chọn cho phép thiết bị khác truy cập phải thực hiện trong cửa sổ TwinDesk. Lệnh không hiển thị khóa, token hay mật khẩu.
+- Kết nối từng cặp hỗ trợ cạnh và độ lệch. Lưới, sơ đồ và `kvm to` dành cho chế độ nhiều thiết bị.
+- TwinDesk không có cài đặt gia tốc con trỏ hoặc góc màn hình.
+- cmd thay thế `%NAME%` trong nội dung nhập. Windows PowerShell có thể bỏ dấu ngoặc kép bên trong một từ. Trong trường hợp đó, truyền văn bản qua đầu vào chuẩn, ví dụ `Get-Content note.txt | twindesk clipboard set -`.
+- TwinDesk Portable tự giải nén lại mỗi lần chạy. Lệnh chỉ hoạt động khi TwinDesk Portable đang mở.
 
-While the plugin is on and the command was added, TwinDesk listens on a pipe of this computer (a Unix socket on Mac and Linux), not on the network. Its key is in a file in your own profile, new at each start, and both ends prove they know it without sending it. Any program that runs as you can read that file, as it can your other files.
+## Quyền riêng tư
 
-## Tests
+Khi plugin đã bật và lệnh đã được thêm, TwinDesk lắng nghe qua một đường ống cục bộ (socket Unix trên macOS và Linux). Mỗi lần khởi động, TwinDesk lưu một khóa mới trong hồ sơ người dùng. Hai bên xác minh khóa mà không truyền khóa. Các chương trình chạy dưới tài khoản của bạn có thể đọc tệp này như các tệp hồ sơ khác.
 
-`node test/args.js`, `install.js`, `online.js`, `offline.js`, `shells.js`, with `TWINDESK_APP` set to a checkout of TwinDesk. None touches your PATH, registry, profile or TwinDesk's data.
+## Kiểm thử
+
+Chạy `node test/args.js` và tương tự với `install.js`, `online.js`, `offline.js`, `shells.js`, với `TWINDESK_APP` trỏ đến bản mã nguồn TwinDesk. Các bài kiểm thử không sửa PATH, Registry, hồ sơ người dùng hay dữ liệu TwinDesk.

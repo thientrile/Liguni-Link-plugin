@@ -65,7 +65,7 @@ class Music {
 
   // Where there is music, playing or paused: only between those is there anything to switch.
   places() {
-    return [this.here, ...this.phones.values(), ...this.fars.values()].filter((x) => x && !x.gone).map((x) => (x.device ? { id: x.device, name: this.ctx.deviceName(x.device), phone: !x.far } : { id: HERE, name: 'This computer' }));
+    return [this.here, ...this.phones.values(), ...this.fars.values()].filter((x) => x && !x.gone).map((x) => (x.device ? { id: x.device, name: this.ctx.deviceName(x.device), phone: !x.far } : { id: HERE, name: 'Máy tính này' }));
   }
   // The one whose music shows: the one picked, else the one that plays.
   on() { return this.picked || (this.now && this.now.device) || HERE; }

@@ -69,7 +69,7 @@ async function main() {
 
   // ---- opened by its button ----
   assert.strictEqual(await q('.tdkm-over'), null);
-  await click('.ctl', 'Key mapping');
+  await click('.ctl', 'Gán phím');
   await until('the editor', () => q('.tdkm-panel'));
   await shot('1-first');
   const before = await js("(() => { const s = document.getElementById('stage'); return [s.clientWidth, s.clientHeight]; })()");
@@ -79,20 +79,20 @@ async function main() {
   assert.ok(!input.some((m) => m.t === 'resize' && m.cw !== before[0]), 'the app’s window isn’t told of another size');
 
   // ---- from nothing: a tap dragged on, its key pressed ----
-  await click('.tdkm-starts .tdkm-btn', 'Empty');
+  await click('.tdkm-starts .tdkm-btn', 'Trống');
   await until('the kinds', () => q('.tdkm-tile'));
   const o = await q('.tdkm-over');
   const spot = (x, y) => ({ cx: o.x + o.w * x, cy: o.y + o.h * y });
   await drag(await find('.tdkm-tile', 'A finger there while you hold the key'), spot(0.8, 0.6));
-  assert.deepStrictEqual(await items(), ['Tap spot, no key yet']);
+  assert.deepStrictEqual(await items(), ['Chạm một điểm, no key yet']);
   input.length = 0;
   await key('E');
-  assert.deepStrictEqual(await items(), ['Tap spot: E']);
-  await key('L', [], 0); assert.deepStrictEqual(await items(), ['Tap spot: L']);
+  assert.deepStrictEqual(await items(), ['Chạm một điểm: E']);
+  await key('L', [], 0); assert.deepStrictEqual(await items(), ['Chạm một điểm: L']);
   wc.sendInputEvent({ type: 'keyDown', keyCode: 'L' }); wc.sendInputEvent({ type: 'keyDown', keyCode: '6' }); await delay(30); wc.sendInputEvent({ type: 'keyUp', keyCode: '6' }); wc.sendInputEvent({ type: 'keyUp', keyCode: 'L' }); await delay(40);
-  assert.deepStrictEqual(await items(), ['Tap spot: L + 6']);
-  await key('Z', ['control']); assert.deepStrictEqual(await items(), ['Tap spot: L']);
-  await key('Y', ['control']); assert.deepStrictEqual(await items(), ['Tap spot: L + 6']);
+  assert.deepStrictEqual(await items(), ['Chạm một điểm: L + 6']);
+  await key('Z', ['control']); assert.deepStrictEqual(await items(), ['Chạm một điểm: L']);
+  await key('Y', ['control']); assert.deepStrictEqual(await items(), ['Chạm một điểm: L + 6']);
   assert.ok(!input.some((m) => m.t === 'key' || m.t === 'touch'), 'nothing of it reaches the phone');
 
   // ---- moved, made bigger, duplicated by the menu, deleted ----
@@ -105,28 +105,28 @@ async function main() {
   await press(await q('.tdkm-item.tap .tdkm-chip'), 'right');
   await until('its menu', () => q('.tdkm-menu'));
   await shot('3-menu');
-  await click('.tdkm-menu .tdkm-btn', 'Duplicate');
+  await click('.tdkm-menu .tdkm-btn', 'Nhân bản');
   assert.strictEqual((await items()).length, 3);
   assert.ok(/L \+ 6 is used twice/.test((await q('.tdkm-warn')).text) && (await js("document.querySelectorAll('.tdkm-chip.twice').length")) === 2);
   // A mouse button for it, asked for.
   await press(await q('.tdkm-key'));
   await until('listening', () => q('.tdkm-key.hear'));
   await press(spot(0.5, 0.2), 'right');
-  assert.strictEqual((await items())[2], 'Tap spot: Right click');
+  assert.strictEqual((await items())[2], 'Chạm một điểm: Right click');
   await key('Right', ['shift']);
   // Typing in the panel is typing there.
   await js("(() => { const n = document.querySelector('.tdkm-opts input, .tdkm-opts select'); n.focus(); })()");
   await key('Delete'); assert.strictEqual((await items()).length, 3);
-  await click('.tdkm-btn', 'Save');
+  await click('.tdkm-btn', 'Lưu');
   await until('saved', async () => file('my-keys').landscape.length === 3);
   const kept = file('my-keys').landscape;
   assert.ok(Math.abs(kept[0].x - 0.8) < 0.01 && kept[0].key === 'KeyL+Digit6' && Math.abs(kept[1].x - 0.25) < 0.02 && kept[1].r > 0.2 && kept[2].key === 'Mouse2', JSON.stringify(kept.map((c) => [c.x, c.r, c.key])));
 
   // ---- something not saved is asked about ----
   await press(await q('.tdkm-item.tap .tdkm-chip')); await key('Down');
-  await click('.tdkm-ib', 'Close (Esc)');
+  await click('.tdkm-ib', 'Đóng (Esc)');
   await until('the question', () => q('.tdkm-ask')); await shot('4-ask');
-  await click('.tdkm-ask .tdkm-btn', 'Discard');
+  await click('.tdkm-ask .tdkm-btn', 'Bỏ thay đổi');
   await until('closed', async () => !(await q('.tdkm-panel')));
   assert.strictEqual(await js("document.getElementById('stage').style.transform"), '');
   assert.strictEqual(file('my-keys').landscape[0].y, kept[0].y);
@@ -172,7 +172,7 @@ async function main() {
   input.length = 0; await key('W'); assert.ok(input.some((m) => m.t === 'key' && m.code === 'KeyW'), 'the window’s own keys');
 
   // ---- a template, all kinds, a small upright window ----
-  await click('.ctl', 'Key mapping'); await until('the editor', () => q('.tdkm-starts'));
+  await click('.ctl', 'Gán phím'); await until('the editor', () => q('.tdkm-starts'));
   await click('.tdkm-starts .tdkm-btn', 'Shooter'); await until('its controls', async () => (await items()).length === 15);
   await shot('6-shooter');
   await press(await q('.tdkm-item.aim .tdkm-mid')); await shot('7-aim');
@@ -181,7 +181,7 @@ async function main() {
   for (const [i, type] of all.entries()) { await js(`document.querySelectorAll('.tdkm-tile')[${i}].click()`); await delay(30); await key('Escape'); }
   assert.strictEqual((await items()).length, 15 + all.length);
   if (await js('document.hasFocus()')) await js("document.querySelector('.tdkm-item.script').focus()"); else { console.log('(no window focus here: chosen with the mouse)'); await press(await q('.tdkm-item.script .tdkm-chip')); } await delay(60); await click('.tdkm-btn', 'Add a step'); await shot('8-script');
-  await click('.tdkm-btn', 'Save'); await until('saved', async () => file('shooter').landscape.length === 15 + all.length);
+  await click('.tdkm-btn', 'Lưu'); await until('saved', async () => file('shooter').landscape.length === 15 + all.length);
   win.setContentSize(420, 860); await picture(1080, 2100); await delay(250); await shot('9-upright');
   const low = await q('.tdkm-panel'), pic2 = await q('#screen'); assert.ok(pic2.y + pic2.h <= low.y + 1, 'the panel is under the picture');
   host.stop('key-mapping'); await delay(150);

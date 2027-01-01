@@ -115,13 +115,13 @@ async function colour(display, areas) {
   const { desktopCapturer } = require('electron');
   const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: display.width, height: display.height } });
   const s = all.find((x) => String(x.display_id) === String(display.id)) || all[0], i = s && s.thumbnail;
-  if (!i || i.isEmpty()) throw new Error('The screen can’t be read here');
+  if (!i || i.isEmpty()) throw new Error('Không thể đọc màu màn hình tại đây');
   const at = i.getSize(), k = at.width / display.width;
   for (const a of areas) {
     const x = Math.max(0, Math.round(a.x * k)), y = Math.max(0, Math.round(a.y * k)), r = { x, y, width: Math.min(at.width - x, Math.round(a.width * k)), height: Math.min(at.height - y, Math.round(a.height * k)) };
     if (r.width > 0 && r.height > 0) { const c = most(i.crop(r).toBitmap()); if (c) return c; }
   }
-  throw new Error('The screen can’t be read here');
+  throw new Error('Không thể đọc màu màn hình tại đây');
 }
 
 module.exports = { facts, dockOf, light, desktop, paper, wall, most, colour };

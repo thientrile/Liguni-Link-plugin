@@ -113,7 +113,7 @@ const cut = (a, b) => { a.links.delete(b.id); b.links.delete(a.id); for (const f
   link(C, A);
   await until(() => C.note(n).files[0]?.here, 'told by one that knows');
   assert.strictEqual(O.state().files, false);
-  await assert.rejects(O.call('up', { name: 'x', size: 1 }), /newer TwinDesk/);
+  await assert.rejects(O.call('up', { name: 'x', size: 1 }), /cập nhật TwinDesk/);
 
   // ---- a computer that was away; one that breaks off, sends other bytes, or has none ----
   cut(A, B);
@@ -161,7 +161,7 @@ const cut = (a, b) => { a.links.delete(b.id); b.links.delete(a.id); for (const f
     assert.strictEqual((await A.add(y, b1, 'one.png')).added, f1.sha);
     await A.call('save', { id: y, text: `a ${m1} b` });
     await until(() => B.note(y)?.snippet === 'a [one.png] b' && B.note(y).files[0].here, 'the marker reads as its name');
-    assert.deepStrictEqual(await A.call('copy', { id: y }).catch((e) => e.message.slice(0, 7)), 'Copying');
+    assert.deepStrictEqual(await A.call('copy', { id: y }).catch((e) => e.message.split('.')[1].trim()), 'Hãy chọn văn bản và sao chép');
     assert.strictEqual(fs.readFileSync((await B.call('export', { id: y })).file, 'utf8'), 'a [one.png] b');
     await B.add(y, b2, 'two.png');
     await until(() => A.note(y).files.length === 2, 'two');
@@ -202,27 +202,27 @@ const cut = (a, b) => { a.links.delete(b.id); b.links.delete(a.id); for (const f
   assert.notStrictEqual(e1.file, e2.file, 'never over an earlier one');
   const [s1, s2] = [await A.call('saveFile', { id: dup, sha: P }), await A.call('saveFile', { id: dup, sha: P })];
   assert.deepStrictEqual([s1, s2].map((x) => path.basename(x.file)), ['beach.png', 'beach (1).png'.replace('1', '2')]);
-  await assert.rejects(A.call('saveFile', { id: dup, sha: S }), /isn’t on this/);
+  await assert.rejects(A.call('saveFile', { id: dup, sha: S }), /chưa có trên máy tính này/);
 
   // ---- bad input from the page ----
-  for (const size of [-1, 1.5, '5', undefined]) await assert.rejects(A.call('up', { name: 'x', size }), /can’t be added/);
-  await assert.rejects(A.call('up', { name: 'x', size: 100 * 1024 * 1024 + 1 }), /too big/);
+  for (const size of [-1, 1.5, '5', undefined]) await assert.rejects(A.call('up', { name: 'x', size }), /Không thể thêm/);
+  await assert.rejects(A.call('up', { name: 'x', size: 100 * 1024 * 1024 + 1 }), /Tệp quá lớn/);
   const half = () => A.here().filter((f) => f.startsWith('up-'));
   for (const p of [{ at: 1, b: new Uint8Array(3) }, { at: 0, b: new Uint8Array(9) }, { at: 0, b: 'abc' }, { at: 0 }]) {
     const { t } = await A.call('up', { name: 'x', size: 5 });
-    await assert.rejects(A.call('part', { t, ...p }), /couldn’t be read/);
-    await assert.rejects(A.call('attach', { id: dup, t }), /any more/);
+    await assert.rejects(A.call('part', { t, ...p }), /Không đọc được tệp/);
+    await assert.rejects(A.call('attach', { id: dup, t }), /đã dừng/);
   }
-  { const { t } = await A.call('up', { name: 'x', size: 5 }); await assert.rejects(A.call('attach', { id: dup, t }), /couldn’t be read/); }
+  { const { t } = await A.call('up', { name: 'x', size: 5 }); await assert.rejects(A.call('attach', { id: dup, t }), /Không đọc được tệp/); }
   { const { t } = await A.call('up', { name: 'x', size: 5 }); assert.strictEqual(half().length, 1); await A.call('cancel', { t }); }
   await A.call('up', { name: 'x', size: 5 }); A.late.filter((l) => l.ms === 120000).at(-1).fn();
   assert.deepStrictEqual(half(), [], 'nothing half there');
-  for (const x of ['../notes.json', '', null, S]) await assert.rejects(A.call('read', { sha: x }), /isn’t on this/);
-  await assert.rejects(A.call('attach', { id: dup, file: { sha: '../x', size: 1 } }), /can’t be added/);
+  for (const x of ['../notes.json', '', null, S]) await assert.rejects(A.call('read', { sha: x }), /chưa có trên máy tính này/);
+  await assert.rejects(A.call('attach', { id: dup, file: { sha: '../x', size: 1 } }), /Không thể thêm/);
   await assert.rejects(A.call('attach', { id: 'nope', file: { sha: S, name: 'x', size: 1 } }), /isn’t there/);
   const many = (await A.call('new', {})).id;
   for (let i = 0; i < 20; i++) await A.add(many, Buffer.from(`f${i}`), `${i}.txt`);
-  await assert.rejects(A.add(many, Buffer.from('one more'), 'x'), /20 files/);
+  await assert.rejects(A.add(many, Buffer.from('one more'), 'x'), /20 tệp/);
   await A.add((await A.call('new', {})).id, Buffer.alloc(0), 'empty.txt');
 
   // ---- a phone: its messages are text, 256 KB at most, and it can't reach what only the page here may do ----
@@ -237,7 +237,7 @@ const cut = (a, b) => { a.links.delete(b.id); b.links.delete(a.id); for (const f
   assert.strictEqual(sha(Buffer.concat(got)), sha(shot), 'the same picture back');
   await until(() => B.note(pn) && B.note(pn).files.length === 1 && B.note(pn).files[0].here, 'the phone’s picture on the other computer');
   const bad = await tel('up', { name: 'y', size: 9 });
-  await assert.rejects(tel('part', { t: bad.t, at: 0, b: 5 }), /couldn’t be read/); await assert.rejects(tel('read', { sha: '../../etc' }), /isn’t on this computer/); await assert.rejects(tel('up', { name: 'z', size: 1e12 }), /too big/);
+  await assert.rejects(tel('part', { t: bad.t, at: 0, b: 5 }), /Không đọc được tệp/); await assert.rejects(tel('read', { sha: '../../etc' }), /chưa có trên máy tính này/); await assert.rejects(tel('up', { name: 'z', size: 1e12 }), /Tệp quá lớn/);
   for (const op of ['saveFile', 'export', 'copy', 'theme']) assert.ok(!A.ph.has(op), op);
   assert.strictEqual((await tel('detach', { id: pn, sha: pm.added })).files.length, 0); await tel('delete', { id: pn });
 

@@ -57,15 +57,15 @@ class Devices {
   // What its page does → a sentence when it couldn't, else ''.
   async use(id, a, v) {
     const { ctx } = this, d = this.list().find((x) => x.id === id && x.connected);
-    if (!d) return 'It isn’t connected';
+    if (!d) return 'Thiết bị chưa kết nối';
     if (a === 'quick') { if (d.phone) await ctx.phone.toggles.set(String(v.id), v.on === true, id); else await ctx.control.devices.do(id, String(v.id), v.on === true); }
     else if (a === 'ringer') await ctx.phone.toggles.set('ringer', String(v), id);
     else if (a === 'ring') { if (d.phone) await ctx.phone.ring(v !== false, id); else await ctx.control.devices.do(id, v === false ? 'ringStop' : 'ring'); }
     else if (a === 'lock') { if (d.phone) await ctx.phone.lock(id); else await ctx.control.devices.do(id, 'lock'); }
     else if (a === 'sleep') await ctx.control.devices.do(id, 'sleep');
     else if (a === 'share') { if (v === 'off') await ctx.control.share.stop(id); else await ctx.control.share.start({ mode: v === 'extend' ? 'extend' : 'mirror', device: id }); }
-    else if (a === 'control') { if (await ctx.control.kvm.to(id) === false) return 'The keyboard and mouse can’t go there now'; }
-    else if (a === 'sharing') { const x = SHARING.includes(v.path) && await ctx.control.set(v.path, v.on === true); if (x && x.ok === false) return x.why || 'TwinDesk didn’t take it'; }
+    else if (a === 'control') { if (await ctx.control.kvm.to(id) === false) return 'Hiện không thể dùng bàn phím và chuột trên thiết bị này'; }
+    else if (a === 'sharing') { const x = SHARING.includes(v.path) && await ctx.control.set(v.path, v.on === true); if (x && x.ok === false) return x.why || 'TwinDesk không chấp nhận thao tác'; }
     else if (a === 'disconnect') await ctx.control.disconnect(id);
     return '';
   }

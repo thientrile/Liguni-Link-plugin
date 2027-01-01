@@ -1,8 +1,8 @@
 {
   "id": "shared-notepad",
-  "name": "Shared notepad",
-  "version": "2.6.0",
-  "description": "Notes shared by your computers, with pictures and files. Type on one, read it on the others. Saves as you type, and works while they are away.",
+  "name": "Sổ ghi chú dùng chung",
+  "version": "2.6.1",
+  "description": "Chia sẻ ghi chú kèm ảnh và tệp giữa các máy tính. Ghi trên một máy, đọc trên các máy khác. Tự động lưu khi nhập, kể cả khi các máy khác ngoại tuyến.",
   "author": "icariantk",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/shared-notepad",
@@ -24,8 +24,8 @@
     "open"
   ],
   "phone": {
-    "title": "Shared notepad",
-    "desc": "Your computers’ notes",
+    "title": "Sổ ghi chú dùng chung",
+    "desc": "Ghi chú từ các máy tính của bạn",
     "html": "ui/index.html",
     "uses": [
       "clipboard",
@@ -37,8 +37,8 @@
     "pages": [
       {
         "id": "main",
-        "title": "Shared notepad",
-        "desc": "Notes shared by your computers",
+        "title": "Sổ ghi chú dùng chung",
+        "desc": "Ghi chú dùng chung giữa các máy tính",
         "icon": {
           "line": "M20 9h24a5 5 0 0 1 5 5v36a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V14a5 5 0 0 1 5-5zM24 22h16M24 32h16M24 42h9"
         },

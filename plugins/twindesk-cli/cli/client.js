@@ -24,7 +24,7 @@ function open(dir) {
     const s = net.connect(l.address);
     const mine = W.nonce(), waits = new Map();
     let known = false, seq = 0, heard = null, left = null, over = false;
-    const timer = setTimeout(() => fail(new Error('TwinDesk doesn’t answer')), HELLO_MS);
+    const timer = setTimeout(() => fail(Object.assign(new Error('TwinDesk doesn’t answer'), { vi: 'TwinDesk không phản hồi' })), HELLO_MS);
     const fail = (e) => {
       if (over) return;
       over = true;
@@ -36,15 +36,15 @@ function open(dir) {
       if (left) left();
     };
     s.on('error', fail);
-    s.on('close', () => fail(Object.assign(new Error('TwinDesk went away'), { gone: true })));
+    s.on('close', () => fail(Object.assign(new Error('TwinDesk went away'), { vi: 'Đã mất kết nối với TwinDesk', gone: true })));
     s.on('connect', () => W.say(s, { hello: 1, n: mine }));
-    const ask = (m) => new Promise((ok, no) => { if (over) return no(Object.assign(new Error('TwinDesk went away'), { gone: true })); const q = ++seq; waits.set(q, { resolve: ok, reject: no }); W.say(s, { q, ...m }); });
+    const ask = (m) => new Promise((ok, no) => { if (over) return no(Object.assign(new Error('TwinDesk went away'), { vi: 'Đã mất kết nối với TwinDesk', gone: true })); const q = ++seq; waits.set(q, { resolve: ok, reject: no }); W.say(s, { q, ...m }); });
     W.lines(s, {
-      limit: () => (known ? 16 * W.MAX_LINE : W.MAX_HELLO), bad: () => fail(new Error('TwinDesk’s answer makes no sense')),
+      limit: () => (known ? 16 * W.MAX_LINE : W.MAX_HELLO), bad: () => fail(Object.assign(new Error('TwinDesk’s answer makes no sense'), { vi: 'Phản hồi từ TwinDesk không hợp lệ' })),
       on: (m) => {
         if (!known) {
           // Something else that took the name doesn't know the key: nothing is asked of it.
-          if (!W.isNonce(m.n) || !W.same(m.proof, W.proof(l.key, 'app', mine, m.n))) return fail(new Error('That isn’t TwinDesk answering'));
+          if (!W.isNonce(m.n) || !W.same(m.proof, W.proof(l.key, 'app', mine, m.n))) return fail(Object.assign(new Error('That isn’t TwinDesk answering'), { vi: 'Phản hồi không phải từ TwinDesk' }));
           known = true;
           clearTimeout(timer);
           W.say(s, { proof: W.proof(l.key, 'command', mine, m.n) });

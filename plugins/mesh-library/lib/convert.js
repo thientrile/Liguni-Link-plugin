@@ -24,9 +24,9 @@ class Convert {
   }
   async open(file, o) {
     const { ffmpeg, ffprobe } = await V.tools();
-    if (!ffmpeg || !ffprobe) throw new Error('This film has to be converted to play, and the computer that has it doesn’t have ffmpeg.');
+    if (!ffmpeg || !ffprobe) throw new Error('Video cần được chuyển đổi để phát nhưng máy tính chứa tệp chưa có ffmpeg.');
     const d = await V.details(file);
-    if (!d.video) throw new Error('There is no picture in this file.');
+    if (!d.video) throw new Error('Tệp này không có hình ảnh.');
     const audio = Math.min(Math.max(0, o.audio | 0), Math.max(0, d.audio.length - 1)), sound = d.audio[audio];
     let at = Math.max(0, Math.min(Number(o.at) || 0, Math.max(0, d.l - 1)));
     const v = d.video, tag = V.picture(v, o.can || {}), copy = !!tag && !o.again && !o.small;
@@ -58,7 +58,7 @@ class Convert {
     if (!x.n && !x.end && patient) { await new Promise((r) => { const t = setTimeout(r, patient); x.wake = () => { clearTimeout(t); r(); }; }); if (!this.all.has(s)) throw new Error('over'); if (!x.n && !x.end) return []; }
     while (!x.n && !x.end) await new Promise((r) => { const t = setTimeout(r, 20000); x.wake = () => { clearTimeout(t); r(); }; }).then(() => { if (!this.all.has(s)) throw new Error('over'); });
     x.used = Date.now();
-    if (!x.n) { this.all.delete(s); if (!x.any) throw new Error(`This film couldn’t be converted: ${x.bad.split('\n')[0].slice(0, 160) || 'nothing came out'}`); return null; }
+    if (!x.n) { this.all.delete(s); if (!x.any) throw new Error(`Không chuyển đổi được video: ${x.bad.split('\n')[0].slice(0, 160) || 'không có dữ liệu đầu ra'}`); return null; }
     x.any = true;
     let b = x.q.length === 1 ? x.q[0] : Buffer.concat(x.q);
     x.q = []; x.n = 0;

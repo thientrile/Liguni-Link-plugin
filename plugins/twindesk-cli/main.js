@@ -41,7 +41,7 @@ exports.activate = (ctx) => {
     if (server) return;
     leave();
     const s = server = require('./server.js').serve(ctx, dir);
-    s.ready.catch((e) => { ctx.log(`the pipe didn’t open: ${e.message}`); if (server === s) server = null; trouble = 'The command can’t reach TwinDesk while it runs. Switch the plugin off and on.'; ctx.ui.refresh(); });
+    s.ready.catch((e) => { ctx.log(`the pipe didn’t open: ${e.message}`); if (server === s) server = null; trouble = 'Lệnh không kết nối được với TwinDesk. Hãy tắt rồi bật lại plugin.'; ctx.ui.refresh(); });
   }
   const quiet = () => { if (server) server.stop(); server = null; };
 
@@ -51,17 +51,17 @@ exports.activate = (ctx) => {
   // Its page in the sidebar.
   ctx.ui.page('cli', () => {
     const on = install.on, win = system === 'win';
-    const where = win ? 'your PATH' : '~/.local/bin';
-    if (win && !ctx.can('exec')) return [{ title: 'Command', rows: [{ label: 'The twindesk command', hint: 'Allow Programs for this plugin first: it needs PowerShell to change your PATH' }] }];
+    const where = win ? 'PATH của bạn' : '~/.local/bin';
+    if (win && !ctx.can('exec')) return [{ title: 'Lệnh', rows: [{ label: 'Lệnh twindesk', hint: 'Hãy cấp quyền chạy chương trình cho plugin để PowerShell có thể cập nhật PATH.' }] }];
     return [{
-      title: 'Command',
+      title: 'Lệnh',
       note: trouble ? { kind: 'bad', text: trouble } : null,
       rows: [
-        { label: 'The twindesk command', hint: on ? 'Open a new terminal and type twindesk help' : `Adds it to ${where}, for you only`, ...(on ? { value: 'Added', kind: 'good' } : {}),
-          buttons: [on ? { label: 'Remove', op: 'remove', confirm: `Take the twindesk command out of ${where}?` }
-            : { label: win ? 'Add to PATH' : 'Add', op: 'add', primary: true, confirm: win ? `Add the twindesk command to your PATH? Only yours changes, and Remove takes it out again.` : 'Put the twindesk command in ~/.local/bin? Remove takes it out again.' }] },
-        ...(on && !win ? [{ label: 'If your terminal doesn’t find it', hint: 'Add this line to your shell’s profile: export PATH="$HOME/.local/bin:$PATH"' }] : []),
-        ...(on ? [{ label: 'Before you uninstall this plugin', hint: 'Press Remove first' }] : []),
+        { label: 'Lệnh twindesk', hint: on ? 'Mở cửa sổ dòng lệnh mới rồi nhập twindesk help' : `Thêm lệnh vào ${where} cho riêng tài khoản này`, ...(on ? { value: 'Đã thêm', kind: 'good' } : {}),
+          buttons: [on ? { label: 'Gỡ', op: 'remove', confirm: `Gỡ lệnh twindesk khỏi ${where}?` }
+            : { label: win ? 'Thêm vào PATH' : 'Thêm', op: 'add', primary: true, confirm: win ? `Thêm lệnh twindesk vào PATH của bạn? Thay đổi chỉ áp dụng cho tài khoản này. Bạn có thể bấm Gỡ để xóa lệnh.` : 'Thêm lệnh twindesk vào ~/.local/bin? Bạn có thể bấm Gỡ để xóa lệnh.' }] },
+        ...(on && !win ? [{ label: 'Nếu cửa sổ dòng lệnh không tìm thấy lệnh', hint: 'Thêm dòng này vào tệp cấu hình shell: export PATH="$HOME/.local/bin:$PATH"' }] : []),
+        ...(on ? [{ label: 'Trước khi gỡ cài đặt plugin', hint: 'Hãy bấm Gỡ trước' }] : []),
       ],
     }];
   });

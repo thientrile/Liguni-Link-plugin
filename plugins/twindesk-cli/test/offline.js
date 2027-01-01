@@ -47,7 +47,7 @@ function pretend(p) {
 
     const r = await cli(p, ['mouse', 'speed', '1.75']);
     assert.deepStrictEqual([r.code, r.out], [0, 'kvm.speed = 1.75\n']);
-    assert.match(r.err, /applies when it starts/);
+    assert.match(r.err, /có hiệu lực khi ứng dụng khởi động/);
     const now = p.get('settings.json');
     assert.strictEqual(now.kvm.speed, 1.75);
     assert.strictEqual(now.deckObs.pass, TOKEN, 'what isn’t the command’s stays');
@@ -81,7 +81,7 @@ function pretend(p) {
     for (const x of [['kvm', 'home'], ['mouse', 'lock', 'on'], ['clipboard', 'get'], ['connect', 'Work'], ['send', __filename], ['watch'], ['actions', 'list'], ['plugins', 'list'], ['share', 'list']]) {
       const n = await cli(p, x);
       assert.deepStrictEqual([n.code, n.out], [3, ''], x.join(' '));
-      assert.match(n.err, /needs TwinDesk running.*--hidden/);
+      assert.match(n.err, /Cần TwinDesk đang chạy.*--hidden/);
     }
     assert.ok((await js(p, 'monitors')).length === 1);
 
@@ -99,7 +99,7 @@ function pretend(p) {
     const seen = JSON.parse(require('child_process').execFileSync(process.execPath, ['-e', load, T.APP, m.user], { encoding: 'utf8' }));
     assert.deepStrictEqual(seen.cells, got.layout.cells);
     // On the map: Work's monitor is 1000 by 800, ours 1920 by 1080.
-    assert.match((await cli(m, ['layout', 'set', 'Work', 'right', '--offset', '100'])).err, /in the way/, 'Box is there');
+    assert.match((await cli(m, ['layout', 'set', 'Work', 'right', '--offset', '100'])).err, /vướng thiết bị khác/, 'Box is there');
     await ok(m, 'layout', 'set', 'Box', 'above');
     const map = await js(m, 'layout', 'set', 'Work', 'right', '--offset', '100');
     const mon = (id) => map.monitors.find((k) => k.device === id);
@@ -114,7 +114,7 @@ function pretend(p) {
   for (const [file, text] of [['settings.json', '{"kvm": {'], ['settings.json', ''], ['multi.json', 'x']]) {
     const p = make('win', false);
     p.put(file, text);
-    for (const x of [['mouse', 'speed', '2'], ['settings', 'list']]) { const r = await cli(p, x); assert.strictEqual(r.code, 4, r.err); assert.match(r.err, new RegExp(`${file} is damaged. Nothing was changed`)); }
+    for (const x of [['mouse', 'speed', '2'], ['settings', 'list']]) { const r = await cli(p, x); assert.strictEqual(r.code, 4, r.err); assert.match(r.err, new RegExp(`${file} bị hỏng. Các tệp được giữ nguyên`)); }
     assert.strictEqual(fs.readFileSync(path.join(p.user, file), 'utf8'), text);
     assert.strictEqual((await cli(p, ['doctor'])).code, 1);
   }
@@ -152,7 +152,7 @@ function pretend(p) {
     const gone = await pretend(p);
     const r = await cli(p, ['mouse', 'speed', '2']);
     assert.strictEqual(r.code, 3, r.err);
-    assert.match(r.err, /running but doesn’t answer/);
+    assert.match(r.err, /đang chạy nhưng chưa phản hồi/);
     assert.deepStrictEqual(p.get('settings.json'), before);
     await gone();
     assert.strictEqual(require('../cli/offline.js').running(p.user), false);
@@ -172,7 +172,7 @@ function pretend(p) {
   { // switched off in TwinDesk: the command is too
     const p = make('win', false);
     p.put('plugins.json', { installed: { 'twindesk-cli': { on: false } } });
-    assert.match((await cli(p, ['status'])).err, /switched off/);
+    assert.match((await cli(p, ['status'])).err, /đang tắt/);
   }
   { // share start and start: what TwinDesk is started with (a small program stands in for it)
     const p = make('win', false), out = path.join(p.user, 'started.json'), fake = path.join(p.user, 'fake.js');

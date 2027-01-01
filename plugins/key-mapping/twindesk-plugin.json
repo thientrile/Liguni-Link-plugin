@@ -1,8 +1,8 @@
 {
   "id": "key-mapping",
-  "name": "Key mapping",
-  "version": "1.0.0",
-  "description": "Play phone games with a keyboard, mouse or controller. Place controls on the phone’s screen and save a layout for each game. Input is read only in your phone’s windows.",
+  "name": "Gán phím",
+  "version": "1.0.1",
+  "description": "Chơi game điện thoại bằng bàn phím, chuột hoặc tay cầm. Đặt các nút điều khiển trên màn hình điện thoại và lưu bố cục cho từng trò chơi. Chỉ đọc thao tác nhập trong cửa sổ điện thoại.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/key-mapping",
@@ -11,15 +11,15 @@
   "main": "main.js",
   "needs": ["phonewindow"],
   "wants": ["files", "open"],
-  "contributes": { "cards": [{ "id": "keys", "page": "camera", "tab": "controller", "title": "Key mapping" }] },
+  "contributes": { "cards": [{ "id": "keys", "page": "camera", "tab": "controller", "title": "Gán phím" }] },
   "settings": [
-    { "key": "on", "type": "bool", "label": "Key mapping in phone windows", "hint": "A button in each phone window opens the editor", "default": true },
-    { "key": "typeKey", "type": "text", "label": "Key to switch between playing and typing", "default": "Backquote", "max": 40 },
-    { "key": "overlay", "type": "bool", "label": "Show the keys on the picture", "default": true },
-    { "key": "opacity", "type": "number", "label": "How strongly the keys show (percent)", "default": 60, "min": 10, "max": 100 },
-    { "key": "sens", "type": "number", "label": "Mouse sensitivity (percent)", "default": 100, "min": 10, "max": 400 },
-    { "key": "invertY", "type": "bool", "label": "Turn up and down round when looking", "default": false },
-    { "key": "padSens", "type": "number", "label": "Controller stick sensitivity (percent)", "default": 100, "min": 10, "max": 400 },
-    { "key": "dead", "type": "number", "label": "Controller stick dead zone (percent)", "default": 15, "min": 0, "max": 60 }
+    { "key": "on", "type": "bool", "label": "Gán phím trong cửa sổ điện thoại", "hint": "Mỗi cửa sổ điện thoại có một nút mở trình chỉnh sửa", "default": true },
+    { "key": "typeKey", "type": "text", "label": "Phím chuyển giữa chế độ chơi và nhập văn bản", "default": "Backquote", "max": 40 },
+    { "key": "overlay", "type": "bool", "label": "Hiện phím trên hình ảnh điện thoại", "default": true },
+    { "key": "opacity", "type": "number", "label": "Độ đậm của phím (phần trăm)", "default": 60, "min": 10, "max": 100 },
+    { "key": "sens", "type": "number", "label": "Độ nhạy chuột (phần trăm)", "default": 100, "min": 10, "max": 400 },
+    { "key": "invertY", "type": "bool", "label": "Đảo chiều nhìn lên và xuống", "default": false },
+    { "key": "padSens", "type": "number", "label": "Độ nhạy cần điều khiển (phần trăm)", "default": 100, "min": 10, "max": 400 },
+    { "key": "dead", "type": "number", "label": "Vùng chết của cần điều khiển (phần trăm)", "default": 15, "min": 0, "max": 60 }
   ]
 }

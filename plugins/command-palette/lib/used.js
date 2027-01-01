@@ -53,7 +53,7 @@ class Used {
   pin(key, on) {
     if (!key) return;
     this.pins = this.pins.filter((k) => k !== key);
-    if (on) { if (this.pins.length >= MAX_PINS) throw new Error(`Up to ${MAX_PINS} can be pinned`); this.pins.push(key); }
+    if (on) { if (this.pins.length >= MAX_PINS) throw new Error(`Có thể ghim tối đa ${MAX_PINS} mục`); this.pins.push(key); }
     this.save();
   }
 

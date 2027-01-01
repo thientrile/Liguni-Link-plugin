@@ -1,12 +1,11 @@
-# Classic Simple
+# Đơn giản cổ điển
 
-TwinDesk's flat look before the redesign: plain cards, coloured tiles and no gradient, in light and dark.
+Giao diện phẳng của TwinDesk trước khi thiết kế lại, với các thẻ đơn giản và ô màu trên nền đồng màu. Có chế độ sáng và tối.
 
-Install it, then press **Use** here, or pick it in **General › Appearance › Style**. Accent colour works as it always did.
-Aether and Simple stay in Style, and nothing restarts.
+Sau khi cài, bấm **Sử dụng** hoặc chọn giao diện trong **Chung › Giao diện › Kiểu**. Bạn vẫn có thể đổi màu nhấn và chọn Aether hoặc Đơn giản mà không cần khởi động lại.
 
-It needs TwinDesk 3.5.0. Before that, this look is called Simple.
+Yêu cầu TwinDesk 3.5.0. Trên các bản trước đó, giao diện này mang tên Đơn giản.
 
-![Classic Simple, dark](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/dark.png)
+![Đơn giản cổ điển ở chế độ tối](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/dark.png)
 
-![Classic Simple, light](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/light.png)
+![Đơn giản cổ điển ở chế độ sáng](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/classic-simple/light.png)

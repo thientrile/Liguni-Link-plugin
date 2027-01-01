@@ -18,28 +18,28 @@
   function draw(fresh) {
     const q = $('queue'), r = got, old = q.querySelector('.rows'), top = old ? old.scrollTop : 0, f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.at : undefined, had = q.contains(document.activeElement);
     const all = r.start === 0 && r.ids.length === r.total, end = r.start + r.ids.length === r.total, left = r.rows.slice(Math.max(0, r.i - r.start)).reduce((n, x) => n + (x.l || 0), 0) - Math.max(0, ML.posNow());
-    const words = r.total ? [many(r.total, 'song'), end && left > 0 ? `${long(left)} left` : ''].filter(Boolean).join(' · ') : 'Empty';
+    const words = r.total ? [many(r.total, 'bài hát'), end && left > 0 ? `${long(left)} còn lại` : ''].filter(Boolean).join(' · ') : 'Trống';
     const can = !(p() && p().phone);
     const line = (x, k) => {
       const at = r.start + k, now = at === r.i, before = at < r.i;
-      const e = el('div', { cls: `q${now ? ' now' : before ? ' was' : ''}`, tabIndex: 0, role: 'listitem', 'data-at': String(at), draggable: can, title: can ? 'Drag to move. Double-click to play' : 'Double-click to play', ondblclick: () => ctl({ do: 'go', to: at }), oncontextmenu: (ev) => { ev.preventDefault(); more(ev, x, at); },
+      const e = el('div', { cls: `q${now ? ' now' : before ? ' was' : ''}`, tabIndex: 0, role: 'listitem', 'data-at': String(at), draggable: can, title: can ? 'Kéo để đổi vị trí. Bấm đúp để phát.' : 'Bấm đúp để phát', ondblclick: () => ctl({ do: 'go', to: at }), oncontextmenu: (ev) => { ev.preventDefault(); more(ev, x, at); },
         ondragstart: (ev) => { ev.stopPropagation(); ML.carry(ev, { ids: async () => [x.i], n: 1, title: x.t, from: at, id: x.i, dev: r.dev }); e.classList.add('lifted'); },
         onkeydown: (ev) => { if (ev.target !== e) return; if (ev.key === 'Enter') ctl({ do: 'go', to: at }); else if (ev.key === 'Delete' && !now) take(at, x.i); else if (/^Arrow(Up|Down)$/.test(ev.key)) { ev.preventDefault(); const d = ev.key === 'ArrowUp' ? -1 : 1; if (ev.altKey && can) { if (at + d >= 0 && at + d < r.total) shift(at, x.i, at + d); } else { const n = q.querySelector(`[data-at="${at + d}"]`); if (n) n.focus(); } } else return; ev.stopPropagation(); } },
-      el('div', { cls: 'pic' }, art(x.c && x.on ? x.i : '', x.v ? I.film : I.note), now ? el('span', { cls: `eq${p().playing ? '' : ' still'}` }, el('i'), el('i'), el('i')) : el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Play ${x.t}`, title: 'Play', onclick: () => ctl({ do: 'go', to: at }) }, svg(I.play, 'ico fill'))),
+      el('div', { cls: 'pic' }, art(x.c && x.on ? x.i : '', x.v ? I.film : I.note), now ? el('span', { cls: `eq${p().playing ? '' : ' still'}` }, el('i'), el('i'), el('i')) : el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Phát ${x.t}`, title: 'Phát', onclick: () => ctl({ do: 'go', to: at }) }, svg(I.play, 'ico fill'))),
       el('div', { cls: 'w' }, el('div', { cls: 'one t', text: x.t }), el('div', { cls: 'one small muted', text: x.a || '' })),
-      el('span', { cls: 'len', text: x.l ? time(x.l) : '' }), el('span', { cls: 'acts' }, icon(I.dots, 'More', (ev) => more(ev.currentTarget, x, at)), now ? null : icon(I.x, 'Take out', () => take(at, x.i))));
+      el('span', { cls: 'len', text: x.l ? time(x.l) : '' }), el('span', { cls: 'acts' }, icon(I.dots, 'Thêm', (ev) => more(ev.currentTarget, x, at)), now ? null : icon(I.x, 'Bỏ khỏi hàng đợi', () => take(at, x.i))));
       return e;
     };
     const lines = r.rows.map(line), i = r.i - r.start;
     const parts = r.total ? [
-      r.start > 0 ? el('button', { cls: 'more', type: 'button', text: `${many(r.start, 'song')} before`, onclick: () => { from = Math.max(0, r.start - 100); pages = Math.ceil((r.i - from + 100) / 100); queue(true); } }) : null,
-      ...(i >= 0 ? [...lines.slice(0, i), el('h4', { text: p().playing ? 'Now playing' : 'Ready to play' }), lines[i], i + 1 < lines.length ? el('h4', { text: 'Next' }) : null, ...lines.slice(i + 1)] : lines),
-      r.start + r.ids.length < r.total ? el('button', { cls: 'more', type: 'button', text: `Show more (${(r.total - r.start - r.ids.length).toLocaleString()})`, onclick: () => { if (from < 0) from = r.start; pages++; queue(true); } }) : el('p', { cls: 'hint', text: can ? 'Drag songs here to add them.' : '' }),
-    ] : [el('div', { cls: 'none' }, svg(I.enqueue), el('b', { text: 'Nothing in the queue' }), el('p', { cls: 'muted', text: 'Drag songs, albums or playlists here, or press the queue button beside a song.' }))];
-    const list = el('div', { cls: 'rows', role: 'list', 'aria-label': 'Queue' }, ...parts);
-    q.replaceChildren(el('header', {}, el('div', { cls: 'w' }, el('h3', { text: 'Queue' }), el('div', { cls: 'small muted one', text: `${words}${r.dev !== ML.S.me ? ` · ${ML.nameOf(r.dev)}` : ''}` })),
-      r.total ? icon(I.plus, 'Save as a playlist', async () => { const a = await TwinDesk.call('queueIds', { dev: r.dev }); ML.newList([...new Set(a.ids || a)]); }) : null,
-      r.total > 1 ? el('button', { cls: 'btn slim', type: 'button', text: 'Clear', title: 'Take out all but the one that plays', onclick: () => ctl({ do: 'clear' }) }) : null, icon(I.x, 'Close the queue', () => show(false))), list);
+      r.start > 0 ? el('button', { cls: 'more', type: 'button', text: `${many(r.start, 'bài hát')} ở trước`, onclick: () => { from = Math.max(0, r.start - 100); pages = Math.ceil((r.i - from + 100) / 100); queue(true); } }) : null,
+      ...(i >= 0 ? [...lines.slice(0, i), el('h4', { text: p().playing ? 'Đang phát' : 'Sẵn sàng phát' }), lines[i], i + 1 < lines.length ? el('h4', { text: 'Tiếp theo' }) : null, ...lines.slice(i + 1)] : lines),
+      r.start + r.ids.length < r.total ? el('button', { cls: 'more', type: 'button', text: `Xem thêm (${(r.total - r.start - r.ids.length).toLocaleString()})`, onclick: () => { if (from < 0) from = r.start; pages++; queue(true); } }) : el('p', { cls: 'hint', text: can ? 'Kéo bài hát vào đây để thêm.' : '' }),
+    ] : [el('div', { cls: 'none' }, svg(I.enqueue), el('b', { text: 'Hàng đợi trống' }), el('p', { cls: 'muted', text: 'Kéo bài hát, album hoặc danh sách phát vào đây, hoặc bấm nút hàng đợi bên cạnh bài hát.' }))];
+    const list = el('div', { cls: 'rows', role: 'list', 'aria-label': 'Hàng đợi' }, ...parts);
+    q.replaceChildren(el('header', {}, el('div', { cls: 'w' }, el('h3', { text: 'Hàng đợi' }), el('div', { cls: 'small muted one', text: `${words}${r.dev !== ML.S.me ? ` · ${ML.nameOf(r.dev)}` : ''}` })),
+      r.total ? icon(I.plus, 'Lưu thành danh sách phát', async () => { const a = await TwinDesk.call('queueIds', { dev: r.dev }); ML.newList([...new Set(a.ids || a)]); }) : null,
+      r.total > 1 ? el('button', { cls: 'btn slim', type: 'button', text: 'Xóa', title: 'Chỉ giữ mục đang phát', onclick: () => ctl({ do: 'clear' }) }) : null, icon(I.x, 'Đóng hàng đợi', () => show(false))), list);
     list.scrollTop = fresh ? 0 : top;
     if (had) { const n = f !== undefined && list.querySelector(`[data-at="${f}"]`); if (n) n.focus({ preventScroll: true }); }
   }
@@ -47,7 +47,7 @@
   async function shift(at, id, to) { if (to === at) return; await ctl({ do: 'shift', at, id, to }); await queue(true); const n = $('queue').querySelector(`[data-at="${to}"]`); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); } }
   function more(where, x, at) {
     const r = got, now = at === r.i;
-    ML.menu(where, [now ? null : ['Play', () => ctl({ do: 'go', to: at })], now || p().phone ? null : ['Play next', () => shift(at, x.i, at < r.i ? r.i : r.i + 1)], ['Add to playlist…', () => ML.addTo([x.i])], x.gone ? null : [x.fv ? 'Not a favorite' : 'Add to favorites', () => ML.like([x.i], !x.fv)], '-', x.al ? ['Go to the album', () => ML.album(x)] : null, x.a ? ['Go to the artist', () => ML.artist(x)] : null, '-', now ? null : ['Take out', () => take(at, x.i), 1]]);
+    ML.menu(where, [now ? null : ['Phát', () => ctl({ do: 'go', to: at })], now || p().phone ? null : ['Phát tiếp theo', () => shift(at, x.i, at < r.i ? r.i : r.i + 1)], ['Thêm vào danh sách phát…', () => ML.addTo([x.i])], x.gone ? null : [x.fv ? 'Bỏ yêu thích' : 'Thêm vào mục yêu thích', () => ML.like([x.i], !x.fv)], '-', x.al ? ['Đến album', () => ML.album(x)] : null, x.a ? ['Đến nghệ sĩ', () => ML.artist(x)] : null, '-', now ? null : ['Bỏ khỏi hàng đợi', () => take(at, x.i), 1]]);
   }
 
   // ---- dropping: a line shows where it would go ----
@@ -66,7 +66,7 @@
   q.addEventListener('drop', (e) => {
     const d = ML.drag; if (!d) return; e.preventDefault(); const at = place(e.clientY), r = got; line(-1); q.classList.remove('over');
     if (d.from !== undefined) { if (r && r.dev === d.dev) run(shift(d.from, d.id, at > d.from ? at - 1 : at)); return; }
-    run((async () => { const ids = await d.ids(); if (ids.length) { await ctl({ do: 'add', ids, at: Math.max(at, r && r.total ? r.i + 1 : 0) }); lent = false; ML.keep('queue', '1'); await queue(true); toast(`${many(ids.length, 'song')} added to the queue.`); } })());
+    run((async () => { const ids = await d.ids(); if (ids.length) { await ctl({ do: 'add', ids, at: Math.max(at, r && r.total ? r.i + 1 : 0) }); lent = false; ML.keep('queue', '1'); await queue(true); toast(`${many(ids.length, 'bài hát')} đã được thêm vào hàng đợi.`); } })());
   });
   ML.carrying = (on) => {
     if (on) { if (q.hidden) { lent = true; show(true, true); } return; }
@@ -78,9 +78,9 @@
   Object.assign(ML, { queue, showQueue: show, queueFrom: () => { from = -1; pages = 1; } });
   // Songs added from anywhere: said, with the way to see them.
   ML.enqueue = async (ids, next) => {
-    if (!ids.length) return toast('Nothing that can be added.', true);
+    if (!ids.length) return toast('Không có mục nào để thêm.', true);
     const r = await ctl({ do: 'add', ids, next: !!next }); if (r === undefined) return null;
     const b = $('queueBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
-    return toast(`${ids.length > 1 ? many(ids.length, 'song') : 'The song'} ${next ? (ids.length > 1 ? 'play next.' : 'plays next.') : ids.length > 1 ? 'are at the end of the queue.' : 'is at the end of the queue.'}`, false, q.hidden ? ['Show the queue', () => show(true)] : null);
+    return toast(`${many(ids.length, 'bài hát')} ${next ? 'sẽ phát tiếp theo.' : 'đã vào cuối hàng đợi.'}`, false, q.hidden ? ['Mở hàng đợi', () => show(true)] : null);
   };
 })();

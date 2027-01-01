@@ -1,8 +1,8 @@
 {
   "id": "neko",
   "name": "Neko",
-  "version": "1.7.1",
-  "description": "A little pixel cat that chases your pointer, and follows it from one computer’s screen to the next. Each computer runs a small window to draw it: PowerShell on Windows, osascript on the Mac, python3 with GTK 3 on Linux.",
+  "version": "1.7.2",
+  "description": "Một chú mèo pixel đuổi theo con trỏ của bạn qua màn hình của nhiều máy tính. Mỗi máy vẽ mèo trong một cửa sổ nhỏ bằng PowerShell trên Windows, osascript trên macOS hoặc python3 với GTK 3 trên Linux.",
   "author": "icariantk",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/neko",
@@ -21,38 +21,38 @@
     "exec"
   ],
   "contributes": {
-    "pages": [{ "id": "main", "title": "Neko", "desc": "A cat that chases your pointer across your computers.", "icon": {"fill": "M14 11h3v3h-3zM44 11h3v3h-3zM11 14h3v3h-3zM17 14h3v3h-3zM41 14h3v3h-3zM47 14h3v3h-3zM11 17h3v3h-3zM20 17h3v3h-3zM38 17h3v3h-3zM47 17h3v3h-3zM11 20h3v3h-3zM23 20h15v3h-15zM47 20h3v3h-3zM11 23h3v3h-3zM47 23h3v3h-3zM8 26h3v3h-3zM20 26h3v3h-3zM38 26h3v3h-3zM50 26h3v3h-3zM8 29h3v3h-3zM20 29h3v3h-3zM38 29h3v3h-3zM50 29h3v3h-3zM8 32h3v3h-3zM50 32h3v3h-3zM11 35h3v3h-3zM26 35h3v3h-3zM32 35h3v3h-3zM47 35h3v3h-3zM14 38h6v3h-6zM41 38h6v3h-6zM14 41h3v3h-3zM44 41h3v3h-3zM11 44h3v3h-3zM23 44h3v3h-3zM35 44h3v3h-3zM47 44h3v3h-3zM11 47h3v3h-3zM23 47h3v3h-3zM35 47h3v3h-3zM47 47h9v3h-9zM11 50h3v3h-3zM23 50h3v3h-3zM35 50h3v3h-3zM53 50h3v3h-3zM14 53h39v3h-39z"}, "color": "#ff6f9c" }]
+    "pages": [{ "id": "main", "title": "Neko", "desc": "Chú mèo đuổi theo con trỏ qua các máy tính của bạn.", "icon": {"fill": "M14 11h3v3h-3zM44 11h3v3h-3zM11 14h3v3h-3zM17 14h3v3h-3zM41 14h3v3h-3zM47 14h3v3h-3zM11 17h3v3h-3zM20 17h3v3h-3zM38 17h3v3h-3zM47 17h3v3h-3zM11 20h3v3h-3zM23 20h15v3h-15zM47 20h3v3h-3zM11 23h3v3h-3zM47 23h3v3h-3zM8 26h3v3h-3zM20 26h3v3h-3zM38 26h3v3h-3zM50 26h3v3h-3zM8 29h3v3h-3zM20 29h3v3h-3zM38 29h3v3h-3zM50 29h3v3h-3zM8 32h3v3h-3zM50 32h3v3h-3zM11 35h3v3h-3zM26 35h3v3h-3zM32 35h3v3h-3zM47 35h3v3h-3zM14 38h6v3h-6zM41 38h6v3h-6zM14 41h3v3h-3zM44 41h3v3h-3zM11 44h3v3h-3zM23 44h3v3h-3zM35 44h3v3h-3zM47 44h3v3h-3zM11 47h3v3h-3zM23 47h3v3h-3zM35 47h3v3h-3zM47 47h9v3h-9zM11 50h3v3h-3zM23 50h3v3h-3zM35 50h3v3h-3zM53 50h3v3h-3zM14 53h39v3h-39z"}, "color": "#ff6f9c" }]
   },
   "settings": [
     {
       "key": "scale",
       "type": "choice",
-      "label": "Size",
+      "label": "Kích thước",
       "default": "1.5",
       "options": [
         {
           "value": "1",
-          "label": "Small"
+          "label": "Nhỏ"
         },
         {
           "value": "1.5",
-          "label": "Normal"
+          "label": "Vừa"
         },
         {
           "value": "2",
-          "label": "Big"
+          "label": "Lớn"
         },
         {
           "value": "3",
-          "label": "Huge"
+          "label": "Rất lớn"
         }
       ]
     },
     {
       "key": "speed",
       "type": "number",
-      "label": "Speed",
-      "hint": "How fast it runs, 4 to 30: the same on every computer",
+      "label": "Tốc độ",
+      "hint": "Tốc độ chạy, từ 4 đến 30, dùng chung cho mọi máy tính",
       "default": 10,
       "min": 4,
       "max": 30
@@ -60,15 +60,15 @@
     {
       "key": "behind",
       "type": "bool",
-      "label": "Only on the desktop",
-      "hint": "The cat walks on your wallpaper, behind every window: a window over it hides it. On every computer.",
+      "label": "Chỉ hiện trên màn hình nền",
+      "hint": "Mèo đi trên hình nền và bị các cửa sổ che khuất. Áp dụng trên mọi máy tính.",
       "default": false
     },
     {
       "key": "sheet",
       "type": "text",
-      "label": "Your own sprite sheet",
-      "hint": "Optional, instead of the cat picked above: the full path of a PNG laid out like The Neko Archive's sheets or like oneko.gif (8 × 4 frames), or a GIF like oneko.gif.",
+      "label": "Ảnh khung hình tự chọn",
+      "hint": "Tùy chọn thay cho mẫu mèo đã chọn. Nhập đường dẫn đầy đủ của ảnh PNG bố trí như ảnh của The Neko Archive hoặc oneko.gif (8 × 4 khung hình), hoặc ảnh GIF có bố cục như oneko.gif.",
       "default": "",
       "max": 500
     }

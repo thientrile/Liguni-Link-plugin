@@ -199,8 +199,8 @@ class Boards {
   hasFile(id) { return FILE.test(id) && fs.existsSync(path.join(this.pics, id)); }
   file(id) { if (!FILE.test(id)) return null; try { return fs.readFileSync(path.join(this.pics, id)); } catch (_) { return null; } }
   addFile(buf) {
-    if (!buf.length || buf.length > MAX_FILE) throw new Error('This image is too large.');
-    if (!kind(buf)) throw new Error('This isn’t an image that can be added.');
+    if (!buf.length || buf.length > MAX_FILE) throw new Error('Ảnh quá lớn.');
+    if (!kind(buf)) throw new Error('Không thể thêm ảnh này.');
     const id = crypto.createHash('sha1').update(buf).digest('hex'), to = path.join(this.pics, id);
     if (!fs.existsSync(to)) { const tmp = `${to}.tmp`; fs.writeFileSync(tmp, buf); fs.renameSync(tmp, to); }
     return id;

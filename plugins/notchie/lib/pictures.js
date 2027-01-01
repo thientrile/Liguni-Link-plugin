@@ -34,7 +34,7 @@ const CLOCKS = {
   off: pill(60, bit(80, 0.72)),
   round: screen(`<circle cx="80" cy="50" r="15" fill="#000"/>${bit(80, 0.74)}`),
   time: pill(80, `${says(48, 53.500, '10:20')}${bit(104, 0.68)}`),
-  date: pill(124, `${says(26, 53.500, 'Fri, Dec 25  10:20')}${bit(126, 0.68)}`),
+  date: pill(124, `${says(26, 53.500, 'T6, 25/12  10:20')}${bit(126, 0.68)}`),
 };
 const ALIVE = {
   on: pill(92, `${cover(40, 43, 14)}<g transform="rotate(-9 80 50)">${bit(80, 0.72)}</g>${bars(104, 50)}<path d="M64 31q-5 3-6 8M96 31q5 3 6 8M66 70q14 6 28 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`),
@@ -66,9 +66,9 @@ function chip({ i = 'cover', a = '', b = '', plate = 'hover', r = 6, keys = fals
   const text = only ? '' : one ? `${word(tx, 54.500, a, 12.500)}${word(tx + 7 + a.length * 6.900, 54.500, b, 12.500, 0.6, 400)}` : `${word(tx, 47.500, a, 12.500)}${b ? word(tx, 63, b, 11.500, 0.6, 400) : ''}`;
   return svg(`<defs>${COVER}</defs><rect width="160" height="100" fill="#202024"/>${back2}${mark}${text}${keys ? KEYS3(x + 88, 45) : ''}`);
 }
-const SHOW = { auto: ['turns', 'Automatic', 'What fits'], device: ['phone', 'Pixel', '80%'], next: ['date', 'Lunch', 'In 12 min'], date: ['date', 'Friday', 'Dec 25'], time: ['clock', '10:20', 'Fri, Dec 25'], battery: ['bolt', '82%', 'Charging'], system: ['chip', 'CPU 18%', 'Memory 58%'], notif: ['bell', 'Ada', 'On my way'], shelf: ['shelf', '3 files', 'On the shelf'], lines: ['lines', 'Line 1', 'Line 2'], text: ['text', 'Your text', 'Second line'], turns: ['turns', 'In turn', 'One by one'] };
+const SHOW = { auto: ['turns', 'Tự động', 'Nội dung phù hợp'], device: ['phone', 'Pixel', '80%'], next: ['date', 'Ăn trưa', 'Sau 12 phút'], date: ['date', 'Thứ Sáu', '25 tháng 12'], time: ['clock', '10:20', 'T6, 25/12'], battery: ['bolt', '82%', 'Đang sạc'], system: ['chip', 'CPU 18%', 'Bộ nhớ 58%'], notif: ['bell', 'Ada', 'Đang trên đường'], shelf: ['shelf', '3 files', 'Trong khay tệp'], lines: ['lines', 'Dòng 1', 'Dòng 2'], text: ['text', 'Văn bản của bạn', 'Dòng thứ hai'], turns: ['turns', 'Luân phiên', 'Từng mục'] };
 const says3 = (v) => { const [i, a, b] = SHOW[v]; return chip({ i, a, b }); };
-const SONG3 = { a: 'Song', b: 'Artist' };
+const SONG3 = { a: 'Bài hát', b: 'Nghệ sĩ' };
 const CHIPS = {
   wLines: { two: chip(SONG3), one: chip({ ...SONG3, one: true }), icon: chip({ only: true }) },
   wIcon: { auto: chip(SONG3), notchie: chip({ ...SONG3, i: 'notchie' }), symbol: chip({ ...SONG3, i: 'phone' }), none: chip({ ...SONG3, i: '' }) },

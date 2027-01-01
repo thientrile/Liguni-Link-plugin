@@ -53,7 +53,7 @@ async function run() {
   const roles = await js("(() => { const q = document.getElementById('q'); const o = document.getElementById(q.getAttribute('aria-activedescendant')); return [q.getAttribute('role'), document.getElementById(q.getAttribute('aria-controls')).getAttribute('role'), o.getAttribute('role'), o.getAttribute('aria-selected')]; })()");
   assert.deepStrictEqual(roles, ['combobox', 'listbox', 'option', 'true']);
   await key('Tab');
-  assert.deepStrictEqual(await items(), ['Message', 'Call', 'Pin to the top']);
+  assert.deepStrictEqual(await items(), ['Nhắn tin', 'Gọi', 'Ghim lên đầu']);
   await shot('light-glass-more');
   await key('Enter');
   assert.deepStrictEqual(await items(), ['+49 151 2345 (Mobile)', '030 1234 (Work)']);
@@ -63,7 +63,7 @@ async function run() {
   await type('On my way <b>now</b>');
   await shot('light-glass-write');
   await key('Enter');
-  assert.strictEqual(await text('#ask-title'), 'Send to Zoë Müller, 030 1234?');
+  assert.strictEqual(await text('#ask-title'), 'Gửi tới Zoë Müller, số 030 1234?');
   assert.ok(await js("document.querySelectorAll('#ask-text b').length === 0"));
   await shot('light-glass-ask');
   await key('Enter');
@@ -124,9 +124,9 @@ async function run() {
   // Restart asks, with Cancel first: a second Enter doesn't restart.
   await open();
   await type('restart');
-  assert.strictEqual(await on(), 'Restart');
+  assert.strictEqual(await on(), 'Khởi động lại');
   await key('Enter');
-  assert.strictEqual(await text('#ask-title'), 'Restart this computer?');
+  assert.strictEqual(await text('#ask-title'), 'Khởi động lại máy tính này?');
   assert.strictEqual(await js('document.activeElement.id'), 'no');
   await shot('dark-glass-restart');
   await tick(500);
@@ -143,7 +143,7 @@ async function run() {
   await shot('dark-simple-find');
   await js("document.getElementById('q').select()");
   await type('@zoe');
-  assert.match(await text('#empty'), /Nothing found\nContacts: Calls is off in TwinDesk/);
+  assert.match(await text('#empty'), /Không tìm thấy kết quả\nDanh bạ: Calls is off in TwinDesk/);
   await shot('dark-simple-off');
   nativeTheme.themeSource = 'light';
   await js("document.getElementById('q').select()");
@@ -152,7 +152,7 @@ async function run() {
   await key('Enter');
   await type('900');
   await key('Enter');
-  assert.strictEqual(await text('#note'), 'A number from 0 to 100');
+  assert.strictEqual(await text('#note'), 'Nhập số từ 0 đến 100');
   await shot('light-simple-number');
   await key('Escape');
   await key('Escape');

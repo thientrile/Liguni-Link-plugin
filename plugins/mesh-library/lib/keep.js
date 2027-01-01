@@ -117,7 +117,7 @@ class Keep {
           this._done(id);
         } catch (e) {
           if (this.off) break;
-          if (this.full) { this.full = false; this.note = 'The downloads reached their limit. Raise it, or take some off.'; this.queue = []; } else if (e.message !== 'cancelled') { this.failed.set(id, Date.now()); this.ctx.log(`Couldn't bring a song: ${e.message}`); }
+          if (this.full) { this.full = false; this.note = 'Đã chạm giới hạn tải xuống. Hãy tăng giới hạn hoặc xóa bớt bản tải xuống.'; this.queue = []; } else if (e.message !== 'cancelled') { this.failed.set(id, Date.now()); this.ctx.log(`Couldn't bring a song: ${e.message}`); }
         } finally { this.now = null; }
         this.changed();
       }

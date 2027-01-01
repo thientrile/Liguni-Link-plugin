@@ -29,7 +29,7 @@ const PREFS = { ahead: 5, limit: 20, aud: '', sub: '' }; // aud, sub: the langua
 const CALLS = new Set(['look', 'addFolder', 'changeFolder', 'removeFolder', 'skip', 'scanAll', 'forget', 'list', 'ids', 'rows', 'groups', 'letters', 'home', 'fav', 'tree', 'info', 'listNew', 'listName', 'listDelete', 'listAdd', 'listRemove', 'listMove', 'seen', 'edit', 'undoFound', 'net.start', 'net.halt', 'net.allow', 'net.reviews', 'net.pick']);
 
 exports.activate = (ctx) => {
-  if (!ctx.stream) throw new Error('Media Library needs a newer TwinDesk: this one can’t play what a plugin streams.');
+  if (!ctx.stream) throw new Error('Thư viện đa phương tiện cần phiên bản TwinDesk mới hơn để phát nội dung từ plugin.');
   try { if (!fs.existsSync(process.cwd())) throw new Error('gone'); } catch (_) { try { process.chdir(require('os').homedir()); } catch (_e) { /* as it is */ } } // started from a folder that is gone: a thread wouldn't start
   const dir = ctx.dataDir(), me = String(ctx.system.id() || 'here');
   let off = false;
@@ -48,7 +48,7 @@ exports.activate = (ctx) => {
     if (off) return;
     if (m.event === 'changed') ctx.peer.send('*', 'changed', { what: m.data }); else if (m.event === 'log') ctx.log(m.data); else if (m.event === 'note') { note = m.data; ctx.refresh(); } else fresh();
   });
-  worker.on('error', (e) => { ctx.log(`The library stopped: ${e.stack || e}`); broken = 'The library stopped. Turn the plugin off and on.'; for (const [, no] of waiting.values()) no(new Error(broken)); waiting.clear(); if (!off) ctx.refresh(); });
+  worker.on('error', (e) => { ctx.log(`The library stopped: ${e.stack || e}`); broken = 'Thư viện đã dừng. Hãy tắt rồi bật lại plugin.'; for (const [, no] of waiting.values()) no(new Error(broken)); waiting.clear(); if (!off) ctx.refresh(); });
   let broken = '', note = '';
   ctx.onStop(() => { off = true; for (const [, no] of waiting.values()) no(new Error('off')); waiting.clear(); worker.postMessage({ stop: 1 }); const t = setTimeout(() => worker.terminate(), 3000); worker.once('exit', () => clearTimeout(t)); });
   let busy = false, more = false;
@@ -140,7 +140,7 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
     const f = await mine(String(a.id));
     if (!f) return { none: 1 };
     const d = await Video.details(f.path).catch(() => null), files = keep.get(String(a.id)) ? [] : await Video.beside(f.path).catch(() => []);
-    if (d && !d.video) throw new Error('There is no picture in this file.');
+    if (d && !d.video) throw new Error('Tệp này không có hình ảnh.');
     const easy = ['mp4', 'm4v', 'webm', 'mov'].includes(f.x), at = d ? Math.max(0, d.audio.findIndex((x) => x.def)) : 0;
     return {
       l: d ? d.l : 0, first: at, tools: !!(await Video.tools()).ffmpeg, audio: d ? d.audio.map(({ n, lang, title, ch }) => ({ n, lang, title, ch })) : [],
@@ -149,8 +149,8 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
       ...(a.raw === true ? { raw: { x: f.x, codec: d ? d.video.codec : '', pix: d ? d.video.pix : '', w: d ? d.video.w : 0, h: d ? d.video.h : 0, audio: d ? d.audio.map((x) => x.codec) : [] } } : {}), // for a phone: it knows itself what it plays
     };
   }
-  async function convertHere(a) { const f = await mine(String(a.id)); if (!f) throw new Error('It isn’t there any more.'); return convert.open(f.path, { at: a.at, audio: a.audio, can: canOf(a.can), again: a.again === true, small: a.small === true }); }
-  async function subHere(a) { const f = await mine(String(a.id)); const t = f ? await Video.subtitle(f.path, a.k) : ''; if (t.length > 1.2e6) throw new Error('These subtitles are too long.'); return { z: require('zlib').gzipSync(t).toString('base64') }; }
+  async function convertHere(a) { const f = await mine(String(a.id)); if (!f) throw new Error('Tệp không còn ở đó.'); return convert.open(f.path, { at: a.at, audio: a.audio, can: canOf(a.can), again: a.again === true, small: a.small === true }); }
+  async function subHere(a) { const f = await mine(String(a.id)); const t = f ? await Video.subtitle(f.path, a.k) : ''; if (t.length > 1.2e6) throw new Error('Phụ đề quá dài.'); return { z: require('zlib').gzipSync(t).toString('base64') }; }
   const at = (dev, op, here, a, ms) => (dev === me ? here(a) : ctx.peer.ask(there(dev), op, a, ms));
   const filmOf = async (a) => {
     a = obj(a);
@@ -166,7 +166,7 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
       } catch (e) { why = e; }
     }
     if (first) return first;
-    throw why || new Error('no computer that has it is connected');
+    throw why || new Error('Chưa kết nối với máy tính nào có tệp');
   };
   ctx.handle('film', filmOf);
   const convOf = async (a) => {
@@ -186,7 +186,7 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
     players: players(), recent: recentN,
   }));
   const players = () => [{ dev: me, name: String(ctx.system.name() || 'This computer'), ...player.state() }, ...devs().map((d) => { const o = others.get(d.id); return { dev: d.id, name: d.name || ctx.deviceName(d.id), ...(o ? { ...o, pos: o.playing && !o.wait ? Math.min(o.len || 1e9, o.pos + (Date.now() - o.at) / 1000) : o.pos } : { n: 0 }) }; }), ...phones.players()];
-  const there = (dev) => { if (!devs().some((d) => d.id === dev) && !phones.has(dev)) throw new Error('That computer isn’t connected.'); return dev; };
+  const there = (dev) => { if (!devs().some((d) => d.id === dev) && !phones.has(dev)) throw new Error('Máy tính đó chưa kết nối.'); return dev; };
   const ctl = (dev, a) => (dev === me ? player.run(a) : ctx.peer.ask(there(dev), 'ctl', a, 15000));
   ctx.handle('theme', () => Theme.of(ctx.log));
   ctx.handle('lib', async (a) => {
@@ -212,7 +212,7 @@ ctx.peer.on('news', (a) => lib('answer', 'news', a));
   const move = async (a) => {
     a = obj(a);
     const q = await allOf(a.from);
-    if (!q.ids.length) throw new Error('Nothing is playing there.');
+    if (!q.ids.length) throw new Error('Máy đó chưa phát gì.');
     await ctl(a.to, { do: 'play', ids: q.ids, at: q.at, pos: q.pos, paused: !q.playing, mix: q.mix, order: q.order });
     await ctl(a.from, { do: 'pause' });
     wentTo(a.from, a.to); if (!phones.has(a.from) && !phones.has(a.to)) ctx.peer.send('*', 'moved', { from: a.from, to: a.to });

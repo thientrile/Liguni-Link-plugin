@@ -2,56 +2,56 @@
 // The commands: their words, options and help, and how a command line is read. Also what the completions are made from.
 'use strict';
 
-class Usage extends Error {}
+class Usage extends Error { constructor(message, vi = message) { super(message); this.vi = vi; } }
 
 // Options every command takes, then those of some. value: what it's called in the help; none: a switch.
 const COMMON = {
-  json: { help: 'Print JSON' },
-  help: { help: 'Show help for the command', short: 'h' },
+  json: { help: 'In JSON' },
+  help: { help: 'Hiện hướng dẫn sử dụng lệnh', short: 'h' },
 };
-const DEVICE = { device: { value: 'name', short: 'd', help: 'The device, by its name or id' } };
+const DEVICE = { device: { value: 'name', short: 'd', help: 'Thiết bị theo tên hoặc mã định danh' } };
 const SIDES = ['left', 'right', 'top', 'bottom'];
 
 // words: what may follow, for the completions: a list, or 'devices', 'settings', 'layouts', 'plugins', 'actions', 'files'.
 // app: true needs TwinDesk running; 'write' reads without it.
 const COMMANDS = {
-  status: { about: 'What is connected and where the pointer is', use: [''] },
-  devices: { about: 'Every device TwinDesk knows', use: [''] },
-  pair: { about: 'The paired devices. Pairing itself needs TwinDesk’s window', use: ['list'], words: [['list']] },
-  connect: { about: 'Ask a paired device for its connection', use: ['<device>'], words: ['devices'], options: { wait: { value: 'seconds', help: 'How long to wait for it (default 15, 0: don’t)' } }, app: true },
-  disconnect: { about: 'End a device’s connection', use: ['[device]'], words: ['devices'], app: true },
+  status: { about: 'Xem kết nối và vị trí con trỏ', use: [''] },
+  devices: { about: 'Liệt kê các thiết bị TwinDesk đã biết', use: [''] },
+  pair: { about: 'Liệt kê thiết bị đã ghép đôi. Dùng cửa sổ TwinDesk để ghép đôi', use: ['list'], words: [['list']] },
+  connect: { about: 'Kết nối với thiết bị đã ghép đôi', use: ['<device>'], words: ['devices'], options: { wait: { value: 'seconds', help: 'Số giây chờ (mặc định 15, nhập 0 để không chờ)' } }, app: true },
+  disconnect: { about: 'Ngắt kết nối thiết bị', use: ['[device]'], words: ['devices'], app: true },
   layout: {
-    about: 'Where your computers sit next to each other', words: [['show', 'list', 'set', 'reset', 'skip', 'save', 'load', 'apply', 'delete']],
+    about: 'Xem và chỉnh bố cục các máy tính', words: [['show', 'list', 'set', 'reset', 'skip', 'save', 'load', 'apply', 'delete']],
     use: ['show', 'set <side>', 'set <device> <side> [of <device>] [--offset pixels]', 'set <device> --cell x,y | --at x,y', 'reset', 'skip on|off', 'save <name>', 'list', 'load <name>', 'delete <name>'],
-    options: { offset: { value: 'pixels', help: 'How far down (left, right) or across (top, bottom) its edge starts from the other’s' }, cell: { value: 'x,y', help: 'A place in the grid (Multi-device)' }, at: { value: 'x,y', help: 'An exact place on the monitor map (Multi-device)' } },
-    more: ['Sides: left, right, top (above), bottom (below). "this" is this computer.', 'reset lines the computers up from the grid again; skip lets the pointer pass devices that are away (both Multi-device).', 'apply is another word for load.'],
+    options: { offset: { value: 'pixels', help: 'Độ lệch dọc (left, right) hoặc ngang (top, bottom) giữa hai cạnh màn hình' }, cell: { value: 'x,y', help: 'Vị trí trên lưới (chế độ nhiều thiết bị)' }, at: { value: 'x,y', help: 'Vị trí chính xác trên sơ đồ màn hình (chế độ nhiều thiết bị)' } },
+    more: ['Các cạnh: left (trái), right (phải), top (trên), bottom (dưới). "this" chỉ máy tính này.', 'Trong chế độ nhiều thiết bị, reset xếp lại máy tính theo lưới và skip cho phép con trỏ bỏ qua thiết bị đã ngắt kết nối.', 'apply tương đương load.'],
   },
-  monitors: { about: 'The monitors, with their places and sizes', use: [''], words: [['list']] },
-  mouse: { about: 'Mouse settings', use: ['', '<name>', '<name> <value>', 'lock on|off'], words: ['mouse'], more: ['mouse lock keeps the pointer on the computer it is on, and needs TwinDesk running.'] },
-  keyboard: { about: 'Keyboard settings', use: ['', '<name>', '<name> <value>'], words: ['keyboard'] },
-  audio: { about: 'Sound settings', use: ['', '<name>', '<name> <value>'], words: ['audio'] },
-  kvm: { about: 'Move the keyboard and mouse', use: ['', 'to <device>', 'home', 'on', 'off'], words: [['to', 'home', 'on', 'off'], 'devices'], more: ['on and off switch the mouse and keyboard sharing, also without TwinDesk running.'] },
-  clipboard: { about: 'The clipboard', use: ['get', 'set <text>', 'send [text]'], words: [['get', 'set', 'send']], options: DEVICE, more: ['- instead of the text reads it from standard input, whatever is in it.'], app: true },
-  send: { about: 'Send files to a device', use: ['<file>... [--to device]'], words: 'files', options: { to: { value: 'name', help: 'The device, by its name or id' } }, app: true },
-  notify: { about: 'Show a notification', use: ['<title> [text]'], options: { device: { value: 'name', short: 'd', help: 'A phone; without it, here' } }, app: true },
-  phone: { about: 'Ring or lock a phone', use: ['ring', 'stop', 'lock'], words: [['ring', 'stop', 'lock']], options: DEVICE, app: true },
+  monitors: { about: 'Liệt kê màn hình, vị trí và kích thước', use: [''], words: [['list']] },
+  mouse: { about: 'Cài đặt chuột', use: ['', '<name>', '<name> <value>', 'lock on|off'], words: ['mouse'], more: ['mouse lock giữ con trỏ trên máy hiện tại và yêu cầu TwinDesk đang chạy.'] },
+  keyboard: { about: 'Cài đặt bàn phím', use: ['', '<name>', '<name> <value>'], words: ['keyboard'] },
+  audio: { about: 'Cài đặt âm thanh', use: ['', '<name>', '<name> <value>'], words: ['audio'] },
+  kvm: { about: 'Chuyển điều khiển bàn phím và chuột', use: ['', 'to <device>', 'home', 'on', 'off'], words: [['to', 'home', 'on', 'off'], 'devices'], more: ['on và off bật hoặc tắt chia sẻ chuột và bàn phím, kể cả khi TwinDesk đã đóng.'] },
+  clipboard: { about: 'Đọc, ghi hoặc gửi nội dung bộ nhớ tạm', use: ['get', 'set <text>', 'send [text]'], words: [['get', 'set', 'send']], options: DEVICE, more: ['Dùng - để đọc toàn bộ văn bản từ đầu vào chuẩn.'], app: true },
+  send: { about: 'Gửi tệp tới thiết bị', use: ['<file>... [--to device]'], words: 'files', options: { to: { value: 'name', help: 'Thiết bị theo tên hoặc mã định danh' } }, app: true },
+  notify: { about: 'Hiện thông báo', use: ['<title> [text]'], options: { device: { value: 'name', short: 'd', help: 'Chọn điện thoại. Bỏ qua để hiện trên máy này' } }, app: true },
+  phone: { about: 'Đổ chuông hoặc khóa điện thoại', use: ['ring', 'stop', 'lock'], words: [['ring', 'stop', 'lock']], options: DEVICE, app: true },
   share: {
-    about: 'This computer’s screen on another device', use: ['list', 'start', 'stop'], words: [['list', 'start', 'stop']], app: true,
-    options: { ...DEVICE, mode: { value: 'mirror|extend', words: ['mirror', 'extend'], help: 'The same picture, or a display of its own (default mirror)' }, monitor: { value: 'id', help: 'Which monitor to mirror (twindesk monitors)' }, wait: { value: 'seconds', help: 'How long to wait for a device (default 30)' } },
-    more: ['start starts TwinDesk in the background when it isn’t running.'],
+    about: 'Chia sẻ màn hình của máy này lên thiết bị khác', use: ['list', 'start', 'stop'], words: [['list', 'start', 'stop']], app: true,
+    options: { ...DEVICE, mode: { value: 'mirror|extend', words: ['mirror', 'extend'], help: 'Phản chiếu hoặc mở rộng màn hình (mặc định mirror)' }, monitor: { value: 'id', help: 'Màn hình cần phản chiếu (xem twindesk monitors)' }, wait: { value: 'seconds', help: 'Số giây chờ thiết bị (mặc định 30)' } },
+    more: ['start khởi chạy TwinDesk trong nền nếu ứng dụng chưa chạy.'],
   },
   settings: {
-    about: 'Every setting: list, read, change, reset, export, import', words: [['list', 'get', 'set', 'reset', 'export', 'import'], 'settings'],
-    use: ['list [text]', 'get <setting>', 'set <setting> <value>', 'reset <setting>...', 'reset --all', 'export [file]', 'import <file>'], options: { all: { help: 'With reset: every setting in the list' } },
-    more: ['import reads standard input for -. A setting that lets another device in can be switched off here, never on.'],
+    about: 'Liệt kê, đọc, sửa, đặt lại, xuất và nhập cài đặt', words: [['list', 'get', 'set', 'reset', 'export', 'import'], 'settings'],
+    use: ['list [text]', 'get <setting>', 'set <setting> <value>', 'reset <setting>...', 'reset --all', 'export [file]', 'import <file>'], options: { all: { help: 'Dùng với reset để đặt lại mọi cài đặt trong danh sách' } },
+    more: ['import đọc từ đầu vào chuẩn khi nhận -. Lệnh chỉ có thể tắt cài đặt cấp quyền truy cập cho thiết bị khác.'],
   },
-  actions: { about: 'What TwinDesk can do for you: volume, windows, media, phone…', use: ['list [text]', 'run <action> [key=value]...'], words: [['list', 'run'], 'actions'], options: DEVICE, app: true },
-  plugins: { about: 'Your plugins', use: ['list', 'on <plugin>', 'off <plugin>'], words: [['list', 'on', 'off'], 'plugins'], app: true },
-  watch: { about: 'Print what happens, a line for each', use: ['[event]...'], words: 'events', app: true },
-  start: { about: 'Start TwinDesk', use: ['[--hidden]'], options: { hidden: { help: 'In the background, without its window' }, wait: { value: 'seconds', help: 'Wait until the command can talk to it' } } },
-  doctor: { about: 'Check that the command works', use: [''] },
-  completion: { about: 'Completion for your shell', use: ['bash|zsh|fish|powershell'], words: [['bash', 'zsh', 'fish', 'powershell']] },
-  help: { about: 'Help for a command', use: ['[command]'], words: ['commands'] },
+  actions: { about: 'Thao tác TwinDesk hỗ trợ: âm lượng, cửa sổ, đa phương tiện, điện thoại…', use: ['list [text]', 'run <action> [key=value]...'], words: [['list', 'run'], 'actions'], options: DEVICE, app: true },
+  plugins: { about: 'Quản lý plugin', use: ['list', 'on <plugin>', 'off <plugin>'], words: [['list', 'on', 'off'], 'plugins'], app: true },
+  watch: { about: 'Theo dõi sự kiện, mỗi sự kiện một dòng', use: ['[event]...'], words: 'events', app: true },
+  start: { about: 'Khởi chạy TwinDesk', use: ['[--hidden]'], options: { hidden: { help: 'Chạy trong nền, ẩn cửa sổ' }, wait: { value: 'seconds', help: 'Số giây chờ lệnh kết nối được với TwinDesk' } } },
+  doctor: { about: 'Kiểm tra tình trạng của lệnh', use: [''] },
+  completion: { about: 'Tự động hoàn thành lệnh trong shell', use: ['bash|zsh|fish|powershell'], words: [['bash', 'zsh', 'fish', 'powershell']] },
+  help: { about: 'Xem hướng dẫn về một lệnh', use: ['[command]'], words: ['commands'] },
 };
 
 const optionsOf = (name) => ({ ...((COMMANDS[name] || {}).options || {}), ...COMMON });
@@ -62,10 +62,10 @@ function parse(argv) {
   const rest = [...argv];
   let name = '', open = true;
   const take = (key, given, def, inline) => {
-    if (Object.hasOwn(opts, key)) throw new Usage(`${given} is there twice`);
-    if (!def.value) { if (inline !== undefined) throw new Usage(`${given} takes no value`); opts[key] = true; return; }
+    if (Object.hasOwn(opts, key)) throw new Usage(`${given} is there twice`, `Đã nhập ${given} hai lần`);
+    if (!def.value) { if (inline !== undefined) throw new Usage(`${given} takes no value`, `${given} không nhận giá trị`); opts[key] = true; return; }
     const v = inline !== undefined ? inline : rest.shift();
-    if (v === undefined || (inline === undefined && /^--?[a-z]/i.test(v))) throw new Usage(`${given} needs a value: ${def.value}`);
+    if (v === undefined || (inline === undefined && /^--?[a-z]/i.test(v))) throw new Usage(`${given} needs a value: ${def.value}`, `${given} cần giá trị ${def.value}`);
     opts[key] = v;
   };
   while (rest.length) {
@@ -76,11 +76,11 @@ function parse(argv) {
       if (dashes === '--' && key === 'version' && !name) return { name: 'version', args: [], opts };
       const all = name ? optionsOf(name) : COMMON;
       const found = dashes === '--' ? (Object.hasOwn(all, key) ? key : '') : Object.keys(all).find((k) => all[k].short === key);
-      if (!found) throw new Usage(name ? `${name} has no ${w.split('=')[0]}` : `Put ${w.split('=')[0]} after the command`);
+      if (!found) throw new Usage(name ? `${name} has no ${w.split('=')[0]}` : `Put ${w.split('=')[0]} after the command`, name ? `${name} không có tùy chọn ${w.split('=')[0]}` : `Đặt ${w.split('=')[0]} sau tên lệnh`);
       take(found, w.split('=')[0], all[found], inline);
       continue;
     }
-    if (!name) { name = w.toLowerCase(); if (!Object.hasOwn(COMMANDS, name)) throw new Usage(`No command "${w}". See twindesk help`); } else words.push(w);
+    if (!name) { name = w.toLowerCase(); if (!Object.hasOwn(COMMANDS, name)) throw new Usage(`No command "${w}". See twindesk help`, `Không có lệnh "${w}". Xem twindesk help`); } else words.push(w);
   }
   return { name: name || 'help', args: words, opts };
 }
@@ -88,17 +88,17 @@ function parse(argv) {
 function help(name) {
   if (!name) {
     const names = Object.keys(COMMANDS), wide = Math.max(...names.map((n) => n.length));
-    return ['Usage: twindesk <command> [words] [--json]', '', ...names.map((n) => `  ${n.padEnd(wide)}  ${COMMANDS[n].about}`), '',
-      'twindesk help <command> says more. Layouts and settings work without TwinDesk running and apply when it starts.',
-      'Exit codes: 0 done, 1 refused or failed, 2 wrong command line, 3 needs TwinDesk running, 4 settings file damaged or busy.'].join('\n');
+    return ['Cách dùng: twindesk <command> [words] [--json]', '', ...names.map((n) => `  ${n.padEnd(wide)}  ${COMMANDS[n].about}`), '',
+      'Dùng twindesk help <command> để xem thêm. Có thể sửa bố cục và cài đặt khi TwinDesk đã đóng. Thay đổi có hiệu lực khi ứng dụng khởi động.',
+      'Mã thoát: 0 thành công, 1 bị từ chối hoặc thất bại, 2 lệnh sai cú pháp, 3 cần TwinDesk đang chạy, 4 tệp cài đặt bị hỏng hoặc đang bận.'].join('\n');
   }
   const c = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
-  if (!c) throw new Usage(`No command "${name}". See twindesk help`);
+  if (!c) throw new Usage(`No command "${name}". See twindesk help`, `Không có lệnh "${name}". Xem twindesk help`);
   const o = optionsOf(name);
   const left = (k) => `${o[k].short ? `-${o[k].short}, ` : ''}--${k}${o[k].value ? ` <${o[k].value}>` : ''}`;
   const wide = Math.max(...Object.keys(o).map((k) => left(k).length));
-  return [c.about, '', ...c.use.map((u, i) => `${i ? '      ' : 'Usage:'} twindesk ${name}${u ? ` ${u}` : ''}`), '', ...Object.keys(o).map((k) => `  ${left(k).padEnd(wide)}  ${o[k].help}`),
-    ...(c.more ? ['', ...c.more] : []), ...(c.app === true ? ['', 'Needs TwinDesk running.'] : [])].join('\n');
+  return [c.about, '', ...c.use.map((u, i) => `${i ? '      ' : 'Cách dùng:'} twindesk ${name}${u ? ` ${u}` : ''}`), '', ...Object.keys(o).map((k) => `  ${left(k).padEnd(wide)}  ${o[k].help}`),
+    ...(c.more ? ['', ...c.more] : []), ...(c.app === true ? ['', 'Cần TwinDesk đang chạy.'] : [])].join('\n');
 }
 
 module.exports = { COMMANDS, SIDES, Usage, optionsOf, parse, help };

@@ -3,16 +3,16 @@
 // with songs. Everything comes from main.js: TwinDesk.call('lib', {call, args}) and TwinDesk.onState.
 'use strict';
 (() => {
-  const { $, el, svg, I, time, long, size, many, art, mark, toast, run, lib, menu, closeMenu, dialog, no, yes, sure, ask, btn, icon, keep: note } = ML;
+  const { $, el, svg, I, time, long, size, many, groupName, art, mark, toast, run, lib, menu, closeMenu, dialog, no, yes, sure, ask, btn, icon, keep: note } = ML;
   const PAGE = 100, TWINDESK = window.TwinDesk;
   let S = null, V = null; // the state as main.js says it; what is shown
   ML.dev = ''; ML.at = 0; // the computer this page controls ('' this one), and when the state came
   const player = () => (S && (S.players.find((p) => p.dev === (ML.dev || S.me)) || S.players[0])) || null;
-  const nameOf = (id) => (S && id === S.me ? 'This computer' : (S && ((S.players.find((p) => p.dev === id) || {}).name || (S.summary && (S.summary.devices.find((d) => d.id === id) || {}).name))) || 'Another computer');
+  const nameOf = (id) => (S && id === S.me ? 'Máy tính này' : (S && ((S.players.find((p) => p.dev === id) || {}).name || (S.summary && (S.summary.devices.find((d) => d.id === id) || {}).name))) || 'Máy tính khác');
   const ctl = (a) => run(TWINDESK.call('ctl', { ...a, dev: player().dev }));
 
   // ---- what is shown: {tab, kind, by, q, sort, down, grid, title, who, cover, from: what was shown before a search} ----
-  const TABS = [['home', 'Home', I.home], ['songs', 'Songs', I.note], ['album', 'Albums', I.disc], ['artist', 'Artists', I.person], ['genre', 'Genres', I.genre], ['year', 'Years', I.year], ['films', 'Videos', I.film], ['folders', 'Folders', I.dir], ['down', 'Downloads', I.down], ['lists', 'Playlists', I.list], ['manage', 'Manage', I.gear]];
+  const TABS = [['home', 'Trang chủ', I.home], ['songs', 'Bài hát', I.note], ['album', 'Album', I.disc], ['artist', 'Nghệ sĩ', I.person], ['genre', 'Thể loại', I.genre], ['year', 'Năm', I.year], ['films', 'Video', I.film], ['folders', 'Thư mục', I.dir], ['down', 'Tệp đã tải', I.down], ['lists', 'Danh sách phát', I.list], ['manage', 'Quản lý', I.gear]];
   const gridOf = (tab) => (tab === 'films' ? 'film' : (tab === 'album' || tab === 'artist') && note(`rows.${tab}`) !== '1' ? tab : '');
   const home = (tab) => ({ tab, kind: ['songs', 'films', 'down'].includes(tab) ? 'songs' : tab, by: tab === 'down' ? { dl: 1 } : tab === 'films' ? { video: 1 } : {}, grid: gridOf(tab), title: TABS.find((t) => t[0] === tab)[1], q: '', sort: '', down: false });
   let trail = [], rows = new Map(), total = 0, totalLength = 0, gen = 0, sel = new Set(), cur = -1, anchor = -1; // rows: page → its rows
@@ -43,7 +43,7 @@
       const l = t.rows.filter((r) => !q || (r.name || nameOf(r.dev)).toLowerCase().includes(q)), s = V.dev && t.songs ? await lib('list', { by: { in: [V.dev, V.at] }, q: V.q, n: 500 }) : { rows: [], length: 0 };
       return { total: l.length + s.rows.length, rows: [...l, ...s.rows], length: 0, all: true };
     }
-    const l = (S.summary ? S.summary.lists : []).filter((x) => !V.q || x.name.toLowerCase().includes(V.q.toLowerCase())).sort((a, b) => (b.id === 'favorites') - (a.id === 'favorites'));
+    const l = (S.summary ? S.summary.lists : []).filter((x) => !V.q || groupName(x).toLowerCase().includes(V.q.toLowerCase())).sort((a, b) => (b.id === 'favorites') - (a.id === 'favorites'));
     return { total: l.length, rows: l, all: true };
   }
   async function load(again) {
@@ -74,7 +74,7 @@
     const l = await run(lib('letters', isGroups() ? { kind: V.kind, q: V.q, by: V.by, sort: V.sort || undefined } : query())); if (g !== gen) return;
     letters = l && l.length > 1 ? l : []; rail();
   }
-  const month = (l) => { const [y, m] = l.split('-'); return m ? new Date(Number(y), Number(m) - 1, 1).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : l; };
+  const month = (l) => { const [y, m] = l.split('-'); return m ? new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('vi-VN', { month: 'short', year: 'numeric' }) : l; };
   function rail() {
     const r = $('rail'), h = r.parentNode.clientHeight; r.hidden = letters.length < 2 || total < 30 || !isList(); $('listBox').classList.toggle('railed', !r.hidden); if (r.hidden) return;
     let l = letters; if (l.some((x) => /-/.test(x.l))) { const y = new Set(); l = l.map((x) => ({ l: x.l.slice(0, 4), i: x.i })).filter((x) => !y.has(x.l) && y.add(x.l)); }
@@ -101,9 +101,9 @@
     const tab = ([id, name, d], n) => el('button', { type: 'button', cls: 'tab', 'data-t': id, title: name, 'aria-current': now === id && !(id === 'lists' && V.by.list) ? 'page' : undefined, onclick: () => go(home(id)) }, svg(d), el('span', { cls: 'one', text: name }), n ? el('span', { cls: 'badge', text: n.toLocaleString() }) : null);
     const T = Object.fromEntries(TABS.map((t) => [t[0], t])), lists = s ? s.lists.slice().sort((a, b) => (b.id === 'favorites') - (a.id === 'favorites')) : [];
     const focus = $('side').contains(document.activeElement) && document.activeElement.dataset.t, y = ($('lists') || {}).scrollTop || 0;
-    const list = (l) => { const e = el('button', { type: 'button', cls: `tab list${l.id === 'favorites' ? ' fav' : ''}`, 'data-t': `p:${l.id}`, title: `${l.name}: ${many(l.n, 'song')}`, 'aria-current': V.by.list === l.id ? 'page' : undefined, onclick: () => inside('list', l), oncontextmenu: (ev) => { ev.preventDefault(); groupMenu(ev, l, { kind: 'songs', by: { list: l.id } }, true); } }, svg(l.id === 'favorites' ? I.heart : I.list), el('span', { cls: 'one', text: l.name }), el('span', { cls: 'n', text: l.n.toLocaleString() })); return target(e, (ids) => into(l, ids)); };
+    const list = (l) => { const e = el('button', { type: 'button', cls: `tab list${l.id === 'favorites' ? ' fav' : ''}`, 'data-t': `p:${l.id}`, title: `${groupName(l)}: ${many(l.n, 'bài hát')}`, 'aria-current': V.by.list === l.id ? 'page' : undefined, onclick: () => inside('list', l), oncontextmenu: (ev) => { ev.preventDefault(); groupMenu(ev, l, { kind: 'songs', by: { list: l.id } }, true); } }, svg(l.id === 'favorites' ? I.heart : I.list), el('span', { cls: 'one', text: groupName(l) }), el('span', { cls: 'n', text: l.n.toLocaleString() })); return target(e, (ids) => into(l, ids)); };
     $('side').replaceChildren(...['home', 'songs', 'album', 'artist', 'genre', 'year'].map((k) => tab(T[k])), !s || s.films ? tab(T.films) : null, tab(T.folders), tab(T.down, S && S.down.waiting),
-      el('div', { cls: 'sideHead' }, el('button', { cls: 'link small', type: 'button', text: 'Playlists', onclick: () => go(home('lists')) }), target(icon(I.plus, 'New playlist', () => newList([])), (ids) => newList(ids))),
+      el('div', { cls: 'sideHead' }, el('button', { cls: 'link small', type: 'button', text: 'Danh sách phát', onclick: () => go(home('lists')) }), target(icon(I.plus, 'Danh sách phát mới', () => newList([])), (ids) => newList(ids))),
       tab([T.lists[0], T.lists[1], T.lists[2]]), el('div', { id: 'lists' }, ...lists.map(list)), tab(T.manage, s && s.online.review));
     $('side').querySelector('[data-t=lists]').classList.add('slim'); $('lists').scrollTop = y;
     if (focus) { const b = $('side').querySelector(`[data-t="${CSS.escape(focus)}"]`); if (b) b.focus({ preventScroll: true }); }
@@ -115,7 +115,7 @@
     e.addEventListener('drop', (ev) => { const d = ML.drag; if (!d) return; ev.preventDefault(); e.classList.remove('over'); run((async () => fn(await d.ids()))()); });
     return e;
   }
-  const into = async (l, ids) => { if (!ids.length) return; if (l.id === 'favorites') { await like(ids, true); return; } const r = await lib('listAdd', l.id, ids); toast(r.added ? `${many(r.added, 'song')} added to “${l.name}”.` : `Already in “${l.name}”.`); };
+  const into = async (l, ids) => { if (!ids.length) return; if (l.id === 'favorites') { await like(ids, true); return; } const r = await lib('listAdd', l.id, ids); toast(r.added ? `${many(r.added, 'bài hát')} đã được thêm vào “${l.name}”.` : `Đã có trong “${l.name}”.`); };
 
   // ---- what stands above the list ----
   function draw() {
@@ -127,55 +127,55 @@
   let headKey = '';
   function head() {
     const s = S && S.summary, words = [], deep = trail.length > 0 && V.kind === 'songs' && !V.found;
-    $('search').placeholder = V.tab === 'films' ? 'Search videos and series' : V.kind === 'folders' ? 'Search in this folder' : deep ? `Search in “${V.title}”` : 'Search songs, artists, albums and playlists';
-    if (V.kind === 'manage') words.push('Folders, computers and song details');
-    else if (isSongs()) { words.push(V.by.video ? many(total, 'video') : many(total, V.tab === 'down' || V.by.list ? 'item' : 'song')); if (totalLength) words.push(long(totalLength)); } else if (isList() && (V.kind !== 'folders' || !V.dev)) words.push(many(total, { artist: 'artist', album: 'album', genre: 'genre', year: 'year', show: 'series', folders: 'computer', lists: 'playlist' }[V.kind], V.kind === 'show' ? 'series' : undefined));
+    $('search').placeholder = V.tab === 'films' ? 'Tìm video và phim bộ' : V.kind === 'folders' ? 'Tìm trong thư mục này' : deep ? `Tìm trong “${V.title}”` : 'Tìm bài hát, nghệ sĩ, album và danh sách phát';
+    if (V.kind === 'manage') words.push('Thư mục, máy tính và thông tin bài hát');
+    else if (isSongs()) { words.push(V.by.video ? many(total, 'video') : many(total, V.tab === 'down' || V.by.list ? 'mục' : 'bài hát')); if (totalLength) words.push(long(totalLength)); } else if (isList() && (V.kind !== 'folders' || !V.dev)) words.push(many(total, { artist: 'nghệ sĩ', album: 'album', genre: 'thể loại', year: 'năm', show: 'phim bộ', folders: 'máy tính', lists: 'danh sách phát' }[V.kind]));
     if (V.y) words.unshift(String(V.y));
-    if (V.tab === 'down' && S) { const d = S.down; words.push(size(d.bytes)); if (d.waiting) words.push(`${d.waiting} on the way`); }
-    if ((V.tab === 'songs' || V.kind === 'home') && s && s.scan) words.push(s.scan.total ? `reading ${s.scan.done.toLocaleString()} of ${s.scan.total.toLocaleString()}` : 'looking for files');
+    if (V.tab === 'down' && S) { const d = S.down; words.push(size(d.bytes)); if (d.waiting) words.push(`${d.waiting} đang được tải xuống`); }
+    if ((V.tab === 'songs' || V.kind === 'home') && s && s.scan) words.push(s.scan.total ? `đang đọc ${s.scan.done.toLocaleString('vi-VN')}/${s.scan.total.toLocaleString('vi-VN')} tệp` : 'đang tìm tệp');
     const hero = V.hero || '', first = hero === 'list' && rows.get(0) ? [...new Map(rows.get(0).filter((r) => r.c && r.on).map((r) => [r.al || r.i, r.i])).values()].slice(0, 4) : [];
     const key = JSON.stringify([V, trail.length, words, total > 0, first, s && [s.watching, s.shows, s.films, s.folders.length], S && S.me, found]); if (key === headKey) return; headKey = key;
     $('head').hidden = V.kind === 'find' || (V.kind === 'home' && !(s && s.scan)); $('head').classList.toggle('hero', !!hero);
     const pic = !hero ? [] : hero === 'list' ? [el('div', { cls: `art mosaic${first.length > 3 ? ' four' : ''}${V.by.list === 'favorites' ? ' fav' : ''}` }, ...(first.length ? (first.length > 3 ? first : first.slice(0, 1)).map((i) => { const x = new Image(); x.alt = ''; x.src = ML.cover(i); return x; }) : [svg(V.by.list === 'favorites' ? I.heart : I.list)]))] : [art(V.cover, { artist: I.person, album: I.disc, genre: I.genre, year: I.year, show: I.film }[hero], hero === 'artist' ? 'round' : '', hero === 'artist' || hero === 'album' ? V.title : '')];
     $('pic').replaceChildren(...pic); $('pic').hidden = !hero;
-    $('kind').textContent = { artist: 'Artist', album: 'Album', genre: 'Genre', year: 'Year', list: 'Playlist', show: 'Series' }[hero] || ''; $('title').textContent = V.title;
+    $('kind').textContent = { artist: 'Nghệ sĩ', album: 'Album', genre: 'Thể loại', year: 'Năm', list: 'Danh sách phát', show: 'Phim bộ' }[hero] || ''; $('title').textContent = V.title;
     $('sub').replaceChildren(...(V.who ? [el('button', { cls: 'link', type: 'button', text: V.who, onclick: () => artist({ a: V.who, A: V.who }) }), ' · '] : []), words.join(' · '));
     const acts = [], can = total > 0, all = (isSongs() && (!V.by.video || V.by.show !== undefined)) || (V.kind === 'folders' && V.dev);
     if (V.kind !== 'find') chips(acts, s);
-    if (all && can) acts.push(btn('Play', () => playAll(false), 'primary', I.play), btn('Shuffle', () => playAll(true), '', I.mix), icon(I.enqueue, 'Add all to the queue', async () => ML.enqueue((await lib('ids', folderQuery())).ids), ''));
+    if (all && can) acts.push(btn('Phát', () => playAll(false), 'primary', I.play), btn('Phát ngẫu nhiên', () => playAll(true), '', I.mix), icon(I.enqueue, 'Thêm tất cả vào hàng đợi', async () => ML.enqueue((await lib('ids', folderQuery())).ids), ''));
     if ((isSongs() && !V.by.watch && can) || (isGroups() && ['album', 'artist'].includes(V.kind) && can)) {
-      const o = isGroups() ? [['', 'A to Z'], ...(V.kind === 'album' ? [['year', 'Newest first']] : []), ['most', 'Most songs']] : V.by.video ? [['', V.q ? 'Best match' : V.by.show !== undefined ? 'Episodes' : 'Title'], ['year', 'Year'], ['added', 'Newest file'], ['length', 'Longest']] : [['', V.by.list ? 'Its own order' : V.q ? 'Best match' : inAlbum() ? 'Track' : 'Artist and album'], ['title', 'Title'], ...(V.by.list || V.q ? [['artist', 'Artist']] : []), ['album', 'Album'], ['year', 'Year'], ['added', 'Newest file'], ['length', 'Length']];
-      const x = el('select', { 'aria-label': 'Sort by', title: 'Sort by', onchange: (e) => sortBy(e.target.value, ['added', 'length', 'year'].includes(e.target.value)) }, ...o.map(([v, t]) => el('option', { value: v, text: t }))); x.value = V.sort || ''; acts.push(x);
+      const o = isGroups() ? [['', 'Từ A đến Z'], ...(V.kind === 'album' ? [['year', 'Mới nhất trước']] : []), ['most', 'Nhiều bài hát nhất']] : V.by.video ? [['', V.q ? 'Phù hợp nhất' : V.by.show !== undefined ? 'Các tập' : 'Tiêu đề'], ['year', 'Năm'], ['added', 'Tệp mới nhất'], ['length', 'Dài nhất']] : [['', V.by.list ? 'Thứ tự gốc' : V.q ? 'Phù hợp nhất' : inAlbum() ? 'Số thứ tự bài' : 'Nghệ sĩ và album'], ['title', 'Tiêu đề'], ...(V.by.list || V.q ? [['artist', 'Nghệ sĩ']] : []), ['album', 'Album'], ['year', 'Năm'], ['added', 'Tệp mới nhất'], ['length', 'Thời lượng']];
+      const x = el('select', { 'aria-label': 'Sắp xếp theo', title: 'Sắp xếp theo', onchange: (e) => sortBy(e.target.value, ['added', 'length', 'year'].includes(e.target.value)) }, ...o.map(([v, t]) => el('option', { value: v, text: t }))); x.value = V.sort || ''; acts.push(x);
     }
-    if (['album', 'artist'].includes(V.kind) && can) acts.push(icon(V.grid ? I.list : I.genre, V.grid ? 'Show as a list' : 'Show as pictures', () => { note(`rows.${V.kind}`, V.grid ? '1' : '0'); V.grid = V.grid ? '' : V.kind; open(); }, ''));
-    if (isSongs() && can) acts.push(icon(I.dots, 'More', (e) => wholeMenu(e.currentTarget), ''));
-    if (V.kind === 'folders' && (!V.dev || V.dev === (S && S.me)) && !V.at) acts.push(btn('Add a folder…', () => ML.addFolder(), V.dev ? '' : 'primary'), btn('Manage folders', () => go(home('manage'))));
-    if (V.kind === 'lists') acts.push(btn('New playlist', () => newList([]), 'primary', I.plus));
+    if (['album', 'artist'].includes(V.kind) && can) acts.push(icon(V.grid ? I.list : I.genre, V.grid ? 'Hiển thị dạng danh sách' : 'Hiển thị dạng ảnh', () => { note(`rows.${V.kind}`, V.grid ? '1' : '0'); V.grid = V.grid ? '' : V.kind; open(); }, ''));
+    if (isSongs() && can) acts.push(icon(I.dots, 'Thêm', (e) => wholeMenu(e.currentTarget), ''));
+    if (V.kind === 'folders' && (!V.dev || V.dev === (S && S.me)) && !V.at) acts.push(btn('Thêm thư mục…', () => ML.addFolder(), V.dev ? '' : 'primary'), btn('Quản lý thư mục', () => go(home('manage'))));
+    if (V.kind === 'lists') acts.push(btn('Danh sách phát mới', () => newList([]), 'primary', I.plus));
     $('acts').replaceChildren(...acts); looking();
   }
   const group = (label, l) => el('div', { cls: 'chips', role: 'group', 'aria-label': label }, ...l.map(([on, t, fn]) => el('button', { type: 'button', 'aria-pressed': String(on), text: t, onclick: fn })));
   function chips(acts, s) {
     if (V.tab === 'films' && !trail.length && !V.found && s) { // all of them, the ones begun, the series
-      const now = V.by.watch ? 'watch' : V.kind === 'show' ? 'show' : 'all', l = [[now === 'all', 'All', () => go(home('films'))]];
-      if (s.watching) l.push([now === 'watch', `Continue (${s.watching})`, () => go({ ...home('films'), by: { video: 1, watch: 1 } })]); if (s.shows) l.push([now === 'show', 'Series', () => go({ ...home('films'), kind: 'show', by: {} })]);
-      if (l.length > 1) acts.push(group('Which videos', l));
+      const now = V.by.watch ? 'watch' : V.kind === 'show' ? 'show' : 'all', l = [[now === 'all', 'Tất cả', () => go(home('films'))]];
+      if (s.watching) l.push([now === 'watch', `Continue (${s.watching})`, () => go({ ...home('films'), by: { video: 1, watch: 1 } })]); if (s.shows) l.push([now === 'show', 'Phim bộ', () => go({ ...home('films'), kind: 'show', by: {} })]);
+      if (l.length > 1) acts.push(group('Loại video', l));
     }
-    if (V.hero === 'artist') { const flip = (o) => () => { const t = trail; set({ ...V, q: '', sort: '', down: false, ...o }); $('search').value = ''; open(); trail = t; draw(); }; acts.push(group('Songs or albums', [[isSongs(), 'Songs', flip({ kind: 'songs', grid: '' })], [!isSongs(), 'Albums', flip({ kind: 'album', grid: gridOf('album') })]])); }
+    if (V.hero === 'artist') { const flip = (o) => () => { const t = trail; set({ ...V, q: '', sort: '', down: false, ...o }); $('search').value = ''; open(); trail = t; draw(); }; acts.push(group('Bài hát hoặc album', [[isSongs(), 'Bài hát', flip({ kind: 'songs', grid: '' })], [!isSongs(), 'Album', flip({ kind: 'album', grid: gridOf('album') })]])); }
   }
   function sortBy(k, down) { V.sort = k; V.down = isGroups() ? false : !!down; open(); }
 
   // ---- searching: all kinds at once, or one of them ----
   let found = null;
-  const SCOPES = [['all', 'All'], ['songs', 'Songs'], ['artist', 'Artists'], ['album', 'Albums'], ['lists', 'Playlists'], ['films', 'Videos']];
+  const SCOPES = [['all', 'Tất cả'], ['songs', 'Bài hát'], ['artist', 'Nghệ sĩ'], ['album', 'Album'], ['lists', 'Danh sách phát'], ['films', 'Video']];
   ML.found = (n) => { found = n; looking(); };
   function looking() {
     const b = $('scopes'), on = V.kind === 'find' || V.found; b.hidden = !on && !(V.q && trail.length); if (b.hidden) return;
     const now = V.kind === 'find' ? 'all' : V.tab;
-    const items = on ? SCOPES.filter(([k]) => k === 'all' || k === now || !found || found[k]).map(([k, t]) => el('button', { type: 'button', cls: 'scope', 'aria-pressed': String(now === k), onclick: () => scope(k) }, t, found && k !== 'all' ? el('span', { cls: 'n', text: (found[k] || 0).toLocaleString() }) : null)) : [el('button', { type: 'button', cls: 'scope', 'aria-pressed': 'true', text: `In “${V.title}”` }), el('button', { type: 'button', cls: 'scope', 'aria-pressed': 'false', text: 'Everywhere', onclick: () => { const q = V.q; trail = []; find(q, home('home')); } })];
+    const items = on ? SCOPES.filter(([k]) => k === 'all' || k === now || !found || found[k]).map(([k, t]) => el('button', { type: 'button', cls: 'scope', 'aria-pressed': String(now === k), onclick: () => scope(k) }, t, found && k !== 'all' ? el('span', { cls: 'n', text: (found[k] || 0).toLocaleString() }) : null)) : [el('button', { type: 'button', cls: 'scope', 'aria-pressed': 'true', text: `Trong “${V.title}”` }), el('button', { type: 'button', cls: 'scope', 'aria-pressed': 'false', text: 'Mọi nơi', onclick: () => { const q = V.q; trail = []; find(q, home('home')); } })];
     b.replaceChildren(...items);
   }
-  function find(q, from) { found = null; set({ tab: 'find', kind: 'find', by: {}, grid: '', title: 'Search', q, sort: '', found: true, from }); open(); }
-  function scope(k) { const { q, from } = V, f = from || home('home'); trail = []; if (k === 'all') { set({ tab: 'find', kind: 'find', by: {}, grid: '', title: 'Search', q, sort: '', found: true, from: f }); } else set({ ...home(k), q, found: true, from: f }); open(); $('search').value = q; }
+  function find(q, from) { found = null; set({ tab: 'find', kind: 'find', by: {}, grid: '', title: 'Tìm kiếm', q, sort: '', found: true, from }); open(); }
+  function scope(k) { const { q, from } = V, f = from || home('home'); trail = []; if (k === 'all') { set({ tab: 'find', kind: 'find', by: {}, grid: '', title: 'Tìm kiếm', q, sort: '', found: true, from: f }); } else set({ ...home(k), q, found: true, from: f }); open(); $('search').value = q; }
   function typed() {
     const q = $('search').value; if (q === V.q) return;
     if (V.found) { if (!q.trim()) { const f = V.from || home('home'); set({ ...f, q: '' }); open(); } else { V.q = q; V.sort = ''; found = V.kind === 'find' ? found : null; if (V.kind === 'find') { gen++; load(true); } else { open(); counts(q); } } return; }
@@ -183,22 +183,22 @@
     if (trail.length || V.tab === 'films' || V.kind === 'folders') { V.q = q; V.sort = ''; V.down = false; open(); return; } // in what is open
     if (q.trim()) find(q, { ...V, scroll: top() });
   }
-  async function counts(q) { const n = (k) => lib('groups', { kind: k, q, n: 1 }).then((r) => r.total), [songs, artistN, album, films] = await run(Promise.all([lib('list', { q, n: 1 }).then((r) => r.total), n('artist'), n('album'), lib('list', { q, by: { video: 1 }, n: 1 }).then((r) => r.total)])) || []; if (V.q !== q || songs === undefined) return; ML.found({ songs, artist: artistN, album, films, lists: S.summary.lists.filter((l) => l.name.toLowerCase().includes(q.toLowerCase())).length }); }
+  async function counts(q) { const n = (k) => lib('groups', { kind: k, q, n: 1 }).then((r) => r.total), [songs, artistN, album, films] = await run(Promise.all([lib('list', { q, n: 1 }).then((r) => r.total), n('artist'), n('album'), lib('list', { q, by: { video: 1 }, n: 1 }).then((r) => r.total)])) || []; if (V.q !== q || songs === undefined) return; ML.found({ songs, artist: artistN, album, films, lists: S.summary.lists.filter((l) => groupName(l).toLowerCase().includes(q.toLowerCase())).length }); }
 
   // ---- nothing to show ----
   const why = () => {
     const s = S && S.summary;
-    if (!s) return ['Opening the library', '', ''];
-    if (V.q) return ['Nothing found', 'Try fewer words, or part of one. Accents and capitals don’t matter.', ''];
-    if (V.by.watch) return ['Nothing to continue', 'Videos you started and didn’t finish are here, on all your computers.', ''];
-    if (V.tab === 'films') return ['No videos yet', s.scan ? 'They show here as they are found.' : 'Videos in the library’s folders show here. Add the one they are in.', s.scan ? '' : 'Add a folder'];
-    if (V.tab === 'down') return ['Nothing downloaded', 'Songs you download play even when the computer they came from is off. Choose Download in a song’s or a playlist’s menu.', ''];
-    if (V.by.list === 'favorites') return ['No favorites yet', 'Press the heart beside a song.', ''];
-    if (V.by.list) return ['An empty playlist', 'Drag songs onto its name at the side, or choose Add to playlist in their menu.', ''];
-    if (V.kind === 'lists') return ['No playlists yet', 'Playlists are the same on all your computers.', ''];
-    if (!s.all && s.scan) return ['Looking for your music', 'Songs show here as they are found. You can go on doing other things.', ''];
-    if (!s.all) return ['Your music, from every computer', 'Choose a folder where this computer keeps music or videos; you can add more later. The files stay where they are and are never changed.', 'Add a folder'];
-    return ['Nothing here', '', ''];
+    if (!s) return ['Đang mở thư viện', '', ''];
+    if (V.q) return ['Không tìm thấy kết quả', 'Hãy thử bớt từ hoặc nhập một phần của từ. Tìm kiếm không phân biệt dấu và chữ hoa.', ''];
+    if (V.by.watch) return ['Chưa có video để xem tiếp', 'Video đang xem dở xuất hiện tại đây trên mọi máy tính của bạn.', ''];
+    if (V.tab === 'films') return ['Chưa có video', s.scan ? 'Video sẽ hiện ở đây khi được tìm thấy.' : 'Video trong các thư mục của thư viện sẽ hiện ở đây. Hãy thêm thư mục chứa video.', s.scan ? '' : 'Thêm thư mục'];
+    if (V.tab === 'down') return ['Chưa tải gì xuống', 'Nhạc đã tải vẫn phát được khi máy chứa tệp đã tắt. Chọn Tải xuống trong menu của bài hát hoặc danh sách phát.', ''];
+    if (V.by.list === 'favorites') return ['Chưa có mục yêu thích', 'Bấm vào trái tim bên cạnh bài hát.', ''];
+    if (V.by.list) return ['Danh sách phát trống', 'Kéo bài hát vào tên danh sách ở bên cạnh hoặc chọn Thêm vào danh sách phát trong menu của bài hát.', ''];
+    if (V.kind === 'lists') return ['Chưa có danh sách phát', 'Danh sách phát được đồng bộ trên mọi máy tính.', ''];
+    if (!s.all && s.scan) return ['Đang tìm nhạc', 'Bài hát sẽ hiện dần tại đây. Bạn có thể tiếp tục làm việc khác.', ''];
+    if (!s.all) return ['Nhạc từ mọi máy tính của bạn', 'Chọn một thư mục chứa nhạc hoặc video trên máy này. Bạn có thể thêm thư mục sau. Tệp gốc được giữ nguyên.', 'Thêm thư mục'];
+    return ['Chưa có gì ở đây', '', ''];
   };
   function says() { const [t, x, b] = why(); $('emptyTitle').textContent = t; $('emptyText').textContent = x; $('emptyBtn').textContent = b; $('emptyBtn').hidden = !b; }
 
@@ -223,20 +223,20 @@
   // What each column says; a click sorts by it, another the other way round, a third as it was.
   function cols() {
     const c = $('cols'), on = isSongs() && !V.grid && !V.by.watch, k = JSON.stringify([on, V.sort, V.down, inAlbum(), V.by, V.q === '']); c.hidden = !on; if (!on || c.dataset.k === k) return; c.dataset.k = k;
-    const h = (key, text, cls, downFirst) => { const is = V.sort === key; return el('button', { type: 'button', cls: `${cls}${is ? ' on' : ''}`, title: `Sort by ${text.toLowerCase()}`, 'aria-label': `${text}${is ? (V.down ? ', last first' : ', first first') : ''}`, onclick: () => (!is ? sortBy(key, downFirst) : V.down === !!downFirst ? sortBy(key, !downFirst) : sortBy('', false)) }, el('span', { cls: 'one', text }), is ? svg(I.chev, `ico${V.down ? '' : ' up'}`) : null); };
-    c.replaceChildren(el('span', { cls: 'lead', text: inAlbum() ? '#' : '' }), h('title', 'Title', 'w'), h('artist', 'Artist', 'ar'), h('album', 'Album', 'al'), h('year', 'Year', 'yr', true), el('span', { cls: 'where' }), el('span', { cls: 'acts' }), h('length', 'Time', 'len', true));
+    const h = (key, text, cls, downFirst) => { const is = V.sort === key; return el('button', { type: 'button', cls: `${cls}${is ? ' on' : ''}`, title: `Sắp xếp theo ${text.toLowerCase()}`, 'aria-label': `${text}${is ? (V.down ? ', giảm dần' : ', tăng dần') : ''}`, onclick: () => (!is ? sortBy(key, downFirst) : V.down === !!downFirst ? sortBy(key, !downFirst) : sortBy('', false)) }, el('span', { cls: 'one', text }), is ? svg(I.chev, `ico${V.down ? '' : ' up'}`) : null); };
+    c.replaceChildren(el('span', { cls: 'lead', text: inAlbum() ? '#' : '' }), h('title', 'Tiêu đề', 'w'), h('artist', 'Nghệ sĩ', 'ar'), h('album', 'Album', 'al'), h('year', 'Năm', 'yr', true), el('span', { cls: 'where' }), el('span', { cls: 'acts' }), h('length', 'Thời lượng', 'len', true));
     $('list').classList.toggle('album', inAlbum()); c.classList.toggle('album', inAlbum());
   }
-  const flags = (r) => [r.dl ? el('span', { cls: 'tag good', text: 'Downloaded' }) : null, r.z ? el('span', { cls: 'tag warn', text: 'Damaged' }) : null, !r.on && !r.gone ? el('span', { cls: 'tag', text: 'Away', title: `On ${nameOf(r.dev)}, which isn’t connected` }) : null, !r.mine && r.on && !r.dl ? el('span', { cls: 'tag', text: nameOf(r.dev), title: `On ${nameOf(r.dev)}` }) : null].filter(Boolean);
+  const flags = (r) => [r.dl ? el('span', { cls: 'tag good', text: 'Đã tải' }) : null, r.z ? el('span', { cls: 'tag warn', text: 'Bị hỏng' }) : null, !r.on && !r.gone ? el('span', { cls: 'tag', text: 'Ngoại tuyến', title: `Trên ${nameOf(r.dev)}, hiện chưa kết nối` }) : null, !r.mine && r.on && !r.dl ? el('span', { cls: 'tag', text: nameOf(r.dev), title: `Trên ${nameOf(r.dev)}` }) : null].filter(Boolean);
   const eq = (on) => el('span', { cls: `eq${on ? '' : ' still'}` }, el('i'), el('i'), el('i'));
   // A song. o: {q: to mark, playing, play, select, menu, ids: what is carried, short: without its columns}
   function songRow(r, i, o) {
-    const now = r.i === o.playing, album = !o.short && inAlbum(), go1 = () => (r.on ? run(o.play()) : toast('The computer that has it isn’t connected.', true)), m = o.menu || ((w) => songMenu(w, [r.i], [r]));
-    const lead = el('div', { cls: 'lead' }, album ? el('span', { cls: 'num', text: r.n || '' }) : art(r.c && r.on ? r.i : '', r.v ? I.film : I.note), now ? eq(player().playing) : null, el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': now && player().playing ? 'Pause' : `Play ${r.t}`, title: now && player().playing ? 'Pause' : 'Play', onclick: (e) => { e.stopPropagation(); if (now) ctl({ do: 'toggle' }); else go1(); }, ondblclick: (e) => e.stopPropagation() }, svg(now && player().playing ? I.pause : I.play, 'ico fill')));
-    const who = r.v ? ML.ep(r) || r.a || 'Video' : r.a || (r.gone ? '' : 'Unknown artist'), to = (cls, text, fn) => el('span', { cls: `one ${cls}` }, text ? el('span', { cls: fn ? 'to' : '', onclick: fn ? (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.stopPropagation(); fn(); } : undefined }, ...mark(text, o.q)) : null);
+    const now = r.i === o.playing, album = !o.short && inAlbum(), go1 = () => (r.on ? run(o.play()) : toast('Máy tính chứa tệp chưa kết nối.', true)), m = o.menu || ((w) => songMenu(w, [r.i], [r]));
+    const lead = el('div', { cls: 'lead' }, album ? el('span', { cls: 'num', text: r.n || '' }) : art(r.c && r.on ? r.i : '', r.v ? I.film : I.note), now ? eq(player().playing) : null, el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': now && player().playing ? 'Tạm dừng' : `Phát ${r.t}`, title: now && player().playing ? 'Tạm dừng' : 'Phát', onclick: (e) => { e.stopPropagation(); if (now) ctl({ do: 'toggle' }); else go1(); }, ondblclick: (e) => e.stopPropagation() }, svg(now && player().playing ? I.pause : I.play, 'ico fill')));
+    const who = r.v ? ML.ep(r) || r.a || 'Video' : r.a || (r.gone ? '' : 'Chưa rõ nghệ sĩ'), to = (cls, text, fn) => el('span', { cls: `one ${cls}` }, text ? el('span', { cls: fn ? 'to' : '', onclick: fn ? (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.stopPropagation(); fn(); } : undefined }, ...mark(text, o.q)) : null);
     const e = el('div', { cls: `row${o.cls || ''}${now ? ' playing' : ''}${r.on ? '' : ' away'}${o.short ? ' short' : ''}`, role: 'option', 'aria-selected': String(!!o.selected), draggable: !!r.on || !!r.gone, onclick: o.select, ondblclick: go1, oncontextmenu: (ev) => { ev.preventDefault(); m(ev, true); }, ondragstart: (ev) => ML.carry(ev, o.carry ? o.carry() : { ids: async () => [r.i], n: 1, title: r.t }) },
       lead, el('div', { cls: 'w' }, el('div', { cls: 't one' }, ...mark(r.t, o.q)), el('div', { cls: 's one' }, ...mark(who, o.q))), to('ar', who, r.a && !r.v ? () => artist(r) : null), to('al', r.b, r.al ? () => albumOf(r) : null), el('span', { cls: 'yr', text: r.y || '' }), el('div', { cls: 'where' }, ...flags(r).slice(0, 1)),
-      el('div', { cls: 'acts' }, r.v ? null : (() => { const b = icon(I.heart, r.fv ? 'Not a favorite' : 'Add to favorites', () => like([r.i], !r.fv), `small heart${r.fv ? ' liked' : ''}`); b.tabIndex = -1; return b; })(), (() => { const b = icon(I.enqueue, 'Add to the queue', () => ML.enqueue([r.i]), 'small add'); b.tabIndex = -1; return b; })(), (() => { const b = icon(I.dots, 'More', (ev) => m(ev.currentTarget), 'small'); b.tabIndex = -1; return b; })()),
+      el('div', { cls: 'acts' }, r.v ? null : (() => { const b = icon(I.heart, r.fv ? 'Bỏ yêu thích' : 'Thêm vào mục yêu thích', () => like([r.i], !r.fv), `small heart${r.fv ? ' liked' : ''}`); b.tabIndex = -1; return b; })(), (() => { const b = icon(I.enqueue, 'Thêm vào hàng đợi', () => ML.enqueue([r.i]), 'small add'); b.tabIndex = -1; return b; })(), (() => { const b = icon(I.dots, 'Thêm', (ev) => m(ev.currentTarget), 'small'); b.tabIndex = -1; return b; })()),
       el('span', { cls: 'len', text: r.l ? time(r.l) : '' }));
     return e;
   }
@@ -246,15 +246,15 @@
   function line(r, i, playing) {
     const cls = `${sel.has(i) ? ' sel' : ''}${cur === i ? ' cur' : ''}`;
     if (r.i) return songRow(r, i, { q: V.q, playing, cls, selected: sel.has(i), select: (e) => choose(e, i), play: () => playFrom(i), carry: () => carryChosen(i, r), menu: (w) => { hold(i); menuOfChosen(w); } });
-    const name = r.name || nameOf(r.dev), to = into2(r), sub = V.kind === 'artist' ? `${many(r.n, 'song')}${r.al ? ` · ${many(r.al, 'album')}` : ''}` : V.kind === 'album' ? [r.who, r.y || '', many(r.n, 'song')].filter(Boolean).join(' · ') : many(r.n, 'song'), list = V.kind === 'lists', by = idsBy(to);
+    const name = groupName(r) || nameOf(r.dev), to = into2(r), sub = V.kind === 'artist' ? `${many(r.n, 'bài hát')}${r.al ? ` · ${many(r.al, 'album')}` : ''}` : V.kind === 'album' ? [r.who, r.y || '', many(r.n, 'bài hát')].filter(Boolean).join(' · ') : many(r.n, 'bài hát'), list = V.kind === 'lists', by = idsBy(to);
     const e = el('div', { cls: `row group${cls}`, role: 'option', draggable: true, onclick: () => { cur = i; go(to, true); }, oncontextmenu: (ev) => { ev.preventDefault(); groupMenu(ev, r, to, list); }, ondragstart: (ev) => ML.carry(ev, { ids: by, n: r.n, title: name }) },
-      el('div', { cls: 'lead' }, art(r.c, V.kind === 'folders' ? (V.dev ? I.dir : I.pc) : { lists: r.id === 'favorites' ? I.heart : I.list, genre: I.genre, year: I.year, artist: I.person, album: I.disc }[V.kind] || I.note, V.kind === 'artist' ? 'round' : '', V.kind === 'artist' || V.kind === 'album' ? name : ''), el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Play ${name}`, title: 'Play', onclick: (ev) => { ev.stopPropagation(); run(by().then((x) => playIds(x))); } }, svg(I.play, 'ico fill'))),
-      el('div', { cls: 'w' }, el('div', { cls: 't one' }, ...mark(name, V.q)), el('div', { cls: 's one' }, ...mark(sub, V.kind === 'album' ? V.q : ''))), el('div', { cls: 'acts' }, icon(I.enqueue, 'Add to the queue', async () => ML.enqueue(await by()), 'small add'), icon(I.dots, 'More', (ev) => groupMenu(ev.currentTarget, r, to, list))), svg(I.right, 'ico open'));
+      el('div', { cls: 'lead' }, art(r.c, V.kind === 'folders' ? (V.dev ? I.dir : I.pc) : { lists: r.id === 'favorites' ? I.heart : I.list, genre: I.genre, year: I.year, artist: I.person, album: I.disc }[V.kind] || I.note, V.kind === 'artist' ? 'round' : '', V.kind === 'artist' || V.kind === 'album' ? name : ''), el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Phát ${name}`, title: 'Phát', onclick: (ev) => { ev.stopPropagation(); run(by().then((x) => playIds(x))); } }, svg(I.play, 'ico fill'))),
+      el('div', { cls: 'w' }, el('div', { cls: 't one' }, ...mark(name, V.q)), el('div', { cls: 's one' }, ...mark(sub, V.kind === 'album' ? V.q : ''))), el('div', { cls: 'acts' }, icon(I.enqueue, 'Thêm vào hàng đợi', async () => ML.enqueue(await by()), 'small add'), icon(I.dots, 'Thêm', (ev) => groupMenu(ev.currentTarget, r, to, list))), svg(I.right, 'ico open'));
     return list ? target(e, (ids) => into(r, ids)) : e;
   }
   // Inside an artist, an album…: what is shown then.
   const deeper = { artist: (r) => ({ by: { artist: r.k }, hero: 'artist', cover: r.c }), album: (r) => ({ by: { album: r.k }, hero: 'album', who: r.who, y: r.y, cover: r.c }), genre: (r) => ({ by: { genre: r.k }, hero: 'genre', cover: r.c }), year: (r) => ({ by: { year: Number(r.k) }, hero: 'year', cover: r.c }), show: (r) => ({ by: { video: 1, show: r.k }, hero: 'show', cover: r.c, grid: 'film', tab: 'films' }), list: (r) => ({ by: { list: r.id }, hero: 'list', tab: 'lists' }) };
-  const viewOf = (k, r) => ({ ...home(k === 'list' ? 'lists' : k === 'show' ? 'films' : k), kind: 'songs', grid: '', title: r.name, ...deeper[k](r) });
+  const viewOf = (k, r) => ({ ...home(k === 'list' ? 'lists' : k === 'show' ? 'films' : k), kind: 'songs', grid: '', title: groupName(r), ...deeper[k](r) });
   const into2 = (r) => (V.kind === 'folders' ? (V.dev ? { ...V, at: V.at ? `${V.at}/${r.name}` : r.name, title: r.name, q: '' } : { ...V, dev: r.dev, at: '', title: nameOf(r.dev), q: '' }) : viewOf(V.kind === 'lists' ? 'list' : V.kind, r));
   const inside = (k, r) => go(viewOf(k, r), true);
   const byOf = (v) => (v.kind === 'folders' ? { by: { under: [v.dev, v.at || ''] } } : { by: v.by });
@@ -265,14 +265,14 @@
   const ep = (r) => (r.sh ? `${r.sh} · ${r.sn}x${String(r.en).padStart(2, '0')}` : '');
   // A film, a series, an album or an artist, with its picture. The button on it plays; a click on a film chooses it, as in the list.
   function tile(r, i, playing) {
-    const film = !!r.i, wide = V.grid === 'film', name = film ? r.t : r.name, to = film ? null : into2(r), open1 = () => (film ? playFrom(i) : go(to, true)), by = film ? null : idsBy(to);
+    const film = !!r.i, wide = V.grid === 'film', name = film ? r.t : groupName(r), to = film ? null : into2(r), open1 = () => (film ? playFrom(i) : go(to, true)), by = film ? null : idsBy(to);
     const pic = art((film ? r.c && r.on : r.c) ? (film ? r.i : r.c) : '', wide ? I.film : V.grid === 'artist' ? I.person : I.disc, '', wide ? '' : name), left = film && r.at && r.l ? Math.min(100, (r.at / r.l) * 100) : 0;
-    const p = el('div', { cls: 'pic' }, pic, film && r.l ? el('span', { cls: 'time', text: time(r.l) }) : null, film && r.h ? el('span', { cls: 'hd', text: r.h >= 2000 || r.w >= 3800 ? '4K' : r.h >= 1000 || r.w >= 1900 ? 'HD' : '' }) : null, film && r.done ? el('span', { cls: 'seen', text: 'Seen' }) : null, el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Play ${name}`, title: 'Play', onclick: (e) => { e.stopPropagation(); if (film) playFrom(i); else run(by().then((x) => playIds(x))); } }, svg(I.play, 'ico fill')));
+    const p = el('div', { cls: 'pic' }, pic, film && r.l ? el('span', { cls: 'time', text: time(r.l) }) : null, film && r.h ? el('span', { cls: 'hd', text: r.h >= 2000 || r.w >= 3800 ? '4K' : r.h >= 1000 || r.w >= 1900 ? 'HD' : '' }) : null, film && r.done ? el('span', { cls: 'seen', text: 'Đã xem' }) : null, el('button', { cls: 'go', type: 'button', tabIndex: -1, 'aria-label': `Phát ${name}`, title: 'Phát', onclick: (e) => { e.stopPropagation(); if (film) playFrom(i); else run(by().then((x) => playIds(x))); } }, svg(I.play, 'ico fill')));
     if (left) { const b = el('i'); b.style.width = `${left}%`; p.append(el('div', { cls: 'left' }, b)); }
-    const sub = film ? [V.by.show !== undefined ? `${r.sn}x${String(r.en).padStart(2, '0')}` : ep(r) || r.a, r.y || ''].filter(Boolean).join(' · ') : V.kind === 'show' ? many(r.n, 'episode') : V.kind === 'artist' ? many(r.n, 'song') : V.hero === 'artist' ? [r.y || '', many(r.n, 'song')].filter(Boolean).join(' · ') : [r.who, r.y || ''].filter(Boolean).join(' · ');
+    const sub = film ? [V.by.show !== undefined ? `${r.sn}x${String(r.en).padStart(2, '0')}` : ep(r) || r.a, r.y || ''].filter(Boolean).join(' · ') : V.kind === 'show' ? many(r.n, 'tập') : V.kind === 'artist' ? many(r.n, 'bài hát') : V.hero === 'artist' ? [r.y || '', many(r.n, 'bài hát')].filter(Boolean).join(' · ') : [r.who, r.y || ''].filter(Boolean).join(' · ');
     const m = (w) => { if (!film) return groupMenu(w, r, to); hold(i); return menuOfChosen(w); };
     return el('div', { cls: `tile ${V.grid}${sel.has(i) ? ' sel' : ''}${cur === i ? ' cur' : ''}${film && !r.on ? ' away' : ''}${film && r.i === playing ? ' playing' : ''}`, role: 'option', title: name, draggable: true, onclick: (e) => (film ? choose(e, i) : ((cur = i), open1())), ondblclick: () => film && open1(), oncontextmenu: (e) => { e.preventDefault(); m(e); }, ondragstart: (e) => ML.carry(e, film ? carryChosen(i, r) : { ids: by, n: r.n, title: name }) },
-      p, el('div', { cls: 'w' }, el('div', { cls: 't one' }, ...mark(name, V.q)), el('div', { cls: 's one' }, ...(film ? flags(r).slice(0, 1) : []), sub)), el('span', { cls: 'acts' }, film ? null : icon(I.enqueue, 'Add to the queue', async () => ML.enqueue(await by()), 'small add'), icon(I.dots, 'More', (e) => m(e.currentTarget))));
+      p, el('div', { cls: 'w' }, el('div', { cls: 't one' }, ...mark(name, V.q)), el('div', { cls: 's one' }, ...(film ? flags(r).slice(0, 1) : []), sub)), el('span', { cls: 'acts' }, film ? null : icon(I.enqueue, 'Thêm vào hàng đợi', async () => ML.enqueue(await by()), 'small add'), icon(I.dots, 'Thêm', (e) => m(e.currentTarget))));
   }
 
   // ---- choosing songs ----
@@ -290,17 +290,17 @@
   function picked() {
     const p = $('picked'), n = sel.size;
     p.hidden = n < 2; if (n < 2) return;
-    p.replaceChildren(el('b', { cls: 'one', text: `${n.toLocaleString()} chosen` }), btn('Play', async () => playIds(await chosen()), 'primary', I.play), icon(I.enqueue, 'Add to the queue', async () => ML.enqueue(await chosen()), ''), icon(I.plus, 'Add to playlist', async () => addTo(await chosen()), ''), icon(I.heart, 'Add to favorites', async () => like(await chosen(), true), ''), icon(I.dots, 'More', (e) => menuOfChosen(e.currentTarget), ''), icon(I.x, 'Clear the selection', () => { sel.clear(); repaint(); }, ''));
+    p.replaceChildren(el('b', { cls: 'one', text: `${n.toLocaleString()} chosen` }), btn('Phát', async () => playIds(await chosen()), 'primary', I.play), icon(I.enqueue, 'Thêm vào hàng đợi', async () => ML.enqueue(await chosen()), ''), icon(I.plus, 'Thêm vào danh sách phát', async () => addTo(await chosen()), ''), icon(I.heart, 'Thêm vào mục yêu thích', async () => like(await chosen(), true), ''), icon(I.dots, 'Thêm', (e) => menuOfChosen(e.currentTarget), ''), icon(I.x, 'Bỏ chọn', () => { sel.clear(); repaint(); }, ''));
   }
-  async function like(ids, on) { await run(lib('fav', ids, on)); if (ids.length > 1 || !on) toast(on ? `${many(ids.length, 'song')} in Favorites.` : 'Not a favorite any more.'); }
+  async function like(ids, on) { await run(lib('fav', ids, on)); if (ids.length > 1 || !on) toast(on ? `${many(ids.length, 'bài hát')} trong mục yêu thích.` : 'Đã bỏ yêu thích.'); }
 
   // ---- playing ----
-  const playIds = (ids, o = {}) => (ids.length ? ctl({ do: 'play', ids, at: 0, mix: false, ...o }) : toast('Nothing that can be played now.', true));
+  const playIds = (ids, o = {}) => (ids.length ? ctl({ do: 'play', ids, at: 0, mix: false, ...o }) : toast('Hiện chưa có nội dung phát được.', true));
   const folderQuery = () => (V.kind === 'folders' ? { by: { under: [V.dev, V.at || ''] }, q: V.q } : query());
-  async function playQuery(q, mix, from) { const r = await run(lib('ids', { ...q, mix, from })); if (!r) return; playIds(r.ids, { at: r.at, mix: !!mix, order: r.order }); if (r.total > r.ids.length && mix) toast(`Playing ${r.ids.length.toLocaleString()} of them.`); }
+  async function playQuery(q, mix, from) { const r = await run(lib('ids', { ...q, mix, from })); if (!r) return; playIds(r.ids, { at: r.at, mix: !!mix, order: r.order }); if (r.total > r.ids.length && mix) toast(`Đang phát ${r.ids.length.toLocaleString('vi-VN')} mục.`); }
   const playAll = (mix) => playQuery(folderQuery(), mix);
   async function playFrom(i) {
-    const r = rowAt(i); if (!r || !r.i) return; if (!r.on) { toast('The computer that has it isn’t connected.', true); return; }
+    const r = rowAt(i); if (!r || !r.i) return; if (!r.on) { toast('Máy tính chứa tệp chưa kết nối.', true); return; }
     if (V.by.video && V.by.show === undefined && !r.sh) { playIds([r.i]); return; }
     if (V.by.video && r.sh && V.by.show === undefined) { const g = await run(lib('groups', { kind: 'show', q: r.sh, n: 20 })), k = g && g.rows.find((x) => x.name === r.sh), x = k && await run(lib('ids', { by: { video: 1, show: k.k }, from: r.i })); playIds(x && x.ids.length ? x.ids : [r.i], x ? { at: x.at } : {}); return; }
     const o = V.kind === 'folders' ? { by: { in: [V.dev, V.at] }, q: V.q } : query(); const x = await run(lib('ids', { ...o, from: r.i, pos: i })); if (x) playIds(x.ids.length ? x.ids : [r.i], { at: x.at });
@@ -311,35 +311,35 @@
   function songMenu(where, ids, some, listed) {
     const one = ids.length === 1 ? some[0] : null, list = listed && V.by.list;
     menu(where, [
-      ['Play', () => playIds(ids)], ['Play next', () => ML.enqueue(ids, true)], ['Add to the queue', () => ML.enqueue(ids)], '-', ['Add to playlist…', () => addTo(ids)], one && one.v ? null : one && one.fv ? ['Not a favorite', () => like(ids, false)] : ['Add to favorites', () => like(ids, true)],
-      list ? [list === 'favorites' ? 'Take out of Favorites' : 'Take out of this playlist', () => lib('listRemove', list, ids)] : null, '-',
-      some.some((r) => !r.dl && !r.mine) && S.can.files ? ['Download', () => download(ids)] : null, some.some((r) => r.dl) ? ['Remove the download', () => TWINDESK.call('down', { do: 'remove', ids })] : null,
-      one && one.v ? [one.done ? 'Mark as not seen' : 'Mark as seen', () => lib('seen', one.i, !one.done)] : null, one && one.v && one.at ? ['Play from the beginning', () => playIds(ids, { pos: 0 })] : null,
-      ['Edit details…', () => ML.edit(ids, one)], some.some((r) => !r.v) ? ['Find details online', () => ML.online(ids)] : null, one && !one.gone ? ['Where it is…', () => ML.info(one.i)] : null, '-',
-      one && one.a && !one.v ? [`Go to ${one.A || one.a}`, () => artist(one)] : null, one && one.al ? [`Go to ${one.b}`, () => albumOf(one)] : null,
+      ['Phát', () => playIds(ids)], ['Phát tiếp theo', () => ML.enqueue(ids, true)], ['Thêm vào hàng đợi', () => ML.enqueue(ids)], '-', ['Thêm vào danh sách phát…', () => addTo(ids)], one && one.v ? null : one && one.fv ? ['Bỏ yêu thích', () => like(ids, false)] : ['Thêm vào mục yêu thích', () => like(ids, true)],
+      list ? [list === 'favorites' ? 'Bỏ khỏi mục yêu thích' : 'Bỏ khỏi danh sách phát này', () => lib('listRemove', list, ids)] : null, '-',
+      some.some((r) => !r.dl && !r.mine) && S.can.files ? ['Tải xuống', () => download(ids)] : null, some.some((r) => r.dl) ? ['Xóa bản tải xuống', () => TWINDESK.call('down', { do: 'remove', ids })] : null,
+      one && one.v ? [one.done ? 'Đánh dấu chưa xem' : 'Đánh dấu đã xem', () => lib('seen', one.i, !one.done)] : null, one && one.v && one.at ? ['Phát từ đầu', () => playIds(ids, { pos: 0 })] : null,
+      ['Chỉnh sửa thông tin…', () => ML.edit(ids, one)], some.some((r) => !r.v) ? ['Tìm thông tin trên mạng', () => ML.online(ids)] : null, one && !one.gone ? ['Vị trí tệp…', () => ML.info(one.i)] : null, '-',
+      one && one.a && !one.v ? [`Đến ${one.A || one.a}`, () => artist(one)] : null, one && one.al ? [`Đến ${one.b}`, () => albumOf(one)] : null,
     ]);
   }
   const idsOf = async (o) => (await lib('ids', { ...o, all: 1 })).ids;
   function wholeMenu(where) {
     const q = query(), list = V.by.list;
-    menu(where, [['Add all to the queue', async () => ML.enqueue((await lib('ids', q)).ids)], ['Add all to a playlist…', async () => addTo(await idsOf(q))], S.can.files ? ['Download all', async () => download(await idsOf(q))] : null, ['Find details online', async () => ML.online(await idsOf(q))], ['Choose all (Ctrl+A)', selectAll],
-      V.tab === 'down' ? '-' : null, V.tab === 'down' ? ['Remove all downloads', () => sure('Remove all downloads?', 'The songs stay on the computers they came from.', 'Remove', () => TWINDESK.call('down', { do: 'removeAll' })), 1] : null,
-      ...(list && list !== 'favorites' ? ['-', ['Rename…', () => ask('Rename the playlist', V.title, 'Rename', async (n) => { await lib('listName', list, n); V.title = n; head(); })], ['Delete the playlist', () => dropList(list, V.title, true), 1]] : [])]);
+    menu(where, [['Thêm tất cả vào hàng đợi', async () => ML.enqueue((await lib('ids', q)).ids)], ['Thêm tất cả vào danh sách phát…', async () => addTo(await idsOf(q))], S.can.files ? ['Tải xuống tất cả', async () => download(await idsOf(q))] : null, ['Tìm thông tin trên mạng', async () => ML.online(await idsOf(q))], ['Chọn tất cả (Ctrl+A)', selectAll],
+      V.tab === 'down' ? '-' : null, V.tab === 'down' ? ['Xóa mọi bản tải xuống', () => sure('Xóa mọi bản tải xuống?', 'Bài hát vẫn còn trên máy tính gốc.', 'Xóa', () => TWINDESK.call('down', { do: 'removeAll' })), 1] : null,
+      ...(list && list !== 'favorites' ? ['-', ['Đổi tên…', () => ask('Đổi tên danh sách phát', V.title, 'Đổi tên', async (n) => { await lib('listName', list, n); V.title = n; head(); })], ['Xóa danh sách phát', () => dropList(list, V.title, true), 1]] : [])]);
   }
   function groupMenu(where, r, v, list) {
     const o = byOf(v);
-    menu(where, [['Play', async () => playIds((await lib('ids', o)).ids)], ['Shuffle', () => playQuery(o, true)], ['Play next', async () => ML.enqueue((await lib('ids', o)).ids, true)], ['Add to the queue', async () => ML.enqueue((await lib('ids', o)).ids)], '-', list ? null : ['Add to playlist…', async () => addTo(await idsOf(o))], S.can.files ? ['Download', async () => download(await idsOf(o))] : null,
-      ...(list && r.id !== 'favorites' ? ['-', ['Rename…', () => ask('Rename the playlist', r.name, 'Rename', (n) => lib('listName', r.id, n))], ['Delete', () => dropList(r.id, r.name, V.by.list === r.id), 1]] : [])]);
+    menu(where, [['Phát', async () => playIds((await lib('ids', o)).ids)], ['Phát ngẫu nhiên', () => playQuery(o, true)], ['Phát tiếp theo', async () => ML.enqueue((await lib('ids', o)).ids, true)], ['Thêm vào hàng đợi', async () => ML.enqueue((await lib('ids', o)).ids)], '-', list ? null : ['Thêm vào danh sách phát…', async () => addTo(await idsOf(o))], S.can.files ? ['Tải xuống', async () => download(await idsOf(o))] : null,
+      ...(list && r.id !== 'favorites' ? ['-', ['Đổi tên…', () => ask('Đổi tên danh sách phát', r.name, 'Đổi tên', (n) => lib('listName', r.id, n))], ['Xóa', () => dropList(r.id, r.name, V.by.list === r.id), 1]] : [])]);
   }
   function selectAll() { sel = new Set(Array.from({ length: Math.min(total, 5000) }, (_, i) => i)); repaint(); }
-  async function download(ids) { const n = await run(TWINDESK.call('down', { do: 'add', ids })); if (n !== undefined) toast(n ? `${many(n, 'song')} on the way to this computer.` : 'Those are here already.'); }
-  const dropList = (id, name, away) => sure(`Delete “${name}”?`, 'It goes on all your computers. The songs stay.', 'Delete', async () => { await lib('listDelete', id); if (away) go(home('lists')); });
-  const newList = (ids) => ask('New playlist', '', 'Create', async (n) => { await lib('listNew', n, ids); toast(ids.length ? `${many(ids.length, 'song')} in “${n}”.` : `“${n}” is there: drag songs onto it.`); });
+  async function download(ids) { const n = await run(TWINDESK.call('down', { do: 'add', ids })); if (n !== undefined) toast(n ? `${many(n, 'bài hát')} đang được tải xuống to this computer.` : 'Các mục này đã có trên máy.'); }
+  const dropList = (id, name, away) => sure(`Delete “${name}”?`, 'Danh sách sẽ bị xóa trên mọi máy tính. Các bài hát vẫn được giữ lại.', 'Delete', async () => { await lib('listDelete', id); if (away) go(home('lists')); });
+  const newList = (ids) => ask('Danh sách phát mới', '', 'Tạo', async (n) => { await lib('listNew', n, ids); toast(ids.length ? `${many(ids.length, 'bài hát')} trong “${n}”.` : `Đã tạo “${n}”. Kéo bài hát vào danh sách.`); });
   function addTo(ids) {
     if (!ids || !ids.length) return;
     const l = S.summary.lists.slice().sort((a, b) => (b.id === 'favorites') - (a.id === 'favorites'));
     if (!l.length) { newList(ids); return; }
-    dialog(`Add ${ids.length === 1 ? 'the song' : many(ids.length, 'song')} to`, l.map((p) => el('button', { cls: 'pick', type: 'button', onclick: () => { $('dlg').close(); run(into(p, ids)); } }, svg(p.id === 'favorites' ? I.heart : I.list), el('span', { cls: 'w one', text: p.name }), el('span', { cls: 'small muted', text: many(p.n, 'song') }))), [no(), yes('New playlist…', () => newList(ids))]);
+    dialog(`Thêm ${many(ids.length, 'bài hát')} vào`, l.map((p) => el('button', { cls: 'pick', type: 'button', onclick: () => { $('dlg').close(); run(into(p, ids)); } }, svg(p.id === 'favorites' ? I.heart : I.list), el('span', { cls: 'w one', text: groupName(p) }), el('span', { cls: 'small muted', text: many(p.n, 'bài hát') }))), [no(), yes('Danh sách phát mới…', () => newList(ids))]);
   }
 
   // ---- keys and the rest ----
@@ -396,7 +396,7 @@
     const m = S.moved, n = m ? m.n : 0; if (n === went) return;
     const first = went < 0; went = n; if (first || !m || !S.players.some((p) => p.dev === m.to)) return;
     const mine = (ML.dev || S.me) === m.from; if (mine) ML.dev = m.to === S.me ? '' : m.to;
-    if ((ML.dev || S.me) === m.to) { ML.queueFrom(); toast(`Now playing on ${m.to === S.me ? 'this computer' : nameOf(m.to)}.`); }
+    if ((ML.dev || S.me) === m.to) { ML.queueFrom(); toast(`Đang phát trên ${m.to === S.me ? 'máy tính này' : nameOf(m.to)}.`); }
   }
 
   Object.assign(ML, { player, nameOf, ctl, go, home, inside, viewOf, scope, artist, album: albumOf, ep, songRow, songMenu, groupMenu, playIds, playQuery, addTo, newList, like, paint });

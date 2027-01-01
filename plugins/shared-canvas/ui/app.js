@@ -35,7 +35,7 @@
     for (const x of ids) waiting.delete(x);
     try {
       const r = await TwinDesk.call('put', { id, els: list });
-      if (id === board && r) { if (r.was === known) known = r.rev; if (r.full) say('This board is full. Start another one.'); }
+      if (id === board && r) { if (r.was === known) known = r.rev; if (r.full) say('Bảng này đã đầy. Hãy tạo bảng khác.'); }
     } catch (e) {
       if (id === board) { for (const x of ids) waiting.add(x); if (/any more/.test(e.message)) waiting.clear(); else setTimeout(() => later(0), 2500); say(e.message); }
     } finally { sending = false; if (waiting.size) later(80); }
@@ -188,15 +188,15 @@
     return r;
   }
   async function keep(blob, bitmap) { const key = newId(), r = await parts(blob, (p) => TwinDesk.call('addFile', { key, ...p })); images.set(r.id, bitmap); blobs.set(r.id, blob); return r.id; }
-  const toBlob = (c, type, q) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('This image couldn’t be read.'))), type, q));
+  const toBlob = (c, type, q) => new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('Không đọc được ảnh này.'))), type, q));
   const surface = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
   // As it is when it is small enough and of a kind every device shows; else smaller, and as WebP.
   async function addImage(blob, at, i = 0) {
     let bmp;
     try { bmp = await createImageBitmap(blob); } catch (_) {
-      if (!/svg/.test(blob.type)) throw new Error('This image couldn’t be read.');
+      if (!/svg/.test(blob.type)) throw new Error('Không đọc được ảnh này.');
       const img = new Image(), url = URL.createObjectURL(blob);
-      try { img.src = url; await img.decode(); const k = Math.min(4, 1600 / Math.max(img.naturalWidth || 300, img.naturalHeight || 300)), c = surface((img.naturalWidth || 300) * k, (img.naturalHeight || 300) * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); blob = await toBlob(c, 'image/png'); bmp = await createImageBitmap(blob); } catch (_e) { throw new Error('This image couldn’t be read.'); } finally { URL.revokeObjectURL(url); }
+      try { img.src = url; await img.decode(); const k = Math.min(4, 1600 / Math.max(img.naturalWidth || 300, img.naturalHeight || 300)), c = surface((img.naturalWidth || 300) * k, (img.naturalHeight || 300) * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); blob = await toBlob(c, 'image/png'); bmp = await createImageBitmap(blob); } catch (_e) { throw new Error('Không đọc được ảnh này.'); } finally { URL.revokeObjectURL(url); }
     }
     const big = Math.max(bmp.width, bmp.height);
     if (big > 2600 || blob.size > 3e6 || !/^image\/(png|jpeg|webp|gif)$/.test(blob.type)) {
@@ -213,19 +213,19 @@
   }
   async function addImages(files, at) {
     let i = 0;
-    for (const f of files) { try { say('Adding the image…', 0, 1); await addImage(f, at, i++); hush(); } catch (e) { say(e.message); } }
+    for (const f of files) { try { say('Đang thêm ảnh…', 0, 1); await addImage(f, at, i++); hush(); } catch (e) { say(e.message); } }
   }
 
   // Hidden for good: that part of the picture is made of a few large squares, in a new image. Nothing under them is kept in it.
   async function hide(x1, y1, x2, y2) {
     const [a, b, c, d] = [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)];
     const e = [...order].reverse().find((x) => x.type === 'image' && Draw.around([x])[0] < c && Draw.around([x])[2] > a && Draw.around([x])[1] < d && Draw.around([x])[3] > b), bmp = e && image(e.fileId);
-    if (!bmp) return say('Hide covers part of an image. Drag over an image.');
+    if (!bmp) return say('Kéo trên ảnh để che một phần ảnh.');
     // The dragged box in the image's own pixels, whichever way it was turned.
     const mid = Draw.centre(e), px = [[a, b], [c, b], [c, d], [a, d]].map((p) => { const q = Draw.turn(p, mid, -(e.angle || 0)); return [((q[0] - e.x) / e.width) * bmp.width, ((q[1] - e.y) / e.height) * bmp.height]; });
     const [sx, sy] = e.scale || [1, 1], xs = px.map((p) => (sx < 0 ? bmp.width - p[0] : p[0])), ys = px.map((p) => (sy < 0 ? bmp.height - p[1] : p[1]));
     const X1 = clamp(Math.floor(Math.min(...xs)), 0, bmp.width), Y1 = clamp(Math.floor(Math.min(...ys)), 0, bmp.height), X2 = clamp(Math.ceil(Math.max(...xs)), 0, bmp.width), Y2 = clamp(Math.ceil(Math.max(...ys)), 0, bmp.height);
-    if (X2 - X1 < 2 || Y2 - Y1 < 2) return say('Hide covers part of an image. Drag over an image.');
+    if (X2 - X1 < 2 || Y2 - Y1 < 2) return say('Kéo trên ảnh để che một phần ảnh.');
     const cv = surface(bmp.width, bmp.height), t = cv.getContext('2d', { willReadFrequently: true });
     t.drawImage(bmp, 0, 0);
     const s = Math.max(12, Math.min(X2 - X1, Y2 - Y1) / 2, Math.max(X2 - X1, Y2 - Y1) / 24);
@@ -259,10 +259,10 @@
   // ---- tools ----
   const P = (d, o = '') => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${o}>${d}</svg>`;
   const TOOLS = [
-    ['select', 'Select', 'V', '<path d="M6 4l12 7-5.200 1.500L10 18z"/>'], ['hand', 'Move the board', 'H', '<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11V5a1.500 1.500 0 0 1 3 0v6V6.500a1.500 1.500 0 0 1 3 0V14a6 6 0 0 1-6 6c-2.500 0-3.700-1-5-3l-2-3.300a1.500 1.500 0 0 1 2.500-1.500z"/>'], null,
-    ['pen', 'Pen', 'P', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'], ['marker', 'Marker', 'M', '<path d="M9 14l-4 4v2h5l2-2M9 14l7-9 4 4-8 7zM9 14l3 2.500"/>'], ['eraser', 'Eraser', 'E', '<path d="M19 20H9l-4.500-4.500a1.500 1.500 0 0 1 0-2l8-8a1.500 1.500 0 0 1 2 0l5 5a1.500 1.500 0 0 1 0 2L12 20M8.500 9.500l6.500 6.500"/>'], null,
-    ['rectangle', 'Rectangle', 'R', '<rect x="4" y="6" width="16" height="12" rx="2.500"/>'], ['ellipse', 'Ellipse', 'O', '<ellipse cx="12" cy="12" rx="8.500" ry="7"/>'], ['diamond', 'Diamond', 'D', '<path d="M12 4l8 8-8 8-8-8z"/>'], ['arrow', 'Arrow', 'A', '<path d="M4 12h15M14 7l5 5-5 5"/>'], ['line', 'Line', 'L', '<path d="M5 19L19 5"/>'], ['text', 'Text', 'T', '<path d="M6 7V5h12v2M12 5v14M9.500 19h5"/>'], null,
-    ['image', 'Add an image', 'I', '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.500"/><path d="M5 17l4.500-4 3 2.500L16 12l4 4"/>'], ['hide', 'Hide part of an image', 'B', '<rect x="4" y="5" width="16" height="14" rx="2.500"/><path class="f" d="M8 9h4v3H8zM12 12h4v3h-4z"/>'],
+    ['select', 'Chọn', 'V', '<path d="M6 4l12 7-5.200 1.500L10 18z"/>'], ['hand', 'Di chuyển bảng', 'H', '<path d="M8 12V6.500a1.500 1.500 0 0 1 3 0V11V5a1.500 1.500 0 0 1 3 0v6V6.500a1.500 1.500 0 0 1 3 0V14a6 6 0 0 1-6 6c-2.500 0-3.700-1-5-3l-2-3.300a1.500 1.500 0 0 1 2.500-1.500z"/>'], null,
+    ['pen', 'Bút', 'P', '<path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/>'], ['marker', 'Bút đánh dấu', 'M', '<path d="M9 14l-4 4v2h5l2-2M9 14l7-9 4 4-8 7zM9 14l3 2.500"/>'], ['eraser', 'Tẩy', 'E', '<path d="M19 20H9l-4.500-4.500a1.500 1.500 0 0 1 0-2l8-8a1.500 1.500 0 0 1 2 0l5 5a1.500 1.500 0 0 1 0 2L12 20M8.500 9.500l6.500 6.500"/>'], null,
+    ['rectangle', 'Hình chữ nhật', 'R', '<rect x="4" y="6" width="16" height="12" rx="2.500"/>'], ['ellipse', 'Hình elip', 'O', '<ellipse cx="12" cy="12" rx="8.500" ry="7"/>'], ['diamond', 'Hình thoi', 'D', '<path d="M12 4l8 8-8 8-8-8z"/>'], ['arrow', 'Mũi tên', 'A', '<path d="M4 12h15M14 7l5 5-5 5"/>'], ['line', 'Đường', 'L', '<path d="M5 19L19 5"/>'], ['text', 'Văn bản', 'T', '<path d="M6 7V5h12v2M12 5v14M9.500 19h5"/>'], null,
+    ['image', 'Thêm ảnh', 'I', '<rect x="3.500" y="5" width="17" height="14" rx="2.500"/><circle cx="8.500" cy="10" r="1.500"/><path d="M5 17l4.500-4 3 2.500L16 12l4 4"/>'], ['hide', 'Che một phần ảnh', 'B', '<rect x="4" y="5" width="16" height="14" rx="2.500"/><path class="f" d="M8 9h4v3H8zM12 12h4v3h-4z"/>'],
   ];
   let tool = 'select';
   const toolButtons = new Map();
@@ -294,28 +294,28 @@
     const set = (k, v) => { if (!l.length || k !== 'opacity') base[k] = v; if (l.length) { for (const e of picked()) { const p = { [k]: v }; if (e.type === 'text' && (k === 'fontSize' || k === 'fontFamily')) Object.assign(p, Draw.measure({ ...e, ...p })); change(e, p); } end(); } panel(); };
     const rows = [], group = (name, ...kids) => rows.push(el('div', '', el('span', 'k', name), el('div', 'row', ...kids)));
     const swatches = (k, list) => {
-      const v = get(k), mk = (c) => { const b = el('button', `sw${c === 'transparent' ? ' none' : ''}`); b.type = 'button'; if (c !== 'transparent') b.style.backgroundColor = Draw.colour(c, dark); b.setAttribute('aria-pressed', String(v === c)); b.setAttribute('aria-label', c === 'transparent' ? 'None' : c); b.onclick = () => set(k, c); return b; };
-      const own = el('span', 'sw any'), i = el('input'); i.type = 'color'; i.setAttribute('aria-label', 'Any colour'); i.value = /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#1971c2'; i.onchange = () => set(k, i.value); own.append(i);
+      const v = get(k), mk = (c) => { const b = el('button', `sw${c === 'transparent' ? ' none' : ''}`); b.type = 'button'; if (c !== 'transparent') b.style.backgroundColor = Draw.colour(c, dark); b.setAttribute('aria-pressed', String(v === c)); b.setAttribute('aria-label', c === 'transparent' ? 'Không có' : c); b.onclick = () => set(k, c); return b; };
+      const own = el('span', 'sw any'), i = el('input'); i.type = 'color'; i.setAttribute('aria-label', 'Màu tùy chọn'); i.value = /^#[0-9a-f]{6}$/i.test(v || '') ? v : '#1971c2'; i.onchange = () => set(k, i.value); own.append(i);
       if (v && !list.includes(v)) { own.style.background = Draw.colour(v, dark); own.setAttribute('aria-pressed', 'true'); }
       return [...list.map(mk), own];
     };
     const opts = (k, list) => { const v = get(k); return list.map(([x, label, pic]) => { const b = el('button', 'op'); b.type = 'button'; if (pic) b.innerHTML = P(pic); else b.textContent = label; b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', String(v === x)); b.onclick = () => set(k, x); return b; }); };
     const shape = any('rectangle', 'ellipse', 'diamond', 'line');
-    if (any(...drawn)) group(any('text') && kinds.size === 1 ? 'Text' : 'Line', ...swatches('strokeColor', INKS));
-    if (shape || (l.length && any('freedraw'))) group('Fill', ...swatches('backgroundColor', FILLS));
-    if (shape && get('backgroundColor') !== 'transparent') group('Fill style', ...opts('fillStyle', [['solid', 'Solid', '<rect class="f" x="4" y="5" width="16" height="14" rx="2"/>'], ['hachure', 'Lines', '<path d="M4 14L14 4M4 20L20 4M10 20L20 10"/>'], ['cross-hatch', 'Crossed lines', '<path d="M4 14L14 4M4 20L20 4M10 20L20 10M4 10l10 10M4 4l16 16M10 4l10 10"/>']]));
-    if (any('marker')) group('Width', ...opts('strokeWidth', [[4, 'Thin', '<path d="M4 12h16" stroke-width="3"/>'], [8, 'Medium', '<path d="M4 12h16" stroke-width="6"/>'], [14, 'Thick', '<path d="M5 12h14" stroke-width="10"/>']]));
-    else if (any(...drawn.filter((x) => x !== 'text'))) group('Width', ...opts('strokeWidth', [[1, 'Thin', '<path d="M4 12h16" stroke-width="1.200"/>'], [2, 'Medium', '<path d="M4 12h16" stroke-width="2.600"/>'], [4, 'Thick', '<path d="M4 12h16" stroke-width="5"/>']]));
+    if (any(...drawn)) group(any('text') && kinds.size === 1 ? 'Văn bản' : 'Đường', ...swatches('strokeColor', INKS));
+    if (shape || (l.length && any('freedraw'))) group('Màu tô', ...swatches('backgroundColor', FILLS));
+    if (shape && get('backgroundColor') !== 'transparent') group('Kiểu tô', ...opts('fillStyle', [['solid', 'Liền', '<rect class="f" x="4" y="5" width="16" height="14" rx="2"/>'], ['hachure', 'Kẻ sọc', '<path d="M4 14L14 4M4 20L20 4M10 20L20 10"/>'], ['cross-hatch', 'Gạch chéo', '<path d="M4 14L14 4M4 20L20 4M10 20L20 10M4 10l10 10M4 4l16 16M10 4l10 10"/>']]));
+    if (any('marker')) group('Độ dày', ...opts('strokeWidth', [[4, 'Mỏng', '<path d="M4 12h16" stroke-width="3"/>'], [8, 'Vừa', '<path d="M4 12h16" stroke-width="6"/>'], [14, 'Dày', '<path d="M5 12h14" stroke-width="10"/>']]));
+    else if (any(...drawn.filter((x) => x !== 'text'))) group('Độ dày', ...opts('strokeWidth', [[1, 'Mỏng', '<path d="M4 12h16" stroke-width="1.200"/>'], [2, 'Vừa', '<path d="M4 12h16" stroke-width="2.600"/>'], [4, 'Dày', '<path d="M4 12h16" stroke-width="5"/>']]));
     if (shape || any('arrow')) {
-      group('Style', ...opts('strokeStyle', [['solid', 'Solid', '<path d="M3 12h18"/>'], ['dashed', 'Dashed', '<path d="M3 12h4M10 12h4M17 12h4"/>'], ['dotted', 'Dotted', '<path d="M4 12h.01M9.300 12h.01M14.700 12h.01M20 12h.01" stroke-width="2.600"/>']]));
-      group('Drawn', ...opts('roughness', [[0, 'With a ruler', '<path d="M4 18L20 6"/>'], [1, 'By hand', '<path d="M4 17c5-1 6-6 9-7s4 0 7-3"/>'], [2, 'Loosely', '<path d="M4 17c5 1 3-8 7-6s2 5 5 1 1-6 4-6"/>']]));
+      group('Kiểu', ...opts('strokeStyle', [['solid', 'Liền', '<path d="M3 12h18"/>'], ['dashed', 'Nét đứt', '<path d="M3 12h4M10 12h4M17 12h4"/>'], ['dotted', 'Nét chấm', '<path d="M4 12h.01M9.300 12h.01M14.700 12h.01M20 12h.01" stroke-width="2.600"/>']]));
+      group('Kiểu vẽ', ...opts('roughness', [[0, 'Thẳng', '<path d="M4 18L20 6"/>'], [1, 'Vẽ tay', '<path d="M4 17c5-1 6-6 9-7s4 0 7-3"/>'], [2, 'Nét phác', '<path d="M4 17c5 1 3-8 7-6s2 5 5 1 1-6 4-6"/>']]));
     }
-    if (any('arrow')) group('Ends', ...opts('startArrowhead', [['arrow', 'Head at the start', '<path d="M20 12H5M10 7l-5 5 5 5"/>'], [null, 'None at the start', '<path d="M20 12H5"/>']]), ...opts('endArrowhead', [[null, 'None at the end', '<path d="M4 12h15"/>'], ['arrow', 'Head at the end', '<path d="M4 12h15M14 7l5 5-5 5"/>'], ['triangle', 'Filled head at the end', '<path d="M4 12h9"/><path class="f" d="M12 7l8 5-8 5z"/>']]));
-    if (any('text')) { group('Size', ...opts('fontSize', [[16, 'S'], [20, 'M'], [28, 'L'], [36, 'XL']])); group('Font', ...opts('fontFamily', [[5, 'Hand'], [2, 'Plain'], [3, 'Code']])); }
-    { const i = el('input'); i.type = 'range'; i.min = 10; i.max = 100; i.step = 5; i.value = get('opacity') || 100; i.setAttribute('aria-label', 'Opacity'); i.oninput = () => { if (!l.length) base.opacity = Number(i.value); else for (const e of picked()) change(e, { opacity: Number(i.value) }); }; i.onchange = () => end(); rows.push(el('div', '', el('span', 'k', 'Opacity'), i)); }
+    if (any('arrow')) group('Đầu mũi tên', ...opts('startArrowhead', [['arrow', 'Mũi tên ở đầu', '<path d="M20 12H5M10 7l-5 5 5 5"/>'], [null, 'Đầu trống', '<path d="M20 12H5"/>']]), ...opts('endArrowhead', [[null, 'Cuối trống', '<path d="M4 12h15"/>'], ['arrow', 'Mũi tên ở cuối', '<path d="M4 12h15M14 7l5 5-5 5"/>'], ['triangle', 'Mũi tên đặc ở cuối', '<path d="M4 12h9"/><path class="f" d="M12 7l8 5-8 5z"/>']]));
+    if (any('text')) { group('Cỡ chữ', ...opts('fontSize', [[16, 'S'], [20, 'M'], [28, 'L'], [36, 'XL']])); group('Phông chữ', ...opts('fontFamily', [[5, 'Viết tay'], [2, 'Thường'], [3, 'Đơn cách']])); }
+    { const i = el('input'); i.type = 'range'; i.min = 10; i.max = 100; i.step = 5; i.value = get('opacity') || 100; i.setAttribute('aria-label', 'Độ đậm'); i.oninput = () => { if (!l.length) base.opacity = Number(i.value); else for (const e of picked()) change(e, { opacity: Number(i.value) }); }; i.onchange = () => end(); rows.push(el('div', '', el('span', 'k', 'Độ đậm'), i)); }
     if (l.length) {
       const act = (label, pic, fn, bad) => { const b = el('button', `op${bad ? ' bad' : ''}`); b.type = 'button'; b.innerHTML = P(pic); b.title = label; b.setAttribute('aria-label', label); b.onclick = fn; return b; };
-      group('', act('To the front', '<path d="M12 20V7M7 11l5-5 5 5M5 3h14"/>', () => layer(1)), act('To the back', '<path d="M12 4v13M7 13l5 5 5-5M5 21h14"/>', () => layer(-1)), act('Duplicate', '<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>', copyHere), act('Delete', '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', wipe, true));
+      group('', act('Đưa lên trước', '<path d="M12 20V7M7 11l5-5 5 5M5 3h14"/>', () => layer(1)), act('Đưa ra sau', '<path d="M12 4v13M7 13l5 5 5-5M5 21h14"/>', () => layer(-1)), act('Nhân bản', '<rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M4 15V6a2 2 0 0 1 2-2h9"/>', copyHere), act('Xóa', '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', wipe, true));
       rows[rows.length - 1].firstChild.remove();
     }
     const y = box.scrollTop;
@@ -548,7 +548,7 @@
       const j = JSON.parse(await f.text());
       if (!j || !Array.isArray(j.elements)) throw new Error();
       const l = fromFile(j.elements), files = j.files && typeof j.files === 'object' ? j.files : {}, ids = new Map();
-      say('Opening…', 0, 1);
+      say('Đang mở…', 0, 1);
       for (const e of l) if (e.type === 'image' && !ids.has(e.fileId)) {
         const m = /^data:(image\/[\w+.-]+);base64,(.+)$/.exec(((files[e.fileId] || {}).dataURL) || '');
         if (!m) continue;
@@ -558,7 +558,7 @@
       await openBoard(b.id);
       insert(l.filter((e) => e.type !== 'image' || ids.has(e.fileId)).map((e) => (e.type === 'image' ? { ...e, fileId: ids.get(e.fileId) } : e)));
       chosen.clear(); past = []; buttons(); panel(); fit(); hush();
-    } catch (_) { say('That isn’t a drawing this can open. It opens .excalidraw files.'); }
+    } catch (_) { say('Không mở được bản vẽ này. Hãy chọn tệp .excalidraw.'); }
   }
   const what = () => (chosen.size ? picked() : order);
   function area(l, pad) { const b = Draw.around(l), s = Math.max(...l.map(Draw.spill)) + pad; return [b[0] - s, b[1] - s, b[2] + s, b[3] + s]; }
@@ -573,13 +573,13 @@
   async function urls(l) { const m = new Map(); for (const e of l) if (e.type === 'image' && !m.has(e.fileId)) { if (!blobs.has(e.fileId)) await load(e.fileId); if (blobs.has(e.fileId)) m.set(e.fileId, await dataUrl(blobs.get(e.fileId))); } return m; }
   const title = () => (S.boards.find((b) => b.id === board) || {}).title || 'Board';
   async function give(kind, to) {
-    if (!order.length) return say('There’s nothing on this board yet.');
+    if (!order.length) return say('Bảng này chưa có nội dung.');
     try {
       let blob;
       if (kind === 'png') blob = await png();
       else { const l = kind === 'svg' ? what() : order, u = await urls(l); blob = kind === 'svg' ? new Blob([Draw.svg(l, area(l, 10), { dark, paper: paper(), back: paper(), url: (id) => u.get(id) })]) : new Blob([JSON.stringify({ type: 'excalidraw', version: 2, source: 'https://github.com/InukaAsith/twindesk-plugins', elements: forFile(l), appState: { gridSize: null, viewBackgroundColor: '#ffffff' }, files: Object.fromEntries([...u].map(([id, dataURL]) => [id, { id, mimeType: blobs.get(id).type, dataURL, created: Date.now() }])) }, null, 2)]); }
       const r = await parts(blob, (p) => TwinDesk.call('out', { ...p, kind, to, title: title() }));
-      return say(r.copied ? 'Copied. Paste it anywhere, on your other devices too.' : `Saved: ${r.file.replace(/^.*[\\/]/, '')}`);
+      return say(r.copied ? 'Đã sao chép. Bạn có thể dán cả trên các thiết bị khác.' : `Đã lưu · ${r.file.replace(/^.*[\\/]/, '')}`);
     } catch (e) { return say(e.message); }
   }
 
@@ -588,32 +588,32 @@
   function closeMenu() { if (menu.hidden) return; menu.hidden = true; for (const b of [$('boards'), $('more')]) b.setAttribute('aria-expanded', 'false'); }
   function openMenu(at, kids) { menu.replaceChildren(...kids); menu.hidden = false; at.setAttribute('aria-expanded', 'true'); const r = at.getBoundingClientRect(); menu.style.top = `${r.bottom + 6}px`; menu.style.left = `${clamp(r.left, 12, Math.max(12, innerWidth - menu.offsetWidth - 12))}px`; }
   const item = (label, fn, o = {}) => { const b = el('button', `m${o.bad ? ' bad' : ''}`, el('span', 'w', label), o.side && el('span', 's', o.side)); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.disabled = !!o.off; if (o.now) b.setAttribute('aria-current', 'true'); b.onclick = () => { if (!o.stay) closeMenu(); fn(); }; return b; };
-  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'now' : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'vừa xong' : m < 60 ? `${m} phút` : m < 1440 ? `${Math.round(m / 60)} giờ` : new Date(t).toLocaleDateString('vi', { day: 'numeric', month: 'short' }); };
   $('boards').onclick = () => {
     if (!menu.hidden) return closeMenu();
     finishText();
     return openMenu($('boards'), [...S.boards.map((b) => item(b.title, () => openBoard(b.id), { side: ago(b.updatedAt), now: b.id === board })), el('hr'),
-      item('New board', async () => { try { await openBoard((await TwinDesk.call('new', {})).id); } catch (e) { say(e.message); } }), item('Rename…', rename, { stay: true, off: !board }), item('Delete…', askDelete, { stay: true, off: !board, bad: true })]);
+      item('Bảng mới', async () => { try { await openBoard((await TwinDesk.call('new', {})).id); } catch (e) { say(e.message); } }), item('Đổi tên…', rename, { stay: true, off: !board }), item('Xóa…', askDelete, { stay: true, off: !board, bad: true })]);
   };
   function rename() {
-    const i = el('input'), go = async () => { const t = i.value.trim(); closeMenu(); if (t && t !== title()) try { await TwinDesk.call('rename', { id: board, title: t }); } catch (e) { say(e.message); } }, ok = el('button', 'btn go', 'Rename'), no = el('button', 'btn', 'Cancel');
-    i.type = 'text'; i.maxLength = 80; i.value = title(); i.setAttribute('aria-label', 'The board’s name'); i.onkeydown = (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') closeMenu(); }; ok.onclick = go; no.onclick = closeMenu;
+    const i = el('input'), go = async () => { const t = i.value.trim(); closeMenu(); if (t && t !== title()) try { await TwinDesk.call('rename', { id: board, title: t }); } catch (e) { say(e.message); } }, ok = el('button', 'btn go', 'Đổi tên'), no = el('button', 'btn', 'Hủy');
+    i.type = 'text'; i.maxLength = 80; i.value = title(); i.setAttribute('aria-label', 'Tên bảng'); i.onkeydown = (e) => { if (e.key === 'Enter') go(); if (e.key === 'Escape') closeMenu(); }; ok.onclick = go; no.onclick = closeMenu;
     openMenu($('boards'), [i, el('div', 'two', ok, no)]); i.focus(); i.select();
   }
   function askDelete() {
-    const ok = el('button', 'btn bad', 'Delete'), no = el('button', 'btn', 'Cancel'), id = board;
+    const ok = el('button', 'btn bad', 'Xóa'), no = el('button', 'btn', 'Hủy'), id = board;
     ok.onclick = async () => { closeMenu(); try { await TwinDesk.call('delete', { id }); } catch (e) { say(e.message); } }; no.onclick = closeMenu;
-    openMenu($('boards'), [el('p', '', `Delete “${title()}”? It’s deleted on your other devices too, and can’t be brought back.`), el('div', 'two', ok, no)]); no.focus();
+    openMenu($('boards'), [el('p', '', `Xóa “${title()}”? Bảng cũng sẽ bị xóa trên các thiết bị khác và không thể khôi phục.`), el('div', 'two', ok, no)]); no.focus();
   }
   $('more').onclick = () => {
     if (!menu.hidden) return closeMenu();
     finishText();
-    const some = chosen.size > 0, l = [item('Add an image…', () => $('pick').click())];
-    if (S.can.screen) l.push(item('Add a picture of the screen', async () => { try { say('Waiting for the picture…', 0, 1); const r = await TwinDesk.call('screen', {}); hush(); place(r.id, r.width, r.height); } catch (e) { say(/not allowed/.test(e.message) ? 'The screen wasn’t allowed.' : e.message); } }));
+    const some = chosen.size > 0, l = [item('Thêm ảnh…', () => $('pick').click())];
+    if (S.can.screen) l.push(item('Thêm ảnh chụp màn hình', async () => { try { say('Đang chờ ảnh…', 0, 1); const r = await TwinDesk.call('screen', {}); hush(); place(r.id, r.width, r.height); } catch (e) { say(/not allowed/.test(e.message) ? 'Chưa cấp quyền chụp màn hình.' : e.message); } }));
     l.push(el('hr'));
-    if (S.can.copy) l.push(item(some ? 'Copy what’s chosen as a picture' : 'Copy as a picture', () => give('png', 'copy')));
-    if (S.can.save) l.push(item('Save as PNG', () => give('png')), item('Save as SVG', () => give('svg')), item('Save as an Excalidraw file', () => give('excalidraw')));
-    l.push(item('Open an Excalidraw file…', () => $('openFile').click()), el('hr'), item('Show all of the board', () => fit()), item('Clear the board', () => { for (const e of [...order]) remove(e); chosen.clear(); end(); panel(); say('Cleared.', 6000, 0, ['Undo', undo]); }, { off: !order.length, bad: true }));
+    if (S.can.copy) l.push(item(some ? 'Sao chép phần đã chọn dưới dạng ảnh' : 'Sao chép dưới dạng ảnh', () => give('png', 'copy')));
+    if (S.can.save) l.push(item('Lưu dạng PNG', () => give('png')), item('Lưu dạng SVG', () => give('svg')), item('Lưu dưới dạng tệp Excalidraw', () => give('excalidraw')));
+    l.push(item('Mở tệp Excalidraw…', () => $('openFile').click()), el('hr'), item('Hiện toàn bộ bảng', () => fit()), item('Xóa nội dung bảng', () => { for (const e of [...order]) remove(e); chosen.clear(); end(); panel(); say('Đã xóa nội dung.', 6000, 0, ['Hoàn tác', undo]); }, { off: !order.length, bad: true }));
     return openMenu($('more'), l);
   };
   addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('#menu, #boards, #more')) closeMenu(); }, true);
@@ -644,7 +644,7 @@
     S = { ...S, ...s };
     if (S.pics !== picsSeen) { picsSeen = S.pics; for (const [id, x] of images) if (x === 0) images.delete(id); draw(); }
     const mine = S.boards.find((b) => b.id === board), n = S.shared.length;
-    $('who').textContent = S.phone ? '' : S.syncing ? 'Syncing…' : n ? `Shared with ${n > 2 ? `${n} computers` : S.shared.join(' and ')}` : S.off.length ? `Not on ${S.off.join(' and ')} yet` : '';
+    $('who').textContent = S.phone ? '' : S.syncing ? 'Đang đồng bộ…' : n ? `Đã chia sẻ với ${n > 2 ? `${n} máy tính` : S.shared.join(' và')}` : S.off.length ? `Chưa có trên ${S.off.join(' và')} yet` : '';
     if (mine) { $('name').textContent = mine.title; if (mine.rev > known) pull(); return; }
     if (making) return;
     making = true;

@@ -1,2 +1,3 @@
-- **The glass works on every Windows computer:** without the graphics card, with an old Intel driver and after the graphics restart (sleep, a new driver, a remote desktop) it was a flat colour. Notchie then draws the same glass by itself.
-- With an old Intel driver the glass shows your wallpaper, as such drivers can crash Windows when the screen is looked at.
+- Việt hóa giao diện, cài đặt, thông báo và tài liệu của Notchie.
+- Xem lịch Android đã chia sẻ trong trang Hôm nay.
+- Bấm thông báo Android để mở ứng dụng trong cửa sổ phản chiếu trên máy tính.

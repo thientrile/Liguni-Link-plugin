@@ -29,7 +29,7 @@ const { tmp, wait, until, put, all, computer, link, body } = require('./mesh.js'
   await until('ready', () => a.sum());
   await assert.rejects(a.lib('addFolder', path.join(tmp, 'none')), /ENOENT/);
   await a.lib('addFolder', A);
-  await assert.rejects(a.lib('addFolder', path.join(A, 'Varios')), /already/);
+  await assert.rejects(a.lib('addFolder', path.join(A, 'Varios')), /đã có trong thư viện/);
   await a.songs(4);
   assert.deepStrictEqual(a.sum().fix, { guess: 3, bad: 1, dups: 1, cover: 0 });
   assert.deepStrictEqual(await a.titles({ q: 'musica' , sort: 'title' }).then((l) => l.length), 4, 'a folder’s name counts');
@@ -89,13 +89,13 @@ const { tmp, wait, until, put, all, computer, link, body } = require('./mesh.js'
   await P({ do: 'rep', how: 'one' }); const seq = a.wins[0].sent.filter((m) => m.load).at(-1).seq; a.wins[0].fns.message({ e: 'ended', seq }); assert.strictEqual(a.state().players[0].i, 0, 'the same one'); await until('again', () => a.wins[0].sent.filter((m) => m.load).at(-1).seq > seq);
   assert.strictEqual((await P({ do: 'take', at: 1, id: estoy.i })).n, 3); assert.strictEqual((await P({ do: 'take', at: 0, id: ligera.i })).n, 3, 'not the one that plays');
   await P({ do: 'mix', on: true }); assert.strictEqual(a.state().players[0].id, ligera.i, 'mixing keeps the one that plays');
-  await assert.rejects(P({ do: 'play', ids: ['x', 5] }), /nothing to play/); await assert.rejects(P({ do: 'format' }), /unknown/); await assert.rejects(a.call('ctl', { dev: 'z', do: 'next' }), /isn’t connected/);
+  await assert.rejects(P({ do: 'play', ids: ['x', 5] }), /Chưa có nội dung để phát/); await assert.rejects(P({ do: 'format' }), /unknown/); await assert.rejects(a.call('ctl', { dev: 'z', do: 'next' }), /chưa kết nối/);
   a.wins[0].fns.message({ key: 'pause' }); assert.strictEqual(a.state().players[0].playing, false, 'a media key');
   // A song nothing can play: another kind of it is tried once, then the next one, and it stops after a few.
   const bad = (await a.list({ by: { fix: 'bad' } }))[0].i;
   await P({ do: 'rep', how: 'off' }); await P({ do: 'play', ids: [bad, one.i] });
   const loads = () => a.wins.at(-1).sent.filter((m) => m.load), err = () => a.wins.at(-1).fns.message({ e: 'error', seq: loads().at(-1).seq });
-  err(); await until('another kind', () => loads().at(-1).load.endsWith('?conv')); err(); await until('the next', () => loads().at(-1).load.endsWith(one.i)); assert.ok(/couldn’t be played/.test(a.state().players[0].note));
+  err(); await until('another kind', () => loads().at(-1).load.endsWith('?conv')); err(); await until('the next', () => loads().at(-1).load.endsWith(one.i)); assert.ok(/không phát được/.test(a.state().players[0].note));
 
   // ---- playlists and corrections: on both, whoever makes them ----
   const p = await a.lib('listNew', 'Fiesta', [ligera.i, one.i]);
@@ -108,7 +108,7 @@ const { tmp, wait, until, put, all, computer, link, body } = require('./mesh.js'
   await until('a has them', async () => { const x = await song(a, 'vivo'); return x && x.y === 1996 && x.g === 'Pop'; });
   assert.ok(fs.readFileSync(path.join(A, 'Shakira/Pies Descalzos (1995)/01 - Estoy Aquí.mp3')).equals(sound(5, 1)), 'the file is as it was');
   await a.lib('edit', [estoy.i], { t: '' }); await until('its own name again', async () => (await song(a, 'estoy')).t === 'Estoy Aquí');
-  await assert.rejects(a.lib('listAdd', 'nope00', [one.i]), /isn’t there/); await assert.rejects(a.lib('stop'), /unknown/); await assert.rejects(a.lib('answer', 'sums'), /unknown/);
+  await assert.rejects(a.lib('listAdd', 'nope00', [one.i]), /không còn tồn tại/); await assert.rejects(a.lib('stop'), /unknown/); await assert.rejects(a.lib('answer', 'sums'), /unknown/);
 
   await until('b has it too', async () => (await song(b, 'estoy')).t === 'Estoy Aquí');
   // ---- downloads: kept, played while the other is away, taken off ----
@@ -148,7 +148,7 @@ const { tmp, wait, until, put, all, computer, link, body } = require('./mesh.js'
   await until('scan over', () => !a2.sum().scan); await wait(100); assert.strictEqual(a2.sum().songs, before.length);
   await a2.lib('removeFolder', root); await until('none of its own', () => a2.sum().folders.length === 0 && a2.sum().songs < before.length);
   await assert.rejects(a2.lib('forget'), /./).catch(() => {}); await a2.lib('forget', 'b'); await until('forgotten', () => a2.sum().songs === 0);
-  assert.throws(() => require('../main.js').activate({ ...a.ctx, stream: undefined }), /newer TwinDesk/);
+  assert.throws(() => require('../main.js').activate({ ...a.ctx, stream: undefined }), /TwinDesk mới hơn/);
   await a2.stop(); await b.stop();
   assert.ok(![...a.logs, ...a2.logs, ...b.logs].some((x) => /stopped:|TypeError|undefined/.test(x)), [...a.logs, ...a2.logs, ...b.logs].join('\n'));
   fs.rmSync(tmp, { recursive: true, force: true });

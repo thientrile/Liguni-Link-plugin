@@ -1,8 +1,8 @@
 {
   "id": "localsend",
   "name": "LocalSend",
-  "version": "1.0.1",
-  "description": "Send and receive files, folders and text with nearby devices that run LocalSend. Transfers stay on your local network, and incoming files require your approval unless you trust the device.",
+  "version": "1.0.2",
+  "description": "Gửi và nhận tệp, thư mục và văn bản với các thiết bị ở gần chạy LocalSend. Dữ liệu chỉ đi qua mạng nội bộ, và tệp đến cần được bạn chấp nhận trừ khi bạn đã tin cậy thiết bị gửi.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/localsend",
@@ -12,11 +12,11 @@
   "needs": ["net", "files", "window"],
   "wants": ["notify", "open", "clipboard"],
   "contributes": {
-    "pages": [{ "id": "main", "title": "LocalSend", "desc": "Files and text to and from devices running LocalSend", "icon": {"line": "M10 32 53 13 43 52 30 38zM30 38 53 13"}, "color": "#0f9d8a" }]
+    "pages": [{ "id": "main", "title": "LocalSend", "desc": "Gửi và nhận tệp và văn bản với thiết bị chạy LocalSend", "icon": {"line": "M10 32 53 13 43 52 30 38zM30 38 53 13"}, "color": "#0f9d8a" }]
   },
   "settings": [
-    { "key": "receive", "type": "bool", "label": "Receive files and text", "hint": "Devices on your network can find this computer. You're asked before a file is saved.", "default": false },
-    { "key": "name", "type": "text", "label": "Name others see", "hint": "Empty: this computer's name", "max": 40, "default": "" },
-    { "key": "port", "type": "number", "label": "Port", "hint": "LocalSend's own is 53317. If it's taken, the next free one is used.", "default": 53317, "min": 1024, "max": 65525 }
+    { "key": "receive", "type": "bool", "label": "Nhận tệp và văn bản", "hint": "Thiết bị trong mạng có thể tìm thấy máy này. Bạn sẽ được hỏi trước khi lưu tệp.", "default": false },
+    { "key": "name", "type": "text", "label": "Tên hiển thị trên thiết bị khác", "hint": "Để trống để dùng tên máy tính này", "max": 40, "default": "" },
+    { "key": "port", "type": "number", "label": "Cổng", "hint": "LocalSend mặc định dùng cổng 53317. Nếu cổng đó đang bận, plugin dùng cổng trống kế tiếp.", "default": 53317, "min": 1024, "max": 65525 }
   ]
 }

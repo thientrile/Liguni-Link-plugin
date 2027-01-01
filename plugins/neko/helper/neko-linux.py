@@ -49,8 +49,8 @@ try:
     from gi.repository import Gtk, Gdk, GdkPixbuf, GLib, Gio
     import cairo
 except Exception as e:  # say what's missing, in words
-    send({'ev': 'error', 'msg': 'Python 3 with GTK 3 (PyGObject) and pycairo is needed: ' + str(e)})
-    sys.stderr.write('Python 3 with GTK 3 (PyGObject) and pycairo is needed: ' + str(e) + '\n')
+    send({'ev': 'error', 'msg': 'Cần Python 3 cùng với GTK 3 (PyGObject) và pycairo: ' + str(e)})
+    sys.stderr.write('Cần Python 3 cùng với GTK 3 (PyGObject) và pycairo: ' + str(e) + '\n')
     sys.exit(1)
 
 try:
@@ -143,9 +143,9 @@ class Pointer:
                 self.kwin = True
             except Exception as e:
                 self.stop_kwin()
-                self.note = 'KWin didn’t take the script that tells the cat where the pointer is (' + str(e) + '): it sees the pointer only over X11 windows.'
+                self.note = 'KWin không nhận tập lệnh báo vị trí con trỏ (' + str(e) + '). Mèo chỉ thấy con trỏ trên cửa sổ X11.'
         elif wayland:
-            self.note = 'this Wayland desktop doesn’t tell other programs where the pointer is: the cat sees it only over X11 windows.'
+            self.note = 'môi trường Wayland này chỉ cho mèo thấy con trỏ khi nó ở trên cửa sổ X11.'
 
     def start_kwin(self):
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
@@ -386,7 +386,7 @@ class Cat:
         off = max(abs(ox - self.placed[0]), abs(oy - self.placed[1]))
         if off > LAG_PX:
             self.lag_said = t
-            send({'ev': 'error', 'msg': 'the cat’s window is %d points away from where the cat is (%d,%d instead of %d,%d)'
+            send({'ev': 'error', 'msg': 'cửa sổ cách vị trí của mèo %d điểm (đang ở %d,%d, cần ở %d,%d)'
                   % (off, ox, oy, self.placed[0], self.placed[1])})
 
     def set_sprite(self, name, f):
@@ -689,7 +689,7 @@ class Cat:
 
 def main():
     if not Gtk.init_check(sys.argv)[0]:
-        msg = 'GTK couldn’t open the display (DISPLAY=' + os.environ.get('DISPLAY', '') + ')'
+        msg = 'GTK không mở được màn hình (DISPLAY=' + os.environ.get('DISPLAY', '') + ')'
         send({'ev': 'error', 'msg': msg})
         sys.stderr.write(msg + '\n')
         sys.exit(1)

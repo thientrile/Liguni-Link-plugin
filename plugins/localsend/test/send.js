@@ -48,7 +48,7 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
   const b = await computer('Beta', { settings: { receive: true }, udp: { port: ub, to: ua } });
   const pb = await b.port();
   a.page();
-  await until(() => a.row('Devices nearby', 'Beta') && b.row('Devices nearby', 'Alpha'), 'both listed');
+  await until(() => a.row('Thiết bị ở gần', 'Beta') && b.row('Thiết bị ở gần', 'Alpha'), 'both listed');
   // The announcement as the protocol has it, and the answer over UDP when there's no server where it came from.
   const heard = [];
   const ear = dgram.createSocket('udp4').on('message', (m) => heard.push(JSON.parse(m)));
@@ -60,7 +60,7 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
   for (const junk of ['{', '[]', JSON.stringify({ alias: 5 }), 'x'.repeat(5000)]) ear.send(junk, c.udpPort, '127.0.0.1');
   ear.send(JSON.stringify(me('UDP only', { announce: true, port: 9, fingerprint: 'zz' })), c.udpPort, '127.0.0.1');
   await until(() => heard.some((h) => h.announce === false), 'the answer over UDP');
-  assert.ok(c.row('Devices nearby', 'UDP only'));
+  assert.ok(c.row('Thiết bị ở gần', 'UDP only'));
   c.stop();
   ear.close();
 
@@ -71,56 +71,56 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
   fs.writeFileSync(path.join(src, 'big.bin'), big);
   fs.writeFileSync(path.join(src, 'Trip/deep/ü.txt'), 'deep');
   fs.writeFileSync(path.join(src, 'Trip/empty'), '');
-  await assert.rejects(a.call('send'), /Choose a device/);
-  const beta = a.row('Devices nearby', 'Beta');
+  await assert.rejects(a.call('send'), /Hãy chọn thiết bị/);
+  const beta = a.row('Thiết bị ở gần', 'Beta');
   await a.call('choose', { ...beta.switch.args, value: true });
-  await assert.rejects(a.call('send'), /Choose files/);
+  await assert.rejects(a.call('send'), /Hãy chọn tệp/);
   a.pick = [path.join(src, 'big.bin')]; await a.call('files');
   a.pick = [path.join(src, 'Trip')]; await a.call('folders');
-  assert.strictEqual(a.card('Send').rows[0].label, '3 files, 5.0 MB');
+  assert.strictEqual(a.card('Gửi').rows[0].label, '3 tệp, 5.0 MB');
   await a.call('send');
   let q = await b.asked();
   assert.deepStrictEqual(q.files.map((f) => f.name).sort(), ['Trip/deep/ü.txt', 'Trip/empty', 'big.bin']);
-  assert.strictEqual(a.row('Transfers', 'To Beta').value.text, 'Waiting for an answer…');
+  assert.strictEqual(a.row('Lượt truyền', 'Đến Beta').value.text, 'Đang chờ phản hồi…');
   await b.call('accept', { id: q.id });
   await until(() => a.history()[0], 'sent');
-  assert.deepStrictEqual(a.history(), ['To Beta | 3 files, 5.0 MB | Sent']);
+  assert.deepStrictEqual(a.history(), ['Đến Beta | 3 tệp, 5.0 MB | Đã gửi']);
   assert.deepStrictEqual(b.files(), ['Trip', 'Trip/deep', 'Trip/deep/ü.txt', 'Trip/empty', 'big.bin']);
   assert.strictEqual(sha(fs.readFileSync(path.join(b.inbox, 'big.bin'))), sha(big));
   await a.call('text', { value: 'héllo' });
   await a.call('send');
-  await until(() => b.row('Texts received', 'Alpha'), 'the text');
-  assert.strictEqual(b.row('Texts received', 'Alpha').hint, 'héllo');
-  assert.strictEqual((await until(() => b.notes.find((n) => /^Text from Alpha/.test(n)), 'said')).includes('héllo'), false, 'what it says stays off the notification');
+  await until(() => b.row('Văn bản đã nhận', 'Alpha'), 'the text');
+  assert.strictEqual(b.row('Văn bản đã nhận', 'Alpha').hint, 'héllo');
+  assert.strictEqual((await until(() => b.notes.find((n) => /^Văn bản từ Alpha/.test(n)), 'said')).includes('héllo'), false, 'what it says stays off the notification');
 
   // ---- a wrong PIN, then the right one ----
   await b.call('setPin', { value: '2468' });
   a.pick = [path.join(src, 'big.bin')]; await a.call('files'); await a.call('send');
-  let row = await until(() => { const r = a.row('Transfers', 'To Beta'); return r.input && r; }, 'asks for the PIN');
+  let row = await until(() => { const r = a.row('Lượt truyền', 'Đến Beta'); return r.input && r; }, 'asks for the PIN');
   await a.call('pin', { ...row.input.args, value: '1111' });
-  await until(() => /wrong/.test(a.row('Transfers', 'To Beta').hint), 'wrong');
+  await until(() => /không đúng/.test(a.row('Lượt truyền', 'Đến Beta').hint), 'wrong');
   await a.call('pin', { ...row.input.args, value: '2468' });
   q = await b.asked();
   // Declined, then again.
   await b.call('decline', { id: q.id });
-  row = await until(() => { const r = a.row('Transfers', 'To Beta'); return /Declined/.test(r.hint) && r; }, 'declined');
+  row = await until(() => { const r = a.row('Lượt truyền', 'Đến Beta'); return /Đã từ chối/.test(r.hint) && r; }, 'declined');
   await a.call('retry', row.buttons[0].args);
   q = await b.asked();
   // The sender gives up while it's being asked.
   await a.call('stop', row.buttons[0].args);
   await until(() => !b.host.stateOf('localsend'), 'the question goes');
-  assert.match(a.history()[0], /\| Stopped$/);
+  assert.match(a.history()[0], /\| Đã dừng$/);
   await b.call('setPin', { value: '' });
   await a.call('dismiss', {});
 
   // ---- favourites: the key is kept, saved without asking only for the one that has it ----
   await b.call('add', { value: `127.0.0.1:${await a.port()}` });
-  const fav = b.row('Favourites', 'Alpha');
-  assert.ok(fav && !b.row('Devices nearby', 'Alpha'), 'in one place only');
-  await assert.rejects(b.call('add', { value: 'ftp://x' }), /Write an address/);
-  await assert.rejects(b.call('add', { value: '127.0.0.1:9' }), /No LocalSend answered/);
-  await assert.rejects(b.call('add', { value: `127.0.0.1:${pb}` }), /this computer/);
-  await b.call('auto', fav.menu.find((m) => /without asking/.test(m.label)).args);
+  const fav = b.row('Yêu thích', 'Alpha');
+  assert.ok(fav && !b.row('Thiết bị ở gần', 'Alpha'), 'in one place only');
+  await assert.rejects(b.call('add', { value: 'ftp://x' }), /Nhập địa chỉ/);
+  await assert.rejects(b.call('add', { value: '127.0.0.1:9' }), /LocalSend không phản hồi/);
+  await assert.rejects(b.call('add', { value: `127.0.0.1:${pb}` }), /máy tính này/);
+  await b.call('auto', fav.menu.find((m) => m.op === 'auto' && m.args.on === true).args);
   const asked = b.windows.length;
   a.pick = [path.join(src, 'big.bin')]; await a.call('files'); await a.call('send');
   await until(() => b.files().includes('big 2.bin'), 'saved');
@@ -130,13 +130,13 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
   const liar = await device(() => [200, me('Alpha')]);
   let fake = prepare(pb, [file('x', 'x.exe', 'x')], { who: me('Alpha', { fingerprint: mine.fp, port: liar.port }) });
   q = await b.asked();
-  assert.ok(q.bad && /its key is another one/.test(q.proof));
+  assert.ok(q.bad && /dùng khóa khác/.test(q.proof));
   await b.call('decline', { id: q.id });
   assert.strictEqual((await fake).status, 403);
   await until(() => !b.host.stateOf('localsend'), 'over');
   fake = prepare(pb, [file('x', 'x.exe', 'x')], { who: me('Alpha', { fingerprint: mine.fp, port: 9 }) });
   q = await b.asked();
-  assert.match(q.proof, /couldn’t be checked/);
+  assert.match(q.proof, /Không xác minh được/);
   await b.call('decline', { id: q.id });
   await fake;
   await liar.close();
@@ -146,40 +146,40 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
   let tab = await device(taken);
   await a.call('add', { value: `127.0.0.1:${tab.port}` });
   await a.call('choose', { key: beta.switch.args.key, value: false });
-  await a.call('choose', { ...a.row('Favourites', 'Tablet').switch.args, value: true });
+  await a.call('choose', { ...a.row('Yêu thích', 'Tablet').switch.args, value: true });
   const { port } = tab;
   await tab.close();
   tab = await device(taken, { port });
   await a.call('text', { value: 'secret' }); await a.call('send');
-  row = await until(() => { const r = a.row('Transfers', 'To Tablet'); return /key/.test(r.hint) && r; }, 'warned');
+  row = await until(() => { const r = a.row('Lượt truyền', 'Đến Tablet'); return /khóa/i.test(r.hint) && r; }, 'warned');
   assert.strictEqual(tab.got.length, 0, 'not a request reached it');
   await a.call('trust', row.buttons[0].args);
   await until(() => tab.got.find((g) => g[0] === 'v2/upload' && g[2].toString() === 'secret'), 'sent then');
   assert.strictEqual(JSON.parse(tab.got.find((g) => g[0] === 'v2/prepare-upload')[2]).files[tab.got.find((g) => g[0] === 'v2/upload')[1].get('fileId')].preview, 'secret');
-  await until(() => a.row('Transfers', 'To Tablet').value.text === 'Sent', 'done');
+  await until(() => a.row('Lượt truyền', 'Đến Tablet').value.text === 'Đã gửi', 'done');
 
   // ---- several at once; one takes a file and refuses the other, one fails and is tried again; plain HTTP and v1 ----
   let broken = true;
   const flaky = await device((w, s, body) => (/info|register/.test(w) ? [200, me('Flaky')] : /prepare/.test(w) ? [200, { sessionId: 'S', files: all(body) }] : broken ? [422] : [200]));
   const picky = await device((w, s, body) => (/info|register/.test(w) ? [200, me('Picky', { protocol: 'http' })] : /prepare/.test(w) ? [200, { sessionId: 'S', files: Object.fromEntries(Object.entries(all(body)).slice(0, 1)) }] : [200]), { secure: false });
   const old = await device((w, s, body) => (w === 'v1/info' ? [200, { alias: 'Old', deviceType: 'mobile' }] : w === 'v1/send-request' ? [200, all(body)] : w === 'v1/send' ? [200] : [404]));
-  await a.call('choose', { ...a.row('Favourites', 'Tablet').switch.args, value: false });
-  for (const [d, name] of [[flaky, 'Flaky'], [picky, 'Picky'], [old, 'Old']]) { await a.call('add', { value: `127.0.0.1:${d.port}` }); await a.call('choose', { ...a.row('Favourites', name).switch.args, value: true }); }
-  assert.ok(/not encrypted/.test(a.row('Favourites', 'Picky').hint) && !a.row('Favourites', 'Picky').menu.some((m) => m.op === 'auto'), 'no key to check: never without asking');
+  await a.call('choose', { ...a.row('Yêu thích', 'Tablet').switch.args, value: false });
+  for (const [d, name] of [[flaky, 'Flaky'], [picky, 'Picky'], [old, 'Old']]) { await a.call('add', { value: `127.0.0.1:${d.port}` }); await a.call('choose', { ...a.row('Yêu thích', name).switch.args, value: true }); }
+  assert.ok(/không mã hóa/.test(a.row('Yêu thích', 'Picky').hint) && !a.row('Yêu thích', 'Picky').menu.some((m) => m.op === 'auto'), 'no key to check: never without asking');
   a.pick = [path.join(src, 'Trip')]; await a.call('folders'); await a.call('send');
-  await until(() => !a.card('Transfers').rows.some((r) => r.value && !['Sent', 'Not sent'].includes(r.value.text)), 'all over');
-  assert.strictEqual(a.row('Transfers', 'To Picky').value.text, 'Sent');
+  await until(() => !a.card('Lượt truyền').rows.some((r) => r.value && !['Đã gửi', 'Chưa gửi'].includes(r.value.text)), 'all over');
+  assert.strictEqual(a.row('Lượt truyền', 'Đến Picky').value.text, 'Đã gửi');
   assert.strictEqual(picky.got.filter((g) => g[0] === 'v2/upload').length, 1);
   assert.strictEqual(old.got.filter((g) => g[0] === 'v1/send').length, 2);
-  row = a.row('Transfers', 'To Flaky');
-  assert.match(row.hint, /arrived damaged/);
+  row = a.row('Lượt truyền', 'Đến Flaky');
+  assert.match(row.hint, /tệp bị hỏng/);
   broken = false;
   await a.call('retry', row.buttons[0].args);
-  await until(() => a.row('Transfers', 'To Flaky').value.text === 'Sent', 'the second time');
+  await until(() => a.row('Lượt truyền', 'Đến Flaky').value.text === 'Đã gửi', 'the second time');
   for (const d of [flaky, picky, old, tab]) await d.close();
 
   // ---- cancelled in the middle, busy, hostile answers ----
-  for (const f of ['Flaky', 'Picky', 'Old']) await a.call('forget', a.row('Favourites', f).menu.find((m) => m.op === 'forget').args);
+  for (const f of ['Flaky', 'Picky', 'Old']) await a.call('forget', a.row('Yêu thích', f).menu.find((m) => m.op === 'forget').args);
   let mode = 'hang';
   const odd = await device((w, s, body) => {
     if (/info|register/.test(w)) return [200, me('Odd')];
@@ -190,37 +190,37 @@ const all = (body) => Object.fromEntries(Object.keys(JSON.parse(body).files).map
     return /prepare/.test(w) ? [200, { sessionId: 'S', files: all(body) }] : null;
   });
   await a.call('add', { value: `127.0.0.1:${odd.port}` });
-  await a.call('choose', { ...a.row('Favourites', 'Odd').switch.args, value: true });
+  await a.call('choose', { ...a.row('Yêu thích', 'Odd').switch.args, value: true });
   await a.call('dismiss', {});
   a.pick = [path.join(src, 'big.bin')]; await a.call('files'); await a.call('send');
   await until(() => odd.got.some((g) => g[0] === 'v2/upload'), 'under way');
-  row = a.row('Transfers', 'To Odd');
+  row = a.row('Lượt truyền', 'Đến Odd');
   await a.call('stop', row.buttons[0].args);
   await until(() => odd.got.some((g) => g[0] === 'v2/cancel' && g[1].get('sessionId') === 'S'), 'it’s told');
-  for (const [m, hint] of [['busy', /busy/], ['proto', /Declined|error/], ['long', /connection was lost/]]) {
+  for (const [m, hint] of [['busy', /đang thực hiện lượt truyền khác/], ['proto', /Đã từ chối|lỗi/], ['long', /Đã mất kết nối/]]) {
     mode = m;
     await a.call('retry', row.buttons[0].args);
-    await until(() => hint.test(a.row('Transfers', 'To Odd').hint), m);
+    await until(() => hint.test(a.row('Lượt truyền', 'Đến Odd').hint), m);
   }
   await odd.close();
   await a.call('retry', row.buttons[0].args);
-  await until(() => /isn’t open there/.test(a.row('Transfers', 'To Odd').hint), 'closed');
+  await until(() => /chưa mở LocalSend/.test(a.row('Lượt truyền', 'Đến Odd').hint), 'closed');
 
   // ---- Search asks the addresses, only then ----
   const s1 = await computer('Seeker', { net: { scanPort: pb } });
   Object.assign(globalThis.lsNet[Object.keys(globalThis.lsNet).length].udp, { nets: () => [{ address: '127.0.0.2', netmask: '255.255.255.252' }] });
   s1.page();
   await tick(300);
-  assert.ok(!s1.row('Devices nearby', 'Beta'));
+  assert.ok(!s1.row('Thiết bị ở gần', 'Beta'));
   await s1.call('search');
-  await until(() => s1.row('Devices nearby', 'Beta'), 'found');
+  await until(() => s1.row('Thiết bị ở gần', 'Beta'), 'found');
   s1.stop();
 
   // ---- a link for a browser ----
   a.pick = [path.join(src, 'Trip')]; await a.call('folders');
   await a.call('share');
-  const url = a.row('Share with a browser', 'http://').label;
-  const pin = a.row('Share with a browser', 'PIN').value.text;
+  const url = a.row('Chia sẻ qua trình duyệt', 'http://').label;
+  const pin = a.row('Chia sẻ qua trình duyệt', 'PIN').value.text;
   const page = await fetch(url);
   assert.ok(/<form/.test(await page.text()) && /script-src 'sha256-/.test(page.headers.get('content-security-policy')));
   const list = (p) => fetch(`${url}/api/localsend/v2/prepare-download${p}`, { method: 'POST' });

@@ -23,7 +23,7 @@ const geo = require('./geo.js');
 const sprites = require('./sprites.js');
 const skins = require('./skins.js');
 
-const SIDE_WORDS = { left: 'left', right: 'right', top: 'top', bottom: 'bottom' };
+const SIDE_WORDS = { left: 'trái', right: 'phải', top: 'trên', bottom: 'dưới' };
 // The pointer went straight from one computer to the next only if the next one had it this soon after it left.
 const STRAIGHT_MS = 1500;
 const BUILTIN = 'builtin';
@@ -107,7 +107,7 @@ function thumbOf(id) {
 exports.activate = (ctx) => {
   const me = ctx.system.id();
   const supported = SYSTEMS.includes(ctx.system.os);
-  const name = (id) => (id === me ? ctx.system.name() : ctx.deviceName(id)) || 'another computer';
+  const name = (id) => (id === me ? ctx.system.name() : ctx.deviceName(id)) || 'máy tính khác';
 
   let child = null;
   let state = supported ? 'starting' : 'unsupported';
@@ -150,7 +150,7 @@ exports.activate = (ctx) => {
   }
 
   function setSkin(id, from) {
-    if (!validSkin(id)) throw new Error('There’s no look called ' + String(id));
+    if (!validSkin(id)) throw new Error('Không có mẫu tên ' + String(id));
     if (id === skin) return false;
     skin = id;
     try { fs.writeFileSync(lookFile(), JSON.stringify({ skin })); } catch (e) { ctx.log('could not save the look:', e.message); }
@@ -162,7 +162,7 @@ exports.activate = (ctx) => {
 
   function lookLabel() {
     const info = skins.find(skin);
-    return info ? info.label : 'the built-in cat';
+    return info ? info.label : 'mèo mặc định';
   }
 
   // Only on the desktop, set on another computer: the same here (its onSettings then sends it on, unchanged).
@@ -222,10 +222,10 @@ exports.activate = (ctx) => {
   const connected = (id) => id === me || others().some((d) => d.id === id);
 
   function statusText(s, err, nt) {
-    if (s === 'running') return nt ? 'Running, but ' + nt : 'Running';
-    if (s === 'starting') return 'Starting…';
-    if (s === 'unsupported') return 'Not on this system (Windows, macOS and Linux only)';
-    return 'Not running' + (err ? ': ' + err : '');
+    if (s === 'running') return nt ? 'Đang chạy, nhưng ' + nt : 'Đang chạy';
+    if (s === 'starting') return 'Đang khởi động…';
+    if (s === 'unsupported') return 'Chỉ hỗ trợ Windows, macOS và Linux';
+    return 'Chưa chạy' + (err ? ': ' + err : '');
   }
 
   function announce() {
@@ -258,11 +258,11 @@ exports.activate = (ctx) => {
     const own = String(s.sheet || '').trim();
     if (own) {
       if (path.isAbsolute(own) && /\.(png|gif)$/i.test(own) && fs.existsSync(own)) {
-        try { return skins.ownSheet(ctx.dataDir(), own); } catch (e) { sheetNote = 'Your sprite sheet can’t be used (' + e.message + '): the cat picked above is shown.'; }
-      } else sheetNote = 'Your sprite sheet wasn’t found (give the full path of a PNG or GIF): the cat picked above is shown.';
+        try { return skins.ownSheet(ctx.dataDir(), own); } catch (e) { sheetNote = 'Không dùng được ảnh khung hình của bạn (' + e.message + '). Đang dùng mẫu đã chọn ở trên.'; }
+      } else sheetNote = 'Không tìm thấy ảnh khung hình (hãy nhập đường dẫn đầy đủ của ảnh PNG hoặc GIF). Đang dùng mẫu đã chọn ở trên.';
     }
     if (skin !== BUILTIN && skins.find(skin)) {
-      try { return skins.catSheet(ctx.dataDir(), skin); } catch (e) { sheetNote = 'That look can’t be read (' + e.message + '): the built-in cat is shown.'; }
+      try { return skins.catSheet(ctx.dataDir(), skin); } catch (e) { sheetNote = 'Không đọc được mẫu đó (' + e.message + '). Đang hiện mèo mặc định.'; }
     }
     return builtinSheet();
   }
@@ -270,7 +270,7 @@ exports.activate = (ctx) => {
   function cfg() {
     const s = ctx.settings();
     let sheet;
-    try { sheet = sheetPath(); } catch (e) { error = 'Could not write the cat’s pictures: ' + e.message; return; }
+    try { sheet = sheetPath(); } catch (e) { error = 'Không ghi được ảnh của mèo: ' + e.message; return; }
     const speed = zoomUntil ? ZOOM_SPEED : Number(s.speed) || 10;
     cmd({ cmd: 'cfg', sheet, scale: Number(s.scale) || 1.5, speed, level: s.behind ? 'desktop' : 'top' });
   }
@@ -288,7 +288,7 @@ exports.activate = (ctx) => {
     try { c = spawnHelper(ctx); } catch (e) { error = e.message; }
     if (!c) {
       state = 'error';
-      error = error || 'Could not start the cat’s window';
+      error = error || 'Không mở được cửa sổ của mèo';
       announce();
       return;
     }
@@ -316,7 +316,7 @@ exports.activate = (ctx) => {
     c.stderr.on('data', (d) => { errBuf = (errBuf + d).slice(-4000); });
     c.stdin.on('error', () => {});
     c.on('error', (e) => {
-      error = e.code === 'ENOENT' ? 'The program that draws the cat isn’t on this computer (' + e.path + ')' : e.message;
+      error = e.code === 'ENOENT' ? 'Máy này thiếu chương trình vẽ mèo (' + e.path + ')' : e.message;
     });
     c.on('exit', (code) => {
       if (child !== c) return;
@@ -324,7 +324,7 @@ exports.activate = (ctx) => {
       ready = false;
       if (stopped) return;
       state = 'error';
-      error = (error || lastWords(errBuf) || 'The cat’s window closed (code ' + code + ')').slice(0, 400);
+      error = (error || lastWords(errBuf) || 'Cửa sổ của mèo đã đóng (mã ' + code + ')').slice(0, 400);
       ctx.log('helper stopped:', error);
       announce();
       retryLater();
@@ -615,8 +615,8 @@ exports.activate = (ctx) => {
   });
 
   ctx.peer.on('cat', (d) => {
-    if (!ready) throw new Error('Neko isn’t running on ' + name(me));
-    if (!d || !geo.validEdge(d.entry)) throw new Error('No edge to come in by');
+    if (!ready) throw new Error('Neko chưa chạy trên ' + name(me));
+    if (!d || !geo.validEdge(d.entry)) throw new Error('Chưa có cạnh màn hình để đi vào');
     hasCat = true;
     catOn = me;
     pending = null;
@@ -692,8 +692,8 @@ exports.activate = (ctx) => {
   // ---- buttons ----
   // The cat comes here: from the computer it's on, if it's on another one.
   async function bringCat() {
-    if (!supported) throw new Error('Neko runs on Windows, macOS and Linux only.');
-    if (!ready) throw new Error('The cat’s window isn’t running on ' + name(me) + (error ? ': ' + error : '.'));
+    if (!supported) throw new Error('Neko chỉ chạy trên Windows, macOS và Linux.');
+    if (!ready) throw new Error('Cửa sổ của mèo chưa chạy trên ' + name(me) + (error ? ': ' + error : '.'));
     if (hasCat) return false;
     if (catOn && catOn !== me && connected(catOn)) await ctx.peer.ask(catOn, 'release', {}, 4000).catch(() => null);
     takeCat();
@@ -703,17 +703,17 @@ exports.activate = (ctx) => {
   ctx.handle('summon', async () => {
     if (!(await bringCat())) {
       showNearPointer();
-      return 'The cat is already here.';
+      return 'Mèo đã ở đây rồi.';
     }
-    return 'The cat is here.';
+    return 'Mèo đã đến đây.';
   });
 
   ctx.handle('zoomies', async () => {
     await bringCat();
-    if (zoomUntil) return 'The cat is already running laps.';
+    if (zoomUntil) return 'Mèo đang chạy vòng quanh rồi.';
     const p = pointerHere();
     zoomRect = geo.nearestScreen(screens, p);
-    if (!zoomRect) throw new Error('The cat doesn’t know the screens of ' + name(me) + ' yet: try again in a moment.');
+    if (!zoomRect) throw new Error('Mèo chưa nhận diện được màn hình của ' + name(me) + '. Hãy thử lại sau giây lát.');
     zoomUntil = Date.now() + zoomMs;
     pending = null;
     cfg();
@@ -726,7 +726,7 @@ exports.activate = (ctx) => {
     ctx.after(zoomMs, endZoom);
     ctx.log('zoomies: laps around the screen for', Math.round(zoomMs / 1000), 's');
     ctx.refresh();
-    return 'Zoomies! Laps around this screen for ' + Math.round(zoomMs / 1000) + ' seconds.';
+    return 'Mèo chạy vòng quanh màn hình trong ' + Math.round(zoomMs / 1000) + ' giây.';
   });
 
   ctx.handle('forget', () => {
@@ -734,7 +734,7 @@ exports.activate = (ctx) => {
     saveLinks();
     ctx.peer.send('*', 'forget', {});
     ctx.refresh();
-    return 'Forgotten on every computer.';
+    return 'Đã xóa đường đi trên mọi máy tính.';
   });
 
   // ---- the look picked on the page ----
@@ -743,7 +743,7 @@ exports.activate = (ctx) => {
     setSkin(id);
     // Every computer gets the same cat.
     ctx.peer.send('*', 'skin', { skin: id });
-    return lookLabel() + ', on every computer.';
+    return lookLabel() + ', trên mọi máy tính.';
   });
 
   if (typeof ctx.state === 'function') ctx.state(() => ({ skin, behind: !!ctx.settings().behind }));
@@ -756,29 +756,29 @@ exports.activate = (ctx) => {
       {
         title: 'Neko',
         rows: [
-          { label: 'The cat is on', value: catOn ? name(catOn) : 'Nowhere yet' },
-          { label: 'Your pointer is on', value: name(active.id) },
-          { label: 'Here on ' + name(me), value: statusText(state, error, note), kind: kindOf(state, note) },
-          { label: 'Bring the cat to this computer', button: { label: 'Call the cat', op: 'summon', primary: true } },
-          { label: 'Laps around this screen at top speed, for 10 seconds', value: zoomUntil ? 'Running laps…' : undefined, button: { label: 'Zoomies', op: 'zoomies' } },
+          { label: 'Mèo đang ở máy', value: catOn ? name(catOn) : 'Chưa ở máy nào' },
+          { label: 'Con trỏ đang ở máy', value: name(active.id) },
+          { label: 'Trên ' + name(me), value: statusText(state, error, note), kind: kindOf(state, note) },
+          { label: 'Đưa mèo về máy tính này', button: { label: 'Gọi mèo', op: 'summon', primary: true } },
+          { label: 'Mèo chạy hết tốc lực quanh màn hình này trong 10 giây', value: zoomUntil ? 'Đang chạy vòng quanh…' : undefined, button: { label: 'Chạy vòng quanh', op: 'zoomies' } },
         ],
       },
     ];
     const info = skins.find(skin);
     const own = String(ctx.settings().sheet || '').trim();
     cards.push({
-      title: 'Look',
+      title: 'Mẫu hiển thị',
       note: sheetNote ? { kind: 'warn', text: sheetNote } : undefined,
       rows: [
         {
-          label: 'Shown now',
-          value: own && !sheetNote ? 'Your own sprite sheet'
-            : info ? info.label + ' (' + info.group + ', public domain)'
-              : 'The built-in pixel cat',
+          label: 'Đang hiển thị',
+          value: own && !sheetNote ? 'Ảnh khung hình tự chọn'
+            : info ? info.label + ' (' + info.group + ', thuộc phạm vi công cộng)'
+              : 'Mèo pixel mặc định',
         },
-        ...[...skins.list().map((s) => ({ id: s.id, label: s.label, hint: 'Public domain, from The Neko Archive' })), { id: BUILTIN, label: 'Built-in pixel cat', hint: 'Drawn for this plugin' }].map((l) => ({
+        ...[...skins.list().map((s) => ({ id: s.id, label: s.label, hint: 'Tác phẩm thuộc phạm vi công cộng, từ The Neko Archive' })), { id: BUILTIN, label: 'Mèo pixel mặc định', hint: 'Vẽ riêng cho plugin này' }].map((l) => ({
           label: l.label, hint: l.hint, icon: thumbOf(l.id),
-          ...(l.id === skin ? { value: 'Picked', kind: 'good' } : { button: { label: 'Pick', op: 'pick', args: { skin: l.id } } }),
+          ...(l.id === skin ? { value: 'Đang dùng', kind: 'good' } : { button: { label: 'Chọn', op: 'pick', args: { skin: l.id } } }),
         })),
         { setting: 'scale' },
         { setting: 'speed' },
@@ -787,22 +787,22 @@ exports.activate = (ctx) => {
       ],
     });
     cards.push({
-      title: 'Your computers',
-      note: devs.length ? undefined : { kind: 'info', text: 'No other computer is connected: the cat stays on this one.' },
+      title: 'Máy tính của bạn',
+      note: devs.length ? undefined : { kind: 'info', text: 'Chưa kết nối máy tính nào khác. Mèo sẽ ở lại máy này.' },
       rows: devs.map((d) => {
         const r = remote.get(d.id);
-        if (!d.has) return { label: d.name, hint: d.os, value: 'Neko isn’t on there: the cat can’t go there', kind: 'warn' };
-        return { label: d.name, hint: d.os, value: r ? statusText(r.state, r.error, r.note) : 'Neko is on', kind: r ? kindOf(r.state, r.note) : 'good' };
+        if (!d.has) return { label: d.name, hint: d.os, value: 'Máy này chưa bật Neko nên mèo chưa thể sang', kind: 'warn' };
+        return { label: d.name, hint: d.os, value: r ? statusText(r.state, r.error, r.note) : 'Đã bật Neko', kind: r ? kindOf(r.state, r.note) : 'good' };
       }),
     });
     const learned = Object.values(links).filter(validLink).sort((a, b) => b.at - a.at);
     cards.push({
-      title: 'Paths between screens',
-      note: { kind: 'info', text: 'Learned as your pointer moves straight from one computer to another: the cat walks to the edge the pointer left by, scratches, and comes in on the next computer where the pointer came in.' },
+      title: 'Đường đi giữa các màn hình',
+      note: { kind: 'info', text: 'Neko ghi nhớ đường đi khi con trỏ chuyển thẳng từ máy này sang máy khác. Mèo chạy tới cạnh nơi con trỏ rời đi, cào nhẹ rồi xuất hiện ở chỗ con trỏ đi vào màn hình máy kia.' },
       rows: learned.map((l) => ({
         label: name(l.from) + ' → ' + name(l.to),
-        value: 'Leaves by the ' + SIDE_WORDS[l.exit.side] + ' edge, comes in on the ' + SIDE_WORDS[l.entry.side] + ' edge' + (l.guess ? ' (guessed from the way back)' : ''),
-      })).concat(learned.length ? [{ label: 'Learn them again', button: { label: 'Forget paths', op: 'forget', confirm: 'Forget every path between your screens, on every computer? The cat learns them again as you move the pointer.' } }] : []),
+        value: 'Rời qua cạnh ' + SIDE_WORDS[l.exit.side] + ', vào qua cạnh ' + SIDE_WORDS[l.entry.side] + '' + (l.guess ? ' (suy ra từ đường ngược lại)' : ''),
+      })).concat(learned.length ? [{ label: 'Ghi nhớ lại đường đi', button: { label: 'Xóa đường đi', op: 'forget', confirm: 'Xóa mọi đường đi giữa các màn hình trên tất cả máy tính? Mèo sẽ ghi nhớ lại khi bạn di chuyển con trỏ.' } }] : []),
     });
     return cards;
   });

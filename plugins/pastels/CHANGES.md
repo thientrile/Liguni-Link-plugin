@@ -1,1 +1,1 @@
-Its own accent colours: mint, peach, lavender, sky, rose and butter.
+Việt hóa tên, mô tả và nội dung hiển thị của plugin.

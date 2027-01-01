@@ -46,7 +46,7 @@ const { id3, sound } = require('./mp3.js');
   await ask('ctl', { dev: 'b', do: 'vol', to: 30 }); assert.strictEqual(b.state().players[0].vol, 30);
   await ask('ctl', { dev: 'b', do: 'resume' }); await ask('move', { from: 'b', to: 'a' });
   await until('moved', () => heard.some((m) => m.moved && m.moved.to === 'a')); assert.ok(a.state().players[0].playing);
-  await assert.rejects(ask('ctl', { dev: 'p', do: 'pause' }), /isn’t connected/); await assert.rejects(ask('play', { dev: 'a', q: { q: 'zzz' } }), /Nothing/);
+  await assert.rejects(ask('ctl', { dev: 'p', do: 'pause' }), /chưa kết nối/); await assert.rejects(ask('play', { dev: 'a', q: { q: 'zzz' } }), /chưa có nội dung/);
   assert.deepStrictEqual(await ask('add', { dev: 'a', q: { q: 'uno' }, next: true }), { n: 1 }); assert.strictEqual(a.state().players[0].n, 4);
 
   // A playlist made on the phone is on every computer.
@@ -63,14 +63,14 @@ const { id3, sound } = require('./mp3.js');
     assert.ok(Buffer.concat(bits).equals(want), f);
     const end = Buffer.from((await ask('read', { id, at: want.length - 10, most: 50 })).b, 'base64'); assert.ok(end.equals(want.subarray(-10)), 'from anywhere');
   }
-  await assert.rejects(ask('read', { id: 'f'.repeat(20), at: 0 }), /No computer/); await assert.rejects(ask('read', { id: '../../etc/passwd', at: 0 }), /No computer/);
+  await assert.rejects(ask('read', { id: 'f'.repeat(20), at: 0 }), /Chưa kết nối/); await assert.rejects(ask('read', { id: '../../etc/passwd', at: 0 }), /Chưa kết nối/);
   const q = await ask('ids', { q: {}, from: uno }); assert.deepStrictEqual([q.ids.length, q.ids[q.at]], [3, uno]);
   await ask('ctl', { dev: 'a', do: 'play', ids: q.ids, at: 0, pos: 2, paused: true }); assert.deepStrictEqual((await ask('all', { dev: 'a' })).ids, q.ids);
 
   // What the phone plays: one more player for this computer, never for the phone, controlled from here.
   const did = []; let what = { ids: [uno, tres], at: 1, pos: 4, playing: true, mix: false };
   p.on.set('ctl', (x) => { did.push(x); return {}; }); p.on.set('all', () => what);
-  await assert.rejects(b.call('move', { from: 'b', to: 'p' }), /isn’t connected|Nothing/);
+  await assert.rejects(b.call('move', { from: 'b', to: 'p' }), /chưa kết nối|chưa phát gì/);
   await ask('now', { id: uno, playing: true, pos: 5, len: 9, vol: 40, n: 2, i: 0, rep: 'x', row: { i: uno, t: 'Uno', a: 'Ana', evil: 1 } });
   const seen = a.state().players.find((x) => x.dev === 'p'); assert.deepStrictEqual([seen.phone, seen.playing, seen.rep, seen.row.t, seen.row.evil, seen.n], [1, true, 'off', 'Uno', undefined, 2]);
   assert.ok(!b.state().players.some((x) => x.dev === 'p')); assert.ok(!(await ask('state')).players.some((x) => x.dev === 'p'), 'not told of itself');

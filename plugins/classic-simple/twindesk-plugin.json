@@ -1,8 +1,8 @@
 {
   "id": "classic-simple",
-  "name": "Classic Simple",
-  "version": "1.0.0",
-  "description": "TwinDesk’s flat look before the redesign: plain cards, coloured tiles, no gradient. Light and dark.",
+  "name": "Đơn giản cổ điển",
+  "version": "1.0.1",
+  "description": "Giao diện phẳng của TwinDesk trước khi thiết kế lại, với các thẻ đơn giản, ô màu và nền đồng màu. Có chế độ sáng và tối.",
   "author": "inukaasith",
   "license": "GPL-3.0",
   "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/classic-simple",
@@ -19,7 +19,7 @@
     "themes": [
       {
         "id": "simple",
-        "name": "Classic Simple",
+        "name": "Đơn giản cổ điển",
         "base": "simple",
         "light": {
           "background": "#f5f5f7",

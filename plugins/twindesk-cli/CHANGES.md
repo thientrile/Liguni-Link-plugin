@@ -1,1 +1,1 @@
-A page of its own in the sidebar.
+- Việt hóa giao diện, thông báo và hướng dẫn sử dụng.

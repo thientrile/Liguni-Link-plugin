@@ -29,14 +29,14 @@ const { Board } = require('./lib/board.js');
 const { Notes } = require('./lib/notes.js');
 
 const TABS = ['home', 'music', 'shelf', 'windows', 'devices', 'notifs', 'today', 'ask', 'clips', 'note', 'rezume', 'focus', 'power', 'notchie'];
-const PAGES = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
+const PAGES = { home: 'Trang chủ', music: 'Nhạc', shelf: 'Khay tệp', windows: 'Cửa sổ', devices: 'Thiết bị', notifs: 'Thông báo', today: 'Hôm nay', ask: 'Hỏi Gemini', clips: 'Bảng tạm', note: 'Ghi chú', rezume: 'ReZume', focus: 'Hẹn giờ tập trung', power: 'Pin', notchie: 'Notchie' };
 // What a shortcut can do, by group.
 const nth = (n, id, label) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`${id}${i + 1}`, `${label} ${i + 1}`]));
 const ACTIONS = {
-  Notchie: { open: 'Open or close the menu', card: 'Open or close the small card', tuck: 'Show or hide Notchie', private: 'Toggle privacy mode' },
-  Media: { play: 'Play or pause', next: 'Next', prev: 'Previous', louder: 'Volume up', quieter: 'Volume down', mute: 'Mute or unmute', lyrics: 'Lyrics on or off' },
-  Devices: { list: 'Open Devices', sound: 'Open Sound', bluetooth: 'Open Bluetooth', ...nth(4, 'device', 'Open connected device'), ...nth(3, 'mirror', 'Mirror connected device'), ...nth(3, 'buds', 'Connect or disconnect Bluetooth device') },
-  Tools: { newnote: 'New note', newtask: 'New task', timer: 'Start, pause or continue the focus timer', stoptimer: 'Stop the focus timer', clearalerts: 'Clear all notifications' },
+  Notchie: { open: 'Mở hoặc đóng menu', card: 'Mở hoặc đóng thẻ nhỏ', tuck: 'Hiện hoặc ẩn Notchie', private: 'Bật hoặc tắt chế độ riêng tư' },
+  Media: { play: 'Phát hoặc tạm dừng', next: 'Bài tiếp theo', prev: 'Bài trước', louder: 'Tăng âm lượng', quieter: 'Giảm âm lượng', mute: 'Bật hoặc tắt tiếng', lyrics: 'Bật hoặc tắt lời bài hát' },
+  Devices: { list: 'Mở trang Thiết bị', sound: 'Mở trang Âm thanh', bluetooth: 'Mở trang Bluetooth', ...nth(4, 'device', 'Mở thiết bị đã kết nối'), ...nth(3, 'mirror', 'Chiếu màn hình thiết bị đã kết nối'), ...nth(3, 'buds', 'Kết nối hoặc ngắt kết nối thiết bị Bluetooth') },
+  Tools: { newnote: 'Ghi chú mới', newtask: 'Việc mới', timer: 'Bắt đầu, tạm dừng hoặc tiếp tục hẹn giờ tập trung', stoptimer: 'Dừng hẹn giờ tập trung', clearalerts: 'Xóa tất cả thông báo' },
 };
 const LOW = 15; // percent
 const CATCH_MS = 160; // a window is held this long at Notchie before it opens for it
@@ -109,14 +109,14 @@ exports.activate = (ctx) => {
     const info = {}, quiet2 = (fn) => { try { return fn(); } catch (_) { return null; } };
     if (wants('device')) {
       const all = ctx.control.devices.list().filter((d) => d.connected), d = all.find((x) => x.id === s.wDevice) || (!s.wDevice && all.sort((a, b) => b.phone - a.phone)[0]) || null, known = s.wDevice && ctx.control.devices.list().find((x) => x.id === s.wDevice);
-      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', charging' : ''}` : 'Battery unknown', state: 'Connected', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'charging' : 'connected'].filter(Boolean).join(', ').replace(/^c/, 'C'), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Not connected', state: 'Not connected', title: known ? known.name : 'TwinDesk', text: known ? 'Not connected' : 'No device connected', icon: known && !known.phone ? 'computer' : 'phone' };
+      info.device = d ? { on: true, id: d.id, battery: d.battery !== null ? `${d.battery}%${d.charging ? ', đang sạc' : ''}` : 'Không rõ mức pin', state: 'Đã kết nối', title: d.name, text: [d.battery !== null && `${d.battery}%`, d.charging ? 'Đang sạc' : 'Đã kết nối'].filter(Boolean).join(', '), icon: d.phone ? 'phone' : 'computer' } : { on: false, battery: 'Chưa kết nối', state: 'Chưa kết nối', title: known ? known.name : 'TwinDesk', text: known ? 'Chưa kết nối' : 'Chưa kết nối thiết bị', icon: known && !known.phone ? 'computer' : 'phone' };
     }
-    if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Charging' : 'On battery', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'No battery', text: 'On mains power', icon: 'bolt' };
-    if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Memory ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Memory ${l.memory}%`, icon: 'chip' }; }
-    if (wants('shelf')) info.shelf = { on: shelf.size > 0, title: shelf.size === 1 ? '1 file' : `${shelf.size} files`, text: 'On the shelf', icon: 'shelf' };
+    if (wants('battery')) info.battery = power ? { on: true, title: `${power.level}%`, text: power.charging ? 'Đang sạc' : 'Đang dùng pin', icon: power.charging ? 'bolt' : 'low' } : { on: false, title: 'Không có pin', text: 'Đang dùng nguồn điện', icon: 'bolt' };
+    if (wants('system')) { const l = Widget.load(); info.system = { on: true, cpu: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, memory: `Bộ nhớ ${l.memory}%`, title: `CPU ${l.cpu === null ? '–' : `${l.cpu}%`}`, text: `Bộ nhớ ${l.memory}%`, icon: 'chip' }; }
+    if (wants('shelf')) info.shelf = { on: shelf.size > 0, title: `${shelf.size} tệp`, text: 'Trong khay tệp', icon: 'shelf' };
     if (wants('notif')) {
       const all = s.private ? [] : ctx.phone.devices().flatMap((p) => quiet2(() => ctx.phone.notifications.list(p.id)) || []).concat(s.sysNotify ? system.list() : []), n = all.sort((a, b) => b.at - a.at)[0];
-      info.notif = n ? { on: true, title: String(n.title || n.appName || '').slice(0, 80), text: String(n.text || n.appName || '').slice(0, 120).replace(/\s+/g, ' '), icon: 'bell' } : { on: false, title: 'Notifications', text: s.private ? 'Hidden' : 'Nothing new', icon: 'bell' };
+      info.notif = n ? { on: true, title: String(n.title || n.appName || '').slice(0, 80), text: String(n.text || n.appName || '').slice(0, 120).replace(/\s+/g, ' '), icon: 'bell' } : { on: false, title: 'Thông báo', text: s.private ? 'Ẩn' : 'Không có mục mới', icon: 'bell' };
     }
     say({ t: 'info', info });
   }
@@ -361,6 +361,7 @@ exports.activate = (ctx) => {
 
   // The picture of the app it is from, as the phone gave it.
   const iconOf = (x) => { try { return (ctx.phone.apps.list(x.device).find((a) => a.id === x.app) || {}).icon || ''; } catch (_) { return ''; } };
+  const opensApp = (device) => !!ctx.phone.notifications.open && ctx.phone.devices().some((p) => p.id === device && p.os === 'android');
 
   // ---- the phones' notifications: TwinDesk keeps them, and they are read while their tab shows ----
   function alerts() {
@@ -368,7 +369,7 @@ exports.activate = (ctx) => {
     let off = 0;
     const list = [], phones = ctx.phone.devices();
     if (!s.private) for (const p of phones) { try { for (const x of ctx.phone.notifications.list(p.id)) list.push({ ...x, device: p.id, from: phones.length > 1 ? p.name : '', text: String(x.text || '').slice(0, 1000), actions: (x.actions || []).filter((a) => a.label).slice(0, 3) }); } catch (_) { off++; } }
-    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'This computer', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, picture: !!x.picture, actions: [] });
+    if (!s.private && s.sysNotify) for (const x of system.list()) list.push({ id: x.id, device: '', from: 'Máy tính này', app: x.app, appName: x.appName, title: x.title, text: x.text, at: x.at, reply: false, picture: !!x.picture, actions: [] });
     const news = list.sort((a, b) => b.at - a.at).slice(0, 40), icons = {};
     for (const x of news) if (x.app && x.device && !(x.app in icons)) icons[x.app] = iconOf(x);
     if (!s.private && s.sysNotify) for (const x of system.list()) if (x.icon) icons[x.id] = x.icon;
@@ -426,15 +427,15 @@ exports.activate = (ctx) => {
     list: () => say({ t: 'toggle', tab: 'devices', part: 'list' }), sound: () => say({ t: 'toggle', tab: 'devices', part: 'sound' }), bluetooth: () => say({ t: 'toggle', tab: 'devices', part: 'bluetooth' }),
     newnote: () => say({ t: 'toggle', tab: 'note', part: 'new' }), newtask: () => say({ t: 'toggle', tab: 'today', part: 'new' }), timer: () => timer(!focus ? 'start' : focusView().running ? 'pause' : 'go'), stoptimer: () => timer('stop'), clearalerts: () => alert({ a: 'clear', id: '', device: '' }),
   };
-  for (let i = 0; i < 4; i++) DO[`device${i + 1}`] = () => { const d = linked()[i]; if (d) say({ t: 'toggle', tab: 'devices', part: 'one', id: d.id }); else throw new Error(`Connected device ${i + 1}: there is none`); };
-  for (let i = 0; i < 3; i++) DO[`mirror${i + 1}`] = async () => { const d = linked()[i]; if (!d) throw new Error(`Connected device ${i + 1}: there is none`); await devices.act(d.id, 'screen'); };
-  for (let i = 0; i < 3; i++) DO[`buds${i + 1}`] = async () => { const d = await budsOf(i); if (!d) throw new Error(`Bluetooth device ${i + 1}: there is none`); await connectBlue(d.id, !d.connected, d.name); };
+  for (let i = 0; i < 4; i++) DO[`device${i + 1}`] = () => { const d = linked()[i]; if (d) say({ t: 'toggle', tab: 'devices', part: 'one', id: d.id }); else throw new Error(`Thiết bị đã kết nối số ${i + 1} không tồn tại`); };
+  for (let i = 0; i < 3; i++) DO[`mirror${i + 1}`] = async () => { const d = linked()[i]; if (!d) throw new Error(`Thiết bị đã kết nối số ${i + 1} không tồn tại`); await devices.act(d.id, 'screen'); };
+  for (let i = 0; i < 3; i++) DO[`buds${i + 1}`] = async () => { const d = await budsOf(i); if (!d) throw new Error(`Thiết bị Bluetooth số ${i + 1} không tồn tại`); await connectBlue(d.id, !d.connected, d.name); };
   const openTab = (id) => () => { if (tabs().includes(id)) say({ t: 'toggle', tab: id }); };
   // Every key there is now, by group: the pages of one's own come and go.
   const KEYS = () => ({ ...ACTIONS, Pages: Object.fromEntries([...Object.keys(PAGES).filter((x) => x !== 'windows' || canWindows()), ...layout.pages.map((p) => p.id)].map((x) => [x, titleOf(x)])) });
   const doOf = (id) => { const fn = DO[id] || openTab(id); return () => { Promise.resolve().then(fn).catch(tell); }; };
   const whyKeys = {};
-  const setKey = (id) => { const r = ctx.shortcuts.set(id, typeof keys[id] === 'string' ? keys[id] : '', doOf(id)); whyKeys[id] = r && r.ok === false && keys[id] ? r.why || 'Something else has it' : ''; };
+  const setKey = (id) => { const r = ctx.shortcuts.set(id, typeof keys[id] === 'string' ? keys[id] : '', doOf(id)); whyKeys[id] = r && r.ok === false && keys[id] ? r.why || 'Phím tắt đã được sử dụng' : ''; };
   ctx.handle('key', ({ id, value }) => { if (!Object.values(KEYS()).some((g) => Object.hasOwn(g, id))) return; if (value) keys[id] = String(value); else delete keys[id]; fs.writeFileSync(keysFile, JSON.stringify(keys)); setKey(id); ctx.refresh(); });
 
   ctx.handle('layout', (m) => {
@@ -463,24 +464,50 @@ exports.activate = (ctx) => {
 
   // ---- Today: the to-do list, and a calendar's link, read when looked at, and each hour if it is to tell before a meeting ----
   const calendar = new Calendar();
+  let usePhoneCalendar = !!ctx.calendar && ctx.secret.get('phoneCalendar') === 'on';
   let stopRead = null, stopRemind = null, calendarSays = '';
   const tasks = new Tasks(path.join(ctx.dataDir(), 'tasks.json'));
   let seen = null; // the days its page shows: [from, to]
-  const today = () => { if (seen) say({ t: 'today', linked: !!calendar.link, why: calendarSays, events: calendar.range(...seen), tasks: tasks.view() }); };
+  const hasCalendar = () => usePhoneCalendar || !!calendar.link;
+  const android = () => ctx.phone.devices().find((p) => p.os === 'android');
+  const today = () => { if (seen) say({ t: 'today', linked: hasCalendar(), why: calendarSays, events: calendar.range(...seen), tasks: tasks.view() }); };
   const came = new Map(); // the devices that connected, and when
   ctx.events.on('device.connected', (x) => { if (Date.now() >= quiet) came.set(x.device, Date.now()); });
+  for (const event of ['device.connected', 'device.disconnected', 'device.near', 'device.away']) ctx.events.on(event, (x) => {
+    if (!usePhoneCalendar || x.os !== 'android' && x.device !== (calendar.phone && calendar.phone.id)) return;
+    if (event === 'device.disconnected' || event === 'device.away') calendar.setPhone('');
+    today(); glance(); remind();
+    if (shown === 'today' || s.remind) ctx.after(0, refreshCalendar);
+  });
   // What is left of this day, the next first: for the small card while nothing plays.
   function glance() {
     if (!s.tabToday) return say({ t: 'glance', list: [] });
     const now = Date.now(), d = new Date(), at0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const events = calendar.range(now, +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)).filter((e) => !e.day && e.end > now).map((e) => ({ title: e.title, at: e.start, end: e.end }));
+    const events = calendar.range(now, +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), 'upcoming').filter((e) => !e.day && e.end > now).map((e) => ({ title: e.title, at: e.start, end: e.end }));
     const todo = tasks.view().filter((x) => !x.done && x.day <= day).map((x) => ({ title: x.text, task: true, at: x.time && x.day === day ? new Date(at0).setHours(+x.time.slice(0, 2), +x.time.slice(3)) : 0 }));
     return say({ t: 'glance', list: [...events, ...todo].sort((a, b) => (a.at || Infinity) - (b.at || Infinity) || 0).slice(0, 50) });
   }
-  async function readCalendar(older) {
-    try { await calendar.read(older); calendarSays = ''; } catch (e) { calendarSays = e.message; ctx.log(`calendar: ${e.message}`); }
+  async function refreshCalendar() {
+    await readCalendar(0);
+    glance();
+    if (usePhoneCalendar && shown === 'today' && seen) await readCalendar(0, seen);
+  }
+  async function readCalendar(older, days) {
+    calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
+    const phone = calendar.phone;
+    let why = '';
+    try {
+      if (phone) {
+        const d = new Date(), [from, to] = days || [+new Date(d.getFullYear(), d.getMonth(), d.getDate()), +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 3)];
+        await calendar.readPhone(from, to, Math.min(older, 60000), ctx.calendar.events, days ? 'month' : 'upcoming');
+      } else await calendar.read(older);
+    } catch (e) { why = e.message; }
+    if (phone !== calendar.phone) return;
+    const changed = calendarSays !== why;
+    calendarSays = why;
     remind();
     if (shown === 'today') today();
+    if (changed && phone) ctx.refresh();
   }
   function remind() {
     if (stopRemind) { stopRemind(); stopRemind = null; }
@@ -489,14 +516,25 @@ exports.activate = (ctx) => {
   }
   function useCalendar(link) {
     calendar.set(link);
+    calendar.setPhone(usePhoneCalendar ? (android() || {}).id || '' : null);
     if (stopRead) { stopRead(); stopRead = null; }
-    if (!link || !s.remind) { remind(); return; }
+    remind();
+    if (!hasCalendar() || !s.remind) return;
     stopRead = ctx.every(3600000, () => { if (!tucked) readCalendar(0); });
-    readCalendar(0);
+    refreshCalendar();
   }
+  ctx.handle('calendar-source', ({ on }) => {
+    if (!ctx.calendar) return;
+    usePhoneCalendar = on === true;
+    ctx.secret.set('phoneCalendar', usePhoneCalendar ? 'on' : '');
+    calendarSays = '';
+    useCalendar(calendar.link);
+    if (!s.remind) refreshCalendar();
+    today(); glance(); ctx.refresh();
+  });
   ctx.handle('calendar', ({ value }) => {
     const link = value ? Calendar.link(value) : '';
-    calendarSays = value && !link ? 'That isn’t a link' : '';
+    calendarSays = value && !link ? 'Đây không phải là liên kết' : '';
     if (value && !link) { ctx.refresh(); return; }
     ctx.secret.set('calendar', link);
     useCalendar(link);
@@ -541,7 +579,7 @@ exports.activate = (ctx) => {
     if (id) sayCells();
     if (id === 'note') sayNote();
     if (layout.find(id)) { board.open(); if (board.has('media', 'volume')) readSound().catch(() => {}); if (board.has('event')) glance(); if (board.has('devices')) say({ t: 'devices', devices: devices.list() }); } else board.close();
-    if (id === 'today') readCalendar(600000); // (its page asks for its days)
+    if (id === 'today' && !usePhoneCalendar) readCalendar(600000); // (its page asks for its days)
     if (id === 'ask') sayAsk();
   }
   const readBluetooth = async () => { const b = await ctx.computer.bluetooth.get(); say({ t: 'bluetooth', on: b.on, can: true, devices: b.devices.filter((d) => d.name).sort((x, y) => y.connected - x.connected || y.audio - x.audio).slice(0, 30) }); };
@@ -594,12 +632,12 @@ exports.activate = (ctx) => {
       case 'look': return music.look();
       case 'unplay': return music.dismiss();
       case 'place': return music.choose(String(m.id));
-      case 'glance': for (const [id, at2] of came) if (Date.now() - at2 > 300000) came.delete(id); say({ t: 'devices', devices: devices.list(), came: [...came.keys()] }); if (shelf.size) say({ t: 'shelf', count: shelf.size, items: shelf.view() }); glance(); if (s.tabToday && calendar.link) { await readCalendar(1800000); glance(); } return undefined;
+      case 'glance': for (const [id, at2] of came) if (Date.now() - at2 > 300000) came.delete(id); say({ t: 'devices', devices: devices.list(), came: [...came.keys()] }); if (shelf.size) say({ t: 'shelf', count: shelf.size, items: shelf.view() }); glance(); if (s.tabToday && hasCalendar()) { await readCalendar(1800000); glance(); } return undefined;
       case 'lyrics': return words(m);
       case 'media': return music.act(m.a, { pos: Number(m.pos) || 0 });
       case 'sound': return m.level === undefined ? readSound() : volume({ level: Math.min(1, Math.max(0, Number(m.level) || 0)), ...(m.muted === undefined ? {} : { muted: m.muted === true }) });
       case 'to': dropTo = typeof m.id === 'string' ? m.id : ''; return undefined;
-      case 'targets': return say({ t: 'targets', share: !ctx.computer.can().share ? '' : ctx.system.os === 'mac' ? 'AirDrop' : 'Share', devices: ctx.control.devices.list().filter((d) => d.connected).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone, os: d.os })) });
+      case 'targets': return say({ t: 'targets', share: !ctx.computer.can().share ? '' : ctx.system.os === 'mac' ? 'AirDrop' : 'Chia sẻ', devices: ctx.control.devices.list().filter((d) => d.connected).map((d) => ({ id: d.id, name: d.name, phone: !!d.phone, os: d.os })) });
       case 'drag': return win.drag(shelf.paths(m.ids));
       case 'send': return m.to === 'share' ? ctx.computer.share(shelf.paths(m.ids)) : send(shelf.paths(m.ids), String(m.to));
       case 'open': { const [p] = shelf.paths([m.id]); return p ? ctx.open(p) : undefined; }
@@ -627,7 +665,11 @@ exports.activate = (ctx) => {
       case 'window': return window(m);
       case 'keyboard': return win.keyboard(m.on === true);
       case 'note': if (Array.isArray(m.notes)) keepNotes(m.notes); return undefined;
-      case 'days': seen = [Number(m.from) || 0, Math.min(Number(m.to) || 0, (Number(m.from) || 0) + 50 * 86400000)]; return today();
+      case 'days':
+        seen = [Number(m.from) || 0, Math.min(Number(m.to) || 0, (Number(m.from) || 0) + 50 * 86400000)];
+        today();
+        if (usePhoneCalendar && seen[1] > seen[0]) await readCalendar(60000, seen);
+        return undefined;
       case 'task': try { tasks.act(m); } finally { today(); } return undefined;
       case 'ask': return asking(m);
       case 'alert': return alert(m);
@@ -639,6 +681,11 @@ exports.activate = (ctx) => {
       default: return undefined;
     }
   }
+  ctx.handle('openNotification', async ({ id, device }) => {
+    const dev = String(device);
+    if (s.private || !opensApp(dev)) return false;
+    return ctx.phone.notifications.open(String(id), dev);
+  });
   ctx.handle('picture', ({ id }) => shelf.picture(id));
   // The picture a notification came with, when its card is drawn.
   ctx.handle('photo', ({ id, device }) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; }); // (none before 3.5.2)
@@ -699,7 +746,7 @@ exports.activate = (ctx) => {
     if (s.clips && !tucked) ends.push(ctx.events.on('clipboard', (x) => { if (!x.device) clips.add(x.text); })); else if (!s.clips) clips.clear();
     const named = (x) => x.name || ctx.deviceName(x.device);
     if (s.popCall) {
-      ends.push(pop('popCall', 'call.ringing', (x) => (x.dir === 'in' ? { kind: 'call', id: x.device, title: x.name || x.number || 'Unknown number', text: ctx.deviceName(x.device) } : null)));
+      ends.push(pop('popCall', 'call.ringing', (x) => (x.dir === 'in' ? { kind: 'call', id: x.device, title: x.name || x.number || 'Số không xác định', text: ctx.deviceName(x.device) } : null)));
       for (const n of ['call.started', 'call.ended']) ends.push(ctx.events.on(n, () => say({ t: 'unpop', kind: 'call' })));
     }
     if (stopAsking) { stopAsking(); stopAsking = null; }
@@ -731,8 +778,8 @@ exports.activate = (ctx) => {
       if (Date.now() < quiet) return;
       ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) {
         let full = null;
-        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id) || null; } catch (_) { /* off there */ }
-        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: x.id, device: x.device, reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
+        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { /* off there */ }
+        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
       } });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
@@ -745,7 +792,7 @@ exports.activate = (ctx) => {
   const pages = () => require('./lib/pages.js').pages({
     s, os, real11: Back.real(), kind: kind(), devices: ctx.control.devices.list().map((d) => ({ value: d.id, label: d.name })), picks: ctx.system.os !== 'linux' || !wayland.kind, real: !!notch, style: style(), displays, opening: opening(), windows: canWindows(), carry: canCarry(), system: System.on(os), systemWhy: system.why, wayland: wayland.said,
     full: ctx.events.why('computer.fullscreen'), room: (() => { const d = G.displayOf(displays, s); return d && !G.widget(s) ? G.room(d, s, notch, os) : null; })(),
-    calendar: { link: calendar.link, says: calendarSays }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
+    calendar: { link: calendar.link, says: calendarSays, canUsePhone: !!ctx.calendar, usePhone: usePhoneCalendar }, key: ask.key, keys, whyKeys, KEYS: KEYS(), careful, layout, tabs: TABS, titleOf, PAGES, shared: !!notes.there(), catalog: () => board.catalog(),
   });
   const def = (key) => require('./twindesk-plugin.json').settings.find((x) => x.key === key);
   ctx.handle('settings', () => pages());

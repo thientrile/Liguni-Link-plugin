@@ -8,20 +8,20 @@ const crypto = require('crypto');
 
 // The parts of a page that can go, and where two or more can change places.
 const PARTS = {
-  home: { moves: true, of: { clock: 'Time and what comes next', notif: 'Newest notification', rezume: 'ReZume', media: 'What is playing', focus: 'Focus timer', devices: 'Connected devices' } },
-  music: { moves: true, of: { time: 'Place in the song', lyrics: 'Lyrics', keys: 'Previous, play, next', loud: 'Volume' } },
-  windows: { moves: true, of: { apps: 'Windows', desks: 'Desktops' }, stays: ['apps'] },
-  devices: { moves: true, of: { list: 'Devices', sound: 'Sound', bluetooth: 'Bluetooth' } },
-  notifs: { of: { apps: 'Filter by app', clear: 'Clear all' } },
-  today: { moves: true, of: { events: 'Events and tasks', month: 'Month' }, stays: ['events'] },
-  clips: { of: { find: 'Search' } },
-  note: { of: { names: 'List of notes' } },
-  ask: { of: { translate: 'Translate', search: 'Search the web' } },
-  shelf: { of: { foot: 'Send to' } },
-  power: { of: { computer: 'This computer', devices: 'Devices' } },
+  home: { moves: true, of: { clock: 'Giờ và mục tiếp theo', notif: 'Thông báo mới nhất', rezume: 'ReZume', media: 'Nội dung đang phát', focus: 'Hẹn giờ tập trung', devices: 'Thiết bị đã kết nối' } },
+  music: { moves: true, of: { time: 'Vị trí phát trong bài hát', lyrics: 'Lời bài hát', keys: 'Bài trước, phát và bài tiếp theo', loud: 'Âm lượng' } },
+  windows: { moves: true, of: { apps: 'Cửa sổ', desks: 'Màn hình nền' }, stays: ['apps'] },
+  devices: { moves: true, of: { list: 'Thiết bị', sound: 'Âm thanh', bluetooth: 'Bluetooth' } },
+  notifs: { of: { apps: 'Lọc theo ứng dụng', clear: 'Xóa tất cả' } },
+  today: { moves: true, of: { events: 'Sự kiện và việc cần làm', month: 'Tháng' }, stays: ['events'] },
+  clips: { of: { find: 'Tìm kiếm' } },
+  note: { of: { names: 'Danh sách ghi chú' } },
+  ask: { of: { translate: 'Dịch', search: 'Tìm trên web' } },
+  shelf: { of: { foot: 'Gửi tới' } },
+  power: { of: { computer: 'Máy tính này', devices: 'Thiết bị' } },
 };
 // What can stand on a page of one's own: [name, how wide at first (of 4)]
-const WIDGETS = { clock: ['Clock', 2], media: ['What is playing', 4], cpu: ['CPU', 1], memory: ['Memory', 1], battery: ['Batteries', 2], volume: ['Volume slider', 2], brightness: ['Brightness slider', 2], mixer: ['App volumes', 4], event: ['Next event or task', 2], focus: ['Focus timer', 2], devices: ['Connected devices', 4], note: ['Latest note', 4] };
+const WIDGETS = { clock: ['Đồng hồ', 2], media: ['Nội dung đang phát', 4], cpu: ['CPU', 1], memory: ['Bộ nhớ', 1], battery: ['Pin', 2], volume: ['Thanh chỉnh âm lượng', 2], brightness: ['Thanh chỉnh độ sáng', 2], mixer: ['Âm lượng từng ứng dụng', 4], event: ['Sự kiện hoặc việc tiếp theo', 2], focus: ['Hẹn giờ tập trung', 2], devices: ['Thiết bị đã kết nối', 4], note: ['Ghi chú mới nhất', 4] };
 const ICONS = ['board', 'star', 'music', 'windows', 'devices', 'today', 'note', 'focus', 'web', 'keys', 'grid', 'folder', 'bolt', 'chip', 'dnd', 'notchie'];
 // At first: what no other place in Notchie shows. The time is over every page, and the song has one of its own.
 const START = ['cpu', 'memory', 'battery', 'volume', 'brightness', 'mixer'].map((what) => ({ k: 'widget', what }));
@@ -41,7 +41,7 @@ function item(x) {
 }
 function page(x) {
   if (!x || !/^p-[a-z0-9]{1,16}$/.test(x.id)) return null;
-  return { id: x.id, name: text(x.name, 24) || 'Widgets', icon: ICONS.includes(x.icon) ? x.icon : 'board', on: x.on !== false, items: (Array.isArray(x.items) ? x.items : []).map(item).filter(Boolean).slice(0, MAX_ITEMS) };
+  return { id: x.id, name: text(x.name, 24) || 'Tiện ích', icon: ICONS.includes(x.icon) ? x.icon : 'board', on: x.on !== false, items: (Array.isArray(x.items) ? x.items : []).map(item).filter(Boolean).slice(0, MAX_ITEMS) };
 }
 const by = (list, id, n) => { const i = list.findIndex((x) => (x.id || x) === id), to = i + Math.sign(n); if (i < 0 || to < 0 || to >= list.length) return false; [list[i], list[to]] = [list[to], list[i]]; return true; };
 const before = (list, id, to) => { const at = (x) => list.findIndex((y) => (y.id || y) === x), i = at(id); if (i < 0 || to === id || (to && at(to) < 0)) return false; const [x] = list.splice(i, 1); list.splice(to ? at(to) : list.length, 0, x); return true; };
@@ -52,7 +52,7 @@ class Layout {
     this.file = file; this.own = tabs;
     let had = null;
     try { had = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (_) { /* as it comes */ }
-    if (!had || typeof had !== 'object') had = ready ? { pages: [{ id: 'p-widgets', name: 'Widgets', items: START }] } : {};
+    if (!had || typeof had !== 'object') had = ready ? { pages: [{ id: 'p-widgets', name: 'Tiện ích', items: START }] } : {};
     this.pages = (Array.isArray(had.pages) ? had.pages : []).map(page).filter((x, i, l) => x && l.findIndex((y) => y && y.id === x.id) === i).slice(0, MAX_PAGES);
     { const p = this.find('p-widgets'); if (p && p.items.map((x) => `${x.what}${x.w}`).join() === WAS) p.items = START.map(item); }
     this.icons = {};
@@ -84,7 +84,7 @@ class Layout {
     const done = (() => {
       switch (m.a) {
         case 'move': return by(this.order, m.id, m.by);
-        case 'name': if (p) { p.name = text(m.value, 24) || 'Widgets'; return true; } if (!this.own.includes(m.id)) return false; if (text(m.value, 24)) this.names[m.id] = text(m.value, 24); else delete this.names[m.id]; return true;
+        case 'name': if (p) { p.name = text(m.value, 24) || 'Tiện ích'; return true; } if (!this.own.includes(m.id)) return false; if (text(m.value, 24)) this.names[m.id] = text(m.value, 24); else delete this.names[m.id]; return true;
         case 'icon': if (!p && this.own.includes(m.id) && !m.value) { delete this.icons[m.id]; return true; } if (!ICONS.includes(m.value)) return false; if (p) p.icon = m.value; else if (this.own.includes(m.id)) this.icons[m.id] = m.value; else return false; return true;
         // dragged: before another one, or last
         case 'place': return before(this.order, m.id, m.before);
@@ -93,7 +93,7 @@ class Layout {
         case 'on': if (!p) return false; p.on = m.value === true; return true;
         case 'part': { if (!Object.hasOwn(PARTS, m.id) || !Object.hasOwn(PARTS[m.id].of, m.part)) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); x.off = x.off.filter((y) => y !== m.part); if (m.value === false && !(PARTS[m.id].stays || []).includes(m.part)) x.off.push(m.part); if (m.id === 'devices' && x.off.length === 3) x.off.pop(); return true; }
         case 'partmove': { if (!Object.hasOwn(PARTS, m.id) || !PARTS[m.id].moves) return false; const x = this.parts[m.id] = structuredClone(this.part(m.id)); return by(x.order, m.part, m.by); }
-        case 'add': { if (this.pages.length >= MAX_PAGES) return false; const x = page({ id: `p-${crypto.randomBytes(4).toString('hex')}`, name: m.value || `Widgets${this.pages.length ? ` ${this.pages.length + 1}` : ''}`, items: START.slice(0, 5) }); this.pages.push(x); this.order.push(x.id); this.made = x.id; return true; }
+        case 'add': { if (this.pages.length >= MAX_PAGES) return false; const x = page({ id: `p-${crypto.randomBytes(4).toString('hex')}`, name: m.value || `Tiện ích${this.pages.length ? ` ${this.pages.length + 1}` : ''}`, items: START.slice(0, 5) }); this.pages.push(x); this.order.push(x.id); this.made = x.id; return true; }
         case 'remove': if (!p) return false; this.pages = this.pages.filter((x) => x !== p); this.order = this.order.filter((x) => x !== p.id); return true;
         case 'put': { const x = item(m.value); if (!p || !x || p.items.length >= MAX_ITEMS) return false; p.items.push(x); return true; }
         case 'take': if (!it) return false; p.items = p.items.filter((x) => x !== it); return true;

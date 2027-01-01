@@ -47,8 +47,8 @@ class Bytes {
       for (const x of all.filter((y) => y.st).sort((a, b) => b.st.mtimeMs - a.st.mtimeMs)) { sum += x.st.size; if (sum > 500e6) await fs.promises.rm(path.join(to, x.n), { force: true }); }
       await new Promise((ok, no) => {
         m.child = spawn('ffmpeg', ['-v', 'error', '-nostdin', '-y', '-i', from, '-vn', '-map_metadata', '-1', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-f', 'mp4', `${out}.new`], { windowsHide: true, stdio: 'ignore' });
-        m.child.on('error', () => no(new Error('This kind of file needs ffmpeg on the computer that has it.')));
-        m.child.on('exit', (c) => (c === 0 ? ok() : no(new Error('This file can’t be played.'))));
+        m.child.on('error', () => no(new Error('Máy tính chứa tệp cần ffmpeg để phát định dạng này.')));
+        m.child.on('exit', (c) => (c === 0 ? ok() : no(new Error('Không phát được tệp.'))));
       });
       await fs.promises.rename(`${out}.new`, out);
       return { path: out, size: (await fs.promises.stat(out)).size, x: 'm4a' };
@@ -115,14 +115,14 @@ class Bytes {
     if (!devs.length) return null;
     const ask = async (at) => {
       for (let e = null; ;) {
-        if (!devs.length) throw e || new Error('No computer that has it is connected.');
+        if (!devs.length) throw e || new Error('Chưa kết nối với máy tính nào có tệp.');
         try {
           const r = await this.flow.get(devs[0], 'read', { id, conv, at }, { prio: 0, ms: conv ? 120000 : 20000 });
-          if (!r || r.none) throw new Error('It isn’t there any more.');
-          if (size && r.size !== size) throw new Error('It changed.');
+          if (!r || r.none) throw new Error('Tệp không còn ở đó.');
+          if (size && r.size !== size) throw new Error('Tệp đã thay đổi.');
           size = r.size; type = r.type;
           const b = Buffer.from(String(r.b), 'base64');
-          if (!b.length) throw new Error('Nothing came.');
+          if (!b.length) throw new Error('Chưa nhận được dữ liệu.');
           return { at, b };
         } catch (x) { e = x; devs = devs.slice(1); } // the next computer that has it
       }

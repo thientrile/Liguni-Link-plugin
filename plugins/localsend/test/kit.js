@@ -56,9 +56,9 @@ async function computer(name, { settings = {}, net = {}, udp = {} } = {}) {
   pc.row = (t, label) => { const c = pc.card(t); return c && [...c.rows, ...(c.list || [])].find((x) => x.label.startsWith(label)); };
   pc.set = (k, v) => pc.host.setSettings('localsend', { [k]: v });
   pc.asked = () => until(() => pc.host.stateOf('localsend'), `${name} is asked`);
-  pc.port = async () => Number(/port (\d+)/.exec((await until(() => pc.row('Receive', 'This computer'), `${name} listens`)).value.text)[1]);
+  pc.port = async () => Number(/cổng (\d+)/.exec((await until(() => pc.row('Nhận', 'Máy tính này'), `${name} listens`)).value.text)[1]);
   pc.files = () => fs.readdirSync(inbox, { recursive: true }).map((f) => f.replace(/\\/g, '/')).sort();
-  pc.history = () => ((pc.card('History') || {}).list || []).map((h) => `${h.label.split(',')[0]} | ${h.hint} | ${h.value.text}`);
+  pc.history = () => ((pc.card('Lịch sử') || {}).list || []).map((h) => `${h.label.split(',')[0]} | ${h.hint} | ${h.value.text}`);
   pc.stop = () => pc.host.stopAll();
   return pc;
 }
