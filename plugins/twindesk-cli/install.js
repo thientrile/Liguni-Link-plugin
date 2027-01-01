@@ -156,7 +156,7 @@ class Install {
 
   _write(file = this.shim) {
     const t = shimText(this), had = text(file);
-    if (had !== null && !had.includes(MARK)) throw new Error(`Đã có ${file} khác. Tệp đó được giữ nguyên`);
+    if (!(had || '').includes(MARK) && fs.lstatSync(file, { throwIfNoEntry: false })) throw new Error(`Đã có ${file} khác. Tệp đó được giữ nguyên`);
     if (had === t) return false;
     fs.mkdirSync(this.bin, { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;

@@ -16,9 +16,8 @@ async function doctor(t, { USER, DIR, open, appOf, isOn, json }) {
   const info = json(path.join(DIR, 'cli.json')) || {};
   const win = process.platform === 'win32';
   const bin = win ? path.join(DIR, 'bin') : path.join(require('os').homedir(), '.local', 'bin');
-  const shim = path.join(bin, win ? 'liguni.cmd' : 'liguni');
-  let made = false;
-  try { made = fs.readFileSync(shim, 'utf8').includes(MARK); } catch (_) { /* not there */ }
+  const shim = ['liguni', 'twindesk'].map((n) => path.join(bin, win ? `${n}.cmd` : n)).find((f) => { try { return fs.readFileSync(f, 'utf8').includes(MARK); } catch (_) { return false; } }); // or by its old name
+  const made = !!shim;
   say('The command is added', made, made ? shim : 'Liguni CLI in Liguni Link’s sidebar', 'Lệnh đã được thêm', made ? shim : 'Mở Liguni CLI trong thanh bên');
   const plain = (s) => { const p = path.resolve(s.replace(/"/g, '')); return win ? p.toLowerCase() : p; };
   const found = (process.env.PATH || process.env.Path || '').split(path.delimiter).filter(Boolean).some((p) => plain(p) === plain(bin));

@@ -89,6 +89,12 @@ const make = (r, name = 'd') => new I.Install({ system: 'win', dir: path.join(tm
     fs.writeFileSync(i.old, I.MARK); fs.writeFileSync(i.shim, 'mine');
     assert.throws(() => i.refresh(), /Đã có/);
     assert.ok(fs.readFileSync(i.old, 'utf8').length > 200 && fs.readFileSync(i.shim, 'utf8') === 'mine');
+    if (HERE !== 'win') { // a link to nowhere is someone's too
+      fs.rmSync(i.shim); fs.symlinkSync('gone', i.shim);
+      assert.throws(() => i.refresh(), /Đã có/);
+      assert.strictEqual(fs.readlinkSync(i.shim), 'gone');
+      fs.rmSync(i.shim); fs.writeFileSync(i.shim, 'mine');
+    }
     fs.writeFileSync(i.old, 'mine too');
     await i.remove();
     assert.ok(!i.on && fs.existsSync(i.old) && fs.existsSync(i.shim));

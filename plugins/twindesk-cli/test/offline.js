@@ -117,6 +117,16 @@ function pretend(p) {
     for (const x of [['mouse', 'speed', '2'], ['settings', 'list']]) { const r = await cli(p, x); assert.strictEqual(r.code, 4, r.err); assert.match(r.err, new RegExp(`${file} bị hỏng. Các tệp được giữ nguyên`)); }
     assert.strictEqual(fs.readFileSync(path.join(p.user, file), 'utf8'), text);
     assert.strictEqual((await cli(p, ['doctor'])).code, 1);
+    { // added by its old name, and someone else's liguni in the way: added all the same
+      const win = process.platform === 'win32', home = path.join(p.user, 'home'), bin = win ? path.join(p.dir, 'bin') : path.join(home, '.local', 'bin'), at = (n) => path.join(bin, win ? `${n}.cmd` : n);
+      fs.mkdirSync(bin, { recursive: true });
+      fs.writeFileSync(at('liguni'), 'mine');
+      const added = async () => JSON.parse((await T.run(p, ['doctor', '--json'], { env: { HOME: home } })).out).find((x) => x.what === 'The command is added');
+      assert.strictEqual((await added()).ok, false);
+      fs.writeFileSync(at('twindesk'), require('../install.js').MARK);
+      assert.deepStrictEqual(await added(), { what: 'The command is added', ok: true, more: at('twindesk') });
+      fs.rmSync(bin, { recursive: true });
+    }
   }
   { // odd, but whole: the app's own code makes sense of it
     const p = make('win', false);
