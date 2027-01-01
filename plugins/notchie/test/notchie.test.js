@@ -116,6 +116,11 @@ test('a routed phone popup is claimed once, with no second popup from the raw ev
         await twin.tick(200);
         assert.deepStrictEqual([shown.filter((p) => p.id === id).map((p) => p.title), unread], [['Two'], []], 'the newer one is unread already: the older is not told of after it');
       }
+      // Its window made again before it was told: what the old one claimed is unread in the new one.
+      unread.length = 0;
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'e' }), true); callbacks.message({ t: 'ready' });
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['e'], 'claimed by a window that is gone');
     }
     callbacks.message({ t: 'tuck', on: true });
     assert.strictEqual(w.notificationPopup(note), false);

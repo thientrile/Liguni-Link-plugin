@@ -635,7 +635,7 @@ exports.activate = (ctx) => {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': {
-        claims = heard = lined = 0;
+        claims = heard = lined = popped.length = 0; // a new page: what the one before claimed is gone with it
         up = true; all(); say({ t: 'full', on: covered });
         const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
         if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
