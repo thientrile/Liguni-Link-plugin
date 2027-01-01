@@ -173,7 +173,7 @@ function settings({ ctx }) {
   const pages = ctx.control.pages.list();
   const known = new Set(pages.map((p) => p.id));
   const open = (id) => ({ label: 'Mở trong Liguni Link', after: true, run: () => ctx.control.pages.open(id) });
-  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Trang', k: `${p.id} open page liguni link`, ic: 'page', ops: [open(p.id)] }));
+  const out = pages.filter((p) => !p.page).map((p) => ({ id: `g:${p.id}`, kind: 'page', t: p.title, s: '', g: 'Trang', k: `${p.id} open page liguni link twindesk`, ic: 'page', ops: [open(p.id)] }));
   for (const x of ctx.control.list()) {
     const change = async (v) => { const r = await ctx.control.set(x.path, v); if (!r.ok) throw new Error(r.why); return { stay: true, v: labelOf(x.path, r.value), note: `${x.label}: ${labelOf(x.path, r.value)}` }; };
     const group = x.path.split('.')[0];

@@ -93,6 +93,18 @@ test('a routed phone popup is claimed once, with no second popup from the raw ev
     seen = false;
     assert.strictEqual(w.notificationPopup(note), false, 'put away behind a question of Liguni Link');
     seen = true;
+    if (routed) {
+      // As many as can wait their turn on its page; the next go to the system until the page says there is room.
+      callbacks.message({ t: 'ready' });
+      assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((n) => w.notificationPopup({ ...note, id: `q${n}` })), [true, true, true, true, true, true, false]);
+      callbacks.message({ t: 'line', n: 6, heard: 6 });
+      assert.strictEqual(w.notificationPopup(note), false, 'all heard, all still waiting');
+      callbacks.message({ t: 'line', n: 5, heard: 6 });
+      unread.length = 0;
+      assert.deepStrictEqual([w.notice({ ...note, id: 'c' }), w.notice({ ...note, id: 'c', title: 'Hello again' })], [true, false], 'the same one changed: claimed, then left to the system');
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['c'], 'the one the system showed is unread');
+    }
     callbacks.message({ t: 'tuck', on: true });
     assert.strictEqual(w.notificationPopup(note), false);
   } finally { Date.now = now; w.done(); }

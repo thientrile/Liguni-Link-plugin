@@ -371,12 +371,15 @@ exports.activate = (ctx) => {
     const full = listed(x);
     return { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) };
   }
-  const popped = new Set(); // shown just now: already counted as unread, and perhaps read since
+  const popped = []; // claimed just now, one each: counted as unread already, and perhaps read since
+  const LINE_MAX = 6;
+  let claims = 0, heard = 0, lined = 0; // claimed, those its page has heard of, and how many of them wait their turn there
   // true: Notchie shows it. Out of sight (a full screen, a dialog of Liguni Link's, its own pill) it declines, and the system's pop-up shows instead.
   function phonePopup(x) {
-    if (!win || !up || tucked || covered || aside || !win.visible() || Date.now() < quiet) return false;
-    const pop = phoneNotice(x);
-    popped.add(pop.id); ctx.after(1000, () => popped.delete(pop.id));
+    if (!win || !up || tucked || covered || aside || !win.visible() || Date.now() < quiet || lined + claims - heard >= LINE_MAX) return false;
+    const pop = { ...phoneNotice(x), claimed: true }, mine = { id: pop.id };
+    claims++;
+    popped.push(mine); ctx.after(1000, () => { const i = popped.indexOf(mine); if (i >= 0) popped.splice(i, 1); });
     say({ t: 'pop', pop });
     return true;
   }
@@ -633,6 +636,7 @@ exports.activate = (ctx) => {
     switch (m && m.t) {
       case 'dpr': if (m.v > 0 && m.v !== dpr) { dpr = m.v; if (wayland.moves && win) shape(hadShape); } return undefined;
       case 'ready': {
+        claims = heard = lined = 0;
         up = true; all(); say({ t: 'full', on: covered });
         const w = frame, mine = win; // some Linux graphics never say a hidden window is ready to show: then it is shown all the same
         if (os === 'linux') ctx.after(1200, () => { if (win === mine && w && !w.isDestroyed() && !w.isVisible() && !covered) mine.show(); });
@@ -677,6 +681,7 @@ exports.activate = (ctx) => {
       case 'focus': return timer(m.a, Number(m.minutes));
       case 'output': await ctx.computer.sound.output(String(m.id)); return readSound();
       case 'bluetooth': return connectBlue(String(m.id), m.on === true, String(m.name || ''));
+      case 'line': lined = Number(m.n) || 0; heard = Number(m.heard) || 0; return undefined;
       case 'pending': return watch(Array.isArray(m.list) ? m.list.slice(0, 40) : []);
       case 'press': { const why = await board.run(String(m.page), String(m.item)); if (why) tell(new Error(why)); return undefined; }
       case 'bright': return board.bright(m.level, m.id);
@@ -799,7 +804,8 @@ exports.activate = (ctx) => {
         if (!s.popNotify || tucked || (!routedPopups && capsules.on)) return;
         if (routedPopups && !listed(x)) return;
         const pop = phoneNotice(x);
-        if (!popped.has(pop.id)) say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread
+        const mine = popped.findIndex((c) => c.id === pop.id);
+        if (mine >= 0) popped.splice(mine, 1); else say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread
       });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)

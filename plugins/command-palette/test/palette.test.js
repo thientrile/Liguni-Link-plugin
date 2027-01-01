@@ -113,6 +113,7 @@ assert.deepStrictEqual(['', '42', '-5', '2+', '(2', '1/0', '2 2+1', 'alert(1)', 
   assert.deepStrictEqual([...kinds].sort(), ['action', 'app', 'clip', 'device', 'layout', 'notif', 'page', 'person', 'program', 'setting']);
   assert.deepStrictEqual(got.failed, []);
   assert.ok(![...got.values()].some((e) => e.t === 'Terminal' && e.kind === 'page'), 'a module that is off has no page');
+  for (const q of ['#liguni link', '#twindesk']) assert.ok(S.find([...got.values()].map(S.prep), q, {}).length, `${q}: the app’s pages, by its old name too`);
   assert.ok(!/550 ?0100.*function|"run"/.test(JSON.stringify([...got.values()])), 'the window gets text only');
   assert.ok(!got.size || JSON.stringify([...got.values()]).length < 400000);
 

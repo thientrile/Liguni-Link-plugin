@@ -540,7 +540,7 @@ function filling() {
 function tuck(at, asked2) {
   if (!L || (!L.tuck && !asked2) || (moving && moving.on) || tucking || grab || ['away', 'drop', 'carry'].includes(mode) || (pop && pop.kind === 'call')) return;
   clear(); clearTimeout(popTimer);
-  pop = null; waiting = []; inside = false; tucked = true; near = at < 6;
+  pop = null; waiting = []; tellLine(); inside = false; tucked = true; near = at < 6;
   body.classList.remove('hush', 'titled');
   send('tuck', { on: true });
   face.watch(false);
@@ -817,7 +817,7 @@ function open(id) {
   face.wake();
 }
 function show(id) {
-  if (id === 'notifs') { waiting = waiting.filter((x) => x.kind !== 'notify'); unseen.clear(); newsLeft(); } // they are all in there
+  if (id === 'notifs' && !L.private && !onlyApp) { waiting = waiting.filter((x) => x.kind !== 'notify'); unseen.clear(); newsLeft(); drawAlerts(); } // they are all in there, of whichever app was picked before
   if (tab === id) return;
   if (typing) { saveNote(); type(false); document.activeElement.blur(); }
   if (!['rezume', 'notchie', 'power'].includes(id)) last = id;
@@ -1835,6 +1835,7 @@ function drawAlerts() {
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
   const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
   waiting = waiting.filter((x) => x.kind !== 'notify' || !reads(x)); for (const p of [...unseen.values()]) if (reads(p)) saw(p.id);
+  tellLine();
   $('t-notifs').classList.toggle('empty', !every.length);
   $('n-none').replaceChildren(L.private ? 'Đã ẩn trong chế độ riêng tư' : !alerts ? '' : alerts.system ? alerts.why || 'Không có thông báo' : !alerts.phones ? 'Kết nối điện thoại để xem thông báo' : alerts.off ? 'Thông báo từ điện thoại không hiển thị trên máy tính này' : 'Không có thông báo mới trên điện thoại', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Mở trong Liguni Link', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
@@ -1981,19 +1982,25 @@ function newsLeft() {
   if (['rest', 'away'].includes(mode) && !tucking && !pop) go(home()); else reglance();
 }
 const saw = (id) => { if (id === undefined ? unseen.size : unseen.has(id)) { if (id === undefined) unseen.clear(); else unseen.delete(id); newsLeft(); } };
-const openNews = (p) => { if (!p) return; told = p.id; open('notifs'); saw(); };
+const openNews = (p) => { if (!p) return; told = p.id; onlyApp = ''; open('notifs'); saw(); };
 $('rest-news').onclick = (e) => { e.stopPropagation(); inside = true; openNews(newest()); };
-// Its row is there to read: the tab is open, not private, and not kept to another app.
-const reads = (p) => mode === 'tray' && tab === 'notifs' && !L.private && (!onlyApp || onlyApp === p.app);
+// Its row is there to read: the tab is open and not behind a full screen, not private, and not kept to another app.
+const reads = (p) => !full && mode === 'tray' && tab === 'notifs' && !L.private && (!onlyApp || onlyApp === p.app);
 function unreadOf(p) {
   if (!L || reads(p)) return;
   unseen.delete(p.id); unseen.set(p.id, p); if (unseen.size > 30) unseen.delete(unseen.keys().next().value); newsLeft();
 }
 const SOON = 2200; // a notification shows this long when more are waiting
+// The phone's that Notchie claimed: nothing else shows them, so they are never dropped. main.js claims no more than can wait.
+let claimed = 0, toldLine = '';
+function tellLine() {
+  const m = { n: waiting.filter((x) => x.claimed).length, heard: claimed }, now2 = JSON.stringify(m);
+  if (now2 !== toldLine) { toldLine = now2; send('line', m); }
+}
 // In line for its turn: the same one again takes its own place, and of many the newest stay.
 function line(p) {
   waiting = waiting.filter((x) => x.kind !== 'notify' || x.id !== p.id);
-  if (waiting.length > 5) { const old = waiting.findIndex((x) => x.kind === 'notify'); if (old < 0) return; waiting.splice(old, 1); }
+  if (waiting.length > 5) { const old = waiting.findIndex((x) => x.kind === 'notify' && !x.claimed); if (old >= 0) waiting.splice(old, 1); else if (!p.claimed) return; }
   waiting.push(p);
 }
 function news(p) {
@@ -2025,6 +2032,7 @@ function popShow() {
   if (pop || !waiting.length || tucking || BUSY.includes(mode) || ((stepped || full) && waiting[0].kind !== 'call')) return;
   seenAgain();
   const p = waiting.shift();
+  tellLine();
   if ((p.kind === 'song' && !music) || (p.kind === 'volume' && !sound)) return void popNext();
   const n = NEWS[p.kind](p);
   if (!n) return void popNext();
@@ -2218,7 +2226,7 @@ const HEAR = {
   devices: (m) => { devs = m.devices; if (m.came) came = m.came; drawDevices(); reglance(); if (ownPage(tab)) drawBoard(true); drawHome(); },
   rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); reglance(); drawHome(); },
   focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else if (mode === 'peek') reglance(); else tick(); rehome(); if (ownPage(tab)) drawBoard(true); drawHome(); },
-  pop: (m) => news(m.pop),
+  pop: (m) => { if (m.pop.claimed) claimed++; news(m.pop); tellLine(); },
   unread: (m) => unreadOf(m.pop),
   step: (m) => {
     if (stepped === m.on) return;
@@ -2230,7 +2238,7 @@ const HEAR = {
     if (full === m.on) return;
     full = m.on;
     if (!L) return;
-    if (!full) { popShow(); return; }
+    if (!full) { if (mode === 'tray' && tab === 'notifs') drawAlerts(); popShow(); return; }
     if (pop && pop.kind === 'notify') { clearTimeout(popTimer); waiting.unshift(pop); pop = null; body.classList.remove('hush'); if (mode === 'pop') go(home()); }
   },
   unseen: (m) => { for (const id of m.gone) unseen.delete(id); newsLeft(); },

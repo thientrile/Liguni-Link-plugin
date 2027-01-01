@@ -19,7 +19,7 @@ app.on('window-all-closed', () => {});
 app.on('browser-window-created', (_e, w) => { w.setOpacity(0); w.setIgnoreMouseEvents(true); });
 const watchdog = setTimeout(() => { console.error('window: timed out'); app.exit(1); }, process.env.NOTCHIE_PART ? 90000 : 300000);
 const until = async (fn, what) => { for (let i = 0; i < 200; i++) { const v = await fn(); if (v) return v; await tick(25); } throw new Error(`never: ${what}`); };
-const PART = process.env.NOTCHIE_PART || ''; // 'dock', 'widget', 'made', 'music', 'new', 'tray', 'more', 'looks' or 'mac': only that part
+const PART = process.env.NOTCHIE_PART || ''; // 'dock', 'widget', 'made', 'music', 'new', 'tray', 'more', 'looks', 'line' or 'mac': only that part
 const shots = process.env.NOTCHIE_SHOTS;
 
 async function run() {
@@ -68,6 +68,7 @@ async function run() {
   await shot('rest-face');
 
   if (PART === 'next') { await next22(); return end(); }
+  if (!PART || PART === 'line') { await inLine(); if (PART) return end(); }
   if (!PART || ['dock', 'widget', 'made'].includes(PART)) {
   // ---- where it is, and what it is made of ----
   const rest = async () => { await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled(); };
@@ -1091,6 +1092,38 @@ async function run() {
   return end();
 
   // ---- 2.2: lyrics beside the song and on the closed shape, answers in the pop-up, pages of one's own, and what the wheel does ----
+  // Phone pop-ups Notchie claimed are never dropped, and unread ones stay so until their row is there to read.
+  async function inLine() {
+    const clean = () => js("clearTimeout(popTimer); pop = null; waiting = []; unseen.clear(); newsLeft(); inside = false; onlyApp = ''; go('rest'); 0");
+    const pops = (ids, o = {}) => js(`for (const id of ${JSON.stringify(ids)}) HEAR.pop({ pop: { kind: 'notify', id, title: id, text: 'x', app: 'Mail', actions: [], ...${JSON.stringify(o)} } }); 0`);
+    const line = () => js('waiting.map((x) => x.id)'), unread = () => js('[...unseen.keys()]');
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    await pops(ids, { claimed: true });
+    assert.deepStrictEqual([await js('pop.id'), await line()], ['a', ids.slice(1)], 'one shows, six wait');
+    await pops(['plain']);
+    assert.deepStrictEqual(await line(), ids.slice(1), 'none of them makes room for another');
+    if (w.routed()) {
+      await tick(50);
+      assert.strictEqual(w.notificationPopup({ id: 'h', device: 'phone1', app: 'a.b', appName: 'Mail', title: 'h', text: 'x' }), false, 'no room: the system shows it');
+    }
+    // The Notifications tab: private, or kept to another app, it has not shown them.
+    const was = w.notifs.history;
+    for (const [i, appName] of [['m', 'Mail'], ['k', 'Chat']]) w.notice({ id: i, app: `x.${appName}`, appName, title: i, body: 'x' }, false);
+    await tick(300); await clean();
+    await js("open('focus')"); await mode('tray'); await pops(['p'], { claimed: true });
+    await js("L.private = true; show('notifs')"); await tick(80);
+    assert.deepStrictEqual([await line(), await unread()], [['p'], ['p']], 'private');
+    await js("show('focus'); L.private = false; onlyApp = 'Chat'; show('notifs')"); await until(() => js("$('alerts').children.length === 1"), 'the one of Chat');
+    assert.deepStrictEqual([await line(), await unread()], [['p'], ['p']], 'kept to another app');
+    await js("openNews(newest())"); await until(() => js("onlyApp === '' && $('alerts').children.length === 2"), 'all of them');
+    assert.deepStrictEqual([await line(), await unread()], [[], []], 'read');
+    // Open behind a full screen: nobody reads it there.
+    await js("HEAR.full({ on: true }); HEAR.unread({ pop: { kind: 'notify', id: 'm', title: 'm', app: 'Mail' } }); drawAlerts()");
+    assert.deepStrictEqual(await unread(), ['m']);
+    await js('HEAR.full({ on: false })');
+    assert.deepStrictEqual(await unread(), [], 'and back in sight, read');
+    w.notifs.history = was; await clean(); await settled();
+  }
   async function next22() {
     const T = (code) => js(`(() => { ${code} })()`), opt = async (key, value) => { await w.call('set', { key, value }); await tick(120); await take(); };
     const wheel = async (sel, dy) => { const b = await box(sel); mouse('mouseMove', b.x, b.y); page.sendInputEvent({ type: 'mouseWheel', x: Math.round(b.x), y: Math.round(b.y), deltaX: 0, deltaY: -dy, canScroll: true }); await tick(80); };
