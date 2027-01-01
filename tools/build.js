@@ -150,7 +150,10 @@ async function downloads() {
 }
 
 async function index() {
-  const pem = process.env.STORE_KEY || fs.readFileSync(process.env.STORE_KEY_FILE, 'utf8');
+  const pem = process.env.STORE_KEY || (process.env.STORE_KEY_FILE && fs.readFileSync(process.env.STORE_KEY_FILE, 'utf8'));
+  if (!pem) throw new Error('Set STORE_KEY in the store environment before publishing');
+  const key = crypto.createPrivateKey(pem);
+  if (key.asymmetricKeyType !== 'ed25519') throw new Error('The store signing key must be Ed25519');
   const v = readIndex();
   const fresh = check();
   const now = new Set(fs.readdirSync(path.join(ROOT, 'plugins')));
@@ -190,7 +193,7 @@ async function index() {
   if (JSON.stringify(kept) === was && fs.existsSync(INDEX + '.sig')) return console.log('index: nothing new');
   const text = JSON.stringify({ format: 1, serial: v.serial + 1, plugins: kept }, null, 2) + '\n';
   fs.writeFileSync(INDEX, text);
-  fs.writeFileSync(INDEX + '.sig', crypto.sign(null, Buffer.from(text), crypto.createPrivateKey(pem)).toString('base64') + '\n');
+  fs.writeFileSync(INDEX + '.sig', crypto.sign(null, Buffer.from(text), key).toString('base64') + '\n');
   console.log(`index: serial ${v.serial + 1}, ${kept.length} plugins`);
 }
 

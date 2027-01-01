@@ -59,5 +59,9 @@ What's in `featured.json` comes first, in its order. Then the most downloaded.
 
 ## How it's published
 
-A merge into `main` packs new versions, releases them and signs `index.json`. TwinDesk installs a plugin only when
+A merge into `main` packs new versions, releases them and signs `index.json`. Liguni Link installs a plugin only when
 that signature and the file's SHA-256 are right. Removing a plugin's folder takes it out of the store.
+
+Enable the Publish workflow on the fork and set the Ed25519 signing key as the `STORE_KEY` secret in the
+`store` environment. Restrict that environment to `main`. Use the matching public key in Liguni Link
+and keep the encrypted backup in `liguni-signing`.

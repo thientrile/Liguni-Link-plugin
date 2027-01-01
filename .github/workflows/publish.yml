@@ -27,10 +27,10 @@ jobs:
         with: { fetch-depth: 0 } # the day each plugin last changed
       - uses: actions/setup-node@v4
         with: { node-version: 24 }
-      - name: Check store signing configuration
-        env: { STORE_KEY: '${{ secrets.STORE_KEY }}' }
-        run: node -e 'require("node:crypto").createPrivateKey(process.env.STORE_KEY)'
       - run: node tools/build.js pack
+      - name: Sign the index
+        env: { STORE_KEY: '${{ secrets.STORE_KEY }}', GH_TOKEN: '${{ github.token }}' }
+        run: node tools/build.js index
       - name: Release the new versions
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
@@ -40,9 +40,6 @@ jobs:
             gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" --title "$tag" --notes "$(node tools/notes.js "$tag")" --target "$GITHUB_SHA"
             gh release upload "$tag" "$f" --clobber
           done
-      - name: Sign the index
-        env: { STORE_KEY: '${{ secrets.STORE_KEY }}', GH_TOKEN: '${{ github.token }}' }
-        run: node tools/build.js index
       - name: Commit the index
         run: |
           git add index.json index.json.sig
