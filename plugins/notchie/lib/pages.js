@@ -78,7 +78,11 @@ function pages(o) {
     ] },
     { id: 'time', title: 'Date and calendar', cards: [
       { rows: rows('topClock', s.topClock && 'ring', 'hours', 'week') },
-      { title: 'Calendar', rows: rows({ label: 'iCal address', hint: o.calendar.says || (o.calendar.link ? 'Connected. Stored encrypted' : 'Secret address from Google Calendar, Outlook or iCloud. Stored encrypted'), bad: !!o.calendar.says, kind: 'input', password: true, op: 'calendar', value: o.calendar.link, placeholder: 'https://…/basic.ics', max: 2000 }, 'remind') },
+      { title: 'Calendar', rows: rows(
+        o.calendar.canUsePhone && { label: 'Android calendar', hint: o.calendar.usePhone ? o.calendar.says || 'Reading the visible calendars on your connected Android phone' : 'Allow calendar sharing for this computer in Liguni Link on Android', bad: o.calendar.usePhone && !!o.calendar.says, kind: 'button', button: o.calendar.usePhone ? 'Use iCal' : 'Use Android', op: 'calendar-source', args: { on: !o.calendar.usePhone } },
+        !o.calendar.usePhone && { label: 'iCal address', hint: o.calendar.says || (o.calendar.link ? 'Connected. Stored encrypted' : 'Secret address from Google Calendar, Outlook or iCloud. Stored encrypted'), bad: !!o.calendar.says, kind: 'input', password: true, op: 'calendar', value: o.calendar.link, placeholder: 'https://…/basic.ics', max: 2000 },
+        'remind',
+      ) },
       { title: 'Focus timer', rows: rows('focus', 'rest') },
     ] },
     ...(s.tabAsk ? [{ id: 'ask', title: 'Ask', cards: [{ rows: rows({ label: 'Gemini API key', hint: `${o.key ? 'Set' : 'Create one at aistudio.google.com'}. Stored encrypted. Requests go to Google`, kind: 'input', password: true, op: 'gemini', value: o.key, placeholder: 'API key', max: 200 }, ...(o.key ? ['askModel', 'askLanguage'] : [])) }] }] : []),

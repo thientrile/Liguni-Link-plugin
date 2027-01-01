@@ -19,6 +19,7 @@ const CAPS = {
   actions: { label: 'Perform actions on this computer and your phones: apps, files, scripts, key presses, sound and windows' },
   events: { label: 'Receive events: devices, calls, notifications, messages, battery, the active app and clipboard changes' },
   phone: { label: 'Access your phones: notifications, messages, calls, photos, files, media and apps, where enabled' },
+  calendar: { label: 'Read calendars from your Android phone when sharing is allowed' },
   control: { label: 'View and change TwinDesk’s settings, and send files and the clipboard' },
   computer: { label: 'View and change this computer’s sound, playing media, brightness, Bluetooth, windows and apps', since: '3.4.2' },
   confirm: { label: 'Ask for your confirmation' },
