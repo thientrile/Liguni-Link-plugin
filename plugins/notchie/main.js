@@ -737,8 +737,8 @@ exports.activate = (ctx) => {
       if (Date.now() < quiet) return;
       ctx.after(NOTICE_MS, () => { if (s.popNotify && !tucked && !capsules.on) {
         let full = null;
-        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id) || null; } catch (_) { /* off there */ }
-        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
+        try { full = ctx.phone.notifications.list(x.device).find((y) => y.id === x.id || y.key === x.id) || null; } catch (_) { /* off there */ }
+        say({ t: 'pop', pop: { kind: 'notify', title: x.title || x.appName, text: x.text, app: x.appName, pkg: x.app, id: full ? full.id : x.id, device: x.device, opensApp: opensApp(x.device), reply: !!(full ? full.reply : x.reply), actions: ((full && full.actions) || []).filter((a) => a.label && !/^reply$/i.test(a.label)).slice(0, 2), icon2: iconOf(x) } });
       } });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)

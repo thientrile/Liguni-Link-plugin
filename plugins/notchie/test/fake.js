@@ -72,14 +72,22 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   w.connectPhone = (on) => { if (on) peers.phone1 = phonePeer; else delete peers.phone1; };
   const host = w.host = new PluginHost({
     system, version, dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (...s) => w.logs.push(s.join(" ")),
-    services: { v2: (c, h) => services.v2(c, h), stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
+    services: { v2: (c, h) => {
+      const capability = services.v2(c, h);
+      if (c !== 'phone' || !capability.notifications.open) return capability;
+      const open = capability.notifications.open;
+      return { ...capability, notifications: { ...capability.notifications, open: async (...args) => {
+        if (w.waitOnNotified) await w.waitOnNotified;
+        return open(...args);
+      } } };
+    }, stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
     store: { settings: () => w.settings, saveSettings: (_id, v) => { w.settings = v; }, secret: () => '', saveSecret() {} },
   });
   host.attach({ hub: { bus, peers: () => Object.entries(peers).map(([id, p]) => ({ id, ...p })) } });
   // Somebody presses play here: Windows' helper says something changed, and TwinDesk reads it.
   w.play = (x) => { w.playing = x; helper.emit('event', 'sys', { who: 'media' }); };
   w.phonePlay = (x) => { w.phonePlays = x; bus.emit(T.PHONE_MEDIA, { t: T.PHONE_MEDIA, ...x }, 'phone1'); };
-  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x }, 'phone1'); };
+  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x, id: x.key || x.id }, 'phone1'); };
   w.rezume = (o) => { w.offer = o; shared('rezume.js').heard.emit('offer', o); };
   w.full = (on) => helper.emit('event', 'sys', { who: 'fullscreen', on });
   w.inside = () => require(path.join(dir, 'plugins/notchie/main.js')).inside;

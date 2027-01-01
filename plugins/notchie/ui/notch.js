@@ -783,15 +783,25 @@ function setSound(level, muted) {
 // ---- the tray ----
 const TABS = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 let last = '';
-function openPop() {
-  const { tab: to, id, device, opensApp } = pop;
+async function openPop() {
+  const notice = pop;
+  const { tab: to, id, device, opensApp } = notice;
   const launch = to === 'notifs' && opensApp && !L.private;
-  if (!launch || L.tabs.includes('notifs')) {
-    if (to === 'notifs') told = id || '';
+  const showTray = !launch || L.tabs.includes('notifs');
+  if (showTray) {
+    if (to === 'notifs') { onlyApp = ''; told = id || ''; }
     open(to);
     if (to === 'notifs') saw();
   }
-  if (launch) return TwinDesk.call('openNotification', { id, device }).catch(() => {});
+  if (!launch || notice.openRequested) return;
+  notice.openRequested = true;
+  let accepted = false;
+  try { accepted = await TwinDesk.call('openNotification', { id, device }); } catch (_) { /* leave it available */ }
+  if (!accepted) notice.openRequested = false;
+  if (accepted && !showTray && pop === notice) {
+    saw(id);
+    popNext(300);
+  }
 }
 function open(id) {
   if (tucked) untuck();
