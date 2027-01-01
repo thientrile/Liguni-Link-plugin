@@ -121,6 +121,13 @@ test('a routed phone popup is claimed once, with no second popup from the raw ev
       callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'e' }), true); callbacks.message({ t: 'ready' });
       await twin.tick(200);
       assert.deepStrictEqual(unread, ['e'], 'claimed by a window that is gone');
+      // And a newer one claimed by the new window still comes before the older one.
+      unread.length = 0;
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'g' }), true);
+      callbacks.message({ t: 'line', n: 6, heard: 1 }); assert.strictEqual(w.notice({ ...note, id: 'f', title: 'One' }), false);
+      callbacks.message({ t: 'ready' }); assert.strictEqual(w.notice({ ...note, id: 'f', title: 'Two' }), true);
+      await twin.tick(200);
+      assert.deepStrictEqual(unread, ['g'], 'the order holds over a new window');
     }
     callbacks.message({ t: 'tuck', on: true });
     assert.strictEqual(w.notificationPopup(note), false);

@@ -377,7 +377,8 @@ exports.activate = (ctx) => {
   // true: Notchie shows it. Out of sight (a full screen, a dialog of Liguni Link's, its own pill) it declines, and the system's pop-up shows instead.
   function phonePopup(x) {
     if (!win || !up || tucked || covered || aside || !win.visible() || Date.now() < quiet || lined + claims - heard >= LINE_MAX) return false;
-    const pop = { ...phoneNotice(x), claimed: true }, mine = { id: pop.id, title: pop.title, text: pop.text, n: ++claims };
+    const pop = { ...phoneNotice(x), claimed: true }, mine = { id: pop.id, title: pop.title, text: pop.text };
+    claims++;
     popped.push(mine); ctx.after(1000, () => { const i = popped.indexOf(mine); if (i >= 0) popped.splice(i, 1); });
     say({ t: 'pop', pop });
     return true;
@@ -799,13 +800,13 @@ exports.activate = (ctx) => {
     if (routedPopups) ends.push(ctx.events.on('notification.popup', phonePopup));
     if (s.popNotify) ends.push(ctx.events.on('notification', (x) => {
       if (Date.now() < quiet) return;
-      const before = claims;
+      const before = popped.slice();
       ctx.after(NOTICE_MS, () => {
         if (!s.popNotify || tucked || (!routedPopups && capsules.on)) return;
         if (routedPopups && !listed(x)) return;
         const pop = phoneNotice(x);
         const mine = popped.findIndex((c) => c.id === pop.id && c.text === pop.text && (c.title === pop.title || !pop.title)); // this very update of it (one with no title at all has the device's name there)
-        if (mine >= 0) popped.splice(mine, 1); else if (!popped.some((c) => c.id === pop.id && c.n > before)) say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread, unless a newer one of it does
+        if (mine >= 0) popped.splice(mine, 1); else if (!popped.some((c) => c.id === pop.id && !before.includes(c))) say({ t: routedPopups ? 'unread' : 'pop', pop }); // routed: the system shows it, and here it counts as unread, unless a newer one of it does
       });
     }));
     if (s.tabNotifs) ends.push(ctx.events.on('notification', () => ctx.after(0, alerts))); // (it only reads while its tab shows)
