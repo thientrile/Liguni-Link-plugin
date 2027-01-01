@@ -4,7 +4,6 @@
 
 const { COMMANDS, SIDES, Usage, optionsOf } = require('./args.js');
 
-// twindesk: the command's old name, still there for who added it then.
 const SCRIPTS = {
   bash: `# Add to ~/.bashrc: eval "$(liguni completion bash)"
 _liguni() {
@@ -12,14 +11,14 @@ _liguni() {
   COMPREPLY=($(liguni __complete "\${COMP_WORDS[@]:1:COMP_CWORD}" 2>/dev/null))
   for i in "\${!COMPREPLY[@]}"; do COMPREPLY[$i]=$(printf '%q' "\${COMPREPLY[$i]}"); done
 }
-complete -o default -F _liguni liguni twindesk`,
+complete -o default -F _liguni liguni`,
   zsh: `# Add to ~/.zshrc after compinit: eval "$(liguni completion zsh)"
 _liguni() {
   local -a found
   found=("\${(@f)$(liguni __complete "\${(@)words[2,CURRENT]}" 2>/dev/null)}")
   [[ -n "$found[1]" ]] && compadd -Q -- "\${(@q)found}" || _files
 }
-compdef _liguni liguni twindesk`,
+compdef _liguni liguni`,
   fish: `# Save as ~/.config/fish/completions/liguni.fish
 function __liguni_complete
   set -l words (commandline -opc) (commandline -ct)
@@ -27,7 +26,7 @@ function __liguni_complete
 end
 complete -c liguni -a '(__liguni_complete)'`,
   powershell: `# Add to your $PROFILE: liguni completion powershell | Out-String | Invoke-Expression
-Register-ArgumentCompleter -Native -CommandName liguni, twindesk -ScriptBlock {
+Register-ArgumentCompleter -Native -CommandName liguni -ScriptBlock {
   param($word, $ast, $at)
   $said = @($ast.CommandElements | Select-Object -Skip 1 | Where-Object { $_.Extent.EndOffset -lt $at -or ($word -eq '' -and $_.Extent.EndOffset -le $at) } | ForEach-Object { if ($_ -is [System.Management.Automation.Language.StringConstantExpressionAst]) { $_.Value } else { $_.Extent.Text } })
   $now = if ($word) { $word.Trim([char]39, [char]34) } else { '+' }
