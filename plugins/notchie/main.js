@@ -378,10 +378,6 @@ exports.activate = (ctx) => {
   async function alert(m) {
     const N = ctx.phone.notifications, id = String(m.id), dev = String(m.device);
     if (m.a === 'on') return void ctx.control.pages.open('notifications');
-    if (m.a === 'open') {
-      if (!s.private && opensApp(dev)) await N.open(id, dev);
-      return;
-    }
     if (id.startsWith('sys:')) { system.dismiss(id); return void alerts(); }
     if (m.a === 'clear') { system.clear(); for (const p of ctx.phone.devices()) { try { for (const x of N.list(p.id)) await N.dismiss(x.id, p.id); } catch (_) { /* off for that one */ } } }
     else if (m.a === 'reply') await N.reply(id, String(m.text || '').slice(0, 2000), dev);
@@ -644,6 +640,11 @@ exports.activate = (ctx) => {
       default: return undefined;
     }
   }
+  ctx.handle('openNotification', async ({ id, device }) => {
+    const dev = String(device);
+    if (s.private || !opensApp(dev)) return false;
+    return ctx.phone.notifications.open(String(id), dev);
+  });
   ctx.handle('picture', ({ id }) => shelf.picture(id));
   // The picture a notification came with, when its card is drawn.
   ctx.handle('photo', ({ id, device }) => { if (s.private) return ''; if (!device) return system.photo(String(id)); const N = ctx.phone.notifications; return N.picture ? N.picture(String(id), String(device)) : ''; }); // (none before 3.5.2)

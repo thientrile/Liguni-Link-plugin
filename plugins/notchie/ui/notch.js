@@ -783,13 +783,22 @@ function setSound(level, muted) {
 // ---- the tray ----
 const TABS = { home: 'Home', music: 'Music', shelf: 'File shelf', windows: 'Windows', devices: 'Devices', notifs: 'Notifications', today: 'Today', ask: 'Ask', clips: 'Clipboard', note: 'Note', rezume: 'ReZume', focus: 'Focus timer', power: 'Batteries', notchie: 'Notchie' };
 let last = '';
-function openPop() {
-  const { tab: to, id, device, opensApp } = pop;
+let openingNotice = null;
+async function openPop() {
+  const current = pop;
+  const { tab: to, id, device, opensApp } = current;
   if (to === 'notifs' && opensApp && !L.private) {
-    send('alert', { a: 'open', id, device });
-    saw(id);
-    popNext(300);
-    return;
+    if (openingNotice === current) return;
+    openingNotice = current;
+    let opened = false;
+    try { opened = await TwinDesk.call('openNotification', { id, device }); } catch (_) { /* open the tray */ }
+    if (openingNotice === current) openingNotice = null;
+    if (pop !== current) return;
+    if (opened) {
+      saw(id);
+      popNext(300);
+      return;
+    }
   }
   if (to === 'notifs') told = id || '';
   open(to);

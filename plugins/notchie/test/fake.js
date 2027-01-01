@@ -67,6 +67,9 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
       bt: async () => ({ radio: true, devices: [{ id: 'b1', name: 'Studio Buds', connected: !!w.buds, audio: true }, { id: 'b2', name: 'Mouse', connected: true, audio: false }] }), btConnect: async (id, on) => w.did.push(['bt', id, on]), volume: async (v) => { w.did.push(['volume', v.level, v.mute]); if (v.level !== undefined) w.sound.volume = v.level; if (v.mute !== undefined) w.sound.muted = v.mute; } },
   });
   const { PluginHost } = shared('plugin-host.js');
+  w.canOpenNotification = !!services.v2('phone').notifications.open;
+  const phonePeer = peers.phone1;
+  w.connectPhone = (on) => { if (on) peers.phone1 = phonePeer; else delete peers.phone1; };
   const host = w.host = new PluginHost({
     system, version, dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (...s) => w.logs.push(s.join(" ")),
     services: { v2: (c, h) => services.v2(c, h), stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
