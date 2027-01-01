@@ -1151,7 +1151,34 @@ async function run() {
     // not looked at: its icon stays on the closed shape, and what opens is that notification; a right click puts away only what is there
     const right = async (sel, hold = 0) => { const b = await box(sel); mouse('mouseMove', b.x, b.y); mouse('mouseDown', b.x, b.y, { button: 'right', clickCount: 1 }); await tick(hold || 40); if (!hold) mouse('mouseUp', b.x, b.y, { button: 'right', clickCount: 1 }); await tick(60); };
     await js("saw(); clearTimeout(popTimer); pop = null; waiting = []; inside = false; go('rest')"); await settled();
-    w.notice({ id: 'm5', app: 'com.mail', appName: 'Mail', title: 'Tickets', text: '', body: 'Two seats, row nine', reply: false, at: Date.now(), actions: [] }); await mode('pop'); await settled(); await shot('next-mail'); assert.ok(await js("!!document.querySelector('#pop-icon .app-sign svg')"), 'a drawn sign, no letter');
+    const mail = w.canOpenNotification ? { id: 'phone1\nm5', key: 'm5' } : { id: 'm5' };
+    w.notice({ ...mail, app: 'com.mail', appName: 'Mail', title: 'Tickets', text: '', body: 'Two seats, row nine', reply: false, at: Date.now(), actions: [] }); await mode('pop'); await settled(); await shot('next-mail'); assert.ok(await js("!!document.querySelector('#pop-icon .app-sign svg')"), 'a drawn sign, no letter');
+    assert.strictEqual(await js('pop.opensApp'), w.canOpenNotification);
+    let allowLaunch;
+    w.waitOnNotified = new Promise((resolve) => { allowLaunch = resolve; });
+    await js("onlyApp = 'Chat'; void openPop()");
+    await mode('tray');
+    await until(() => js("document.querySelector('.alert.open .head b')?.textContent === 'Tickets'"), 'the clicked alert is visible before launch resolves');
+    assert.ok(!w.did.some((x) => x[0] === 'notified'), 'the app launch request is still pending');
+    allowLaunch();
+    w.waitOnNotified = null;
+    await js("inside = false; go('rest')");
+    if (w.canOpenNotification) {
+      await until(() => w.did.some((x) => x[0] === 'notified'), 'the app opens');
+      assert.deepStrictEqual(w.did.find((x) => x[0] === 'notified'), ['notified', 'com.mail', 'Mail']);
+      w.notice({ id: 'm5-offline', app: 'com.mail', appName: 'Mail', title: 'Offline', body: 'An update' });
+      await mode('pop');
+      assert.strictEqual(await js('pop.opensApp'), true);
+      w.connectPhone(false);
+      await js('openPop()');
+      await mode('tray');
+      assert.strictEqual(await js('tab'), 'notifs');
+      assert.strictEqual(w.did.filter((x) => x[0] === 'notified').length, 1);
+      w.connectPhone(true);
+      await js("inside = false; go('rest')");
+    }
+    w.notice({ id: 'm5b', app: 'com.mail', appName: 'Mail', title: 'Tickets', body: 'Another update' });
+    await mode('pop');
     await js("clearTimeout(popTimer); pop = null; waiting = []; inside = false; go(home())"); await settled(); assert.ok(await js("!$('rest-news').hidden && $('rest-news').getBoundingClientRect().width > 10 && $('right').hidden"), 'its icon'); await shot('next-pending');
     await opt('show', 'live'); w.play({ ...SONG, title: 'Paper Sky', state: 'paused' }); await tick(200); assert.strictEqual(await js('home()'), 'rest', 'also where only live things show'); await opt('show', 'always'); assert.strictEqual(await T("const was = L.style; L.style = 'hidden'; inside = false; const h = home(); L.style = was; return h"), 'away', 'not where Notchie is hidden'); w.play({ ...SONG, title: 'Paper Sky' }); await until(() => js('music.playing'), 'plays');
     await js("inside = false; go('rest')"); await settled(); w.did.length = 0; await right('#rest-news'); await until(() => js("!!music && $('rest-news').hidden"), 'read, and only that'); assert.ok(!w.did.some((x) => x[0] === 'ndismiss'), 'still on the phone');

@@ -79,7 +79,11 @@ function pages(o) {
     ] },
     { id: 'time', title: 'Ngày và lịch', cards: [
       { rows: rows('topClock', s.topClock && 'ring', 'hours', 'week') },
-      { title: 'Lịch', rows: rows({ label: 'Địa chỉ iCal', hint: o.calendar.says || (o.calendar.link ? 'Đã kết nối. Địa chỉ được mã hóa khi lưu.' : 'Địa chỉ riêng tư từ Lịch Google, Outlook hoặc iCloud. Địa chỉ được mã hóa khi lưu.'), bad: !!o.calendar.says, kind: 'input', password: true, op: 'calendar', value: o.calendar.link, placeholder: 'https://…/basic.ics', max: 2000 }, 'remind') },
+      { title: 'Lịch', rows: rows(
+        o.calendar.canUsePhone && { label: 'Lịch Android', hint: o.calendar.usePhone ? o.calendar.says || 'Đang đọc lịch hiển thị trên điện thoại Android đã kết nối' : 'Cho phép chia sẻ lịch với máy tính này trong Liguni Link trên Android', bad: o.calendar.usePhone && !!o.calendar.says, kind: 'button', button: o.calendar.usePhone ? 'Dùng iCal' : 'Dùng Android', op: 'calendar-source', args: { on: !o.calendar.usePhone } },
+        !o.calendar.usePhone && { label: 'Địa chỉ iCal', hint: o.calendar.says || (o.calendar.link ? 'Đã kết nối. Địa chỉ được mã hóa khi lưu.' : 'Địa chỉ riêng tư từ Lịch Google, Outlook hoặc iCloud. Địa chỉ được mã hóa khi lưu.'), bad: !!o.calendar.says, kind: 'input', password: true, op: 'calendar', value: o.calendar.link, placeholder: 'https://…/basic.ics', max: 2000 },
+        'remind',
+      ) },
       { title: 'Hẹn giờ tập trung', rows: rows('focus', 'rest') },
     ] },
     ...(s.tabAsk ? [{ id: 'ask', title: 'Hỏi Gemini', cards: [{ rows: rows({ label: 'Khóa API Gemini', hint: `${o.key ? 'Đã đặt' : 'Tạo khóa tại aistudio.google.com'}. Khóa được mã hóa khi lưu. Yêu cầu sẽ được gửi tới Google.`, kind: 'input', password: true, op: 'gemini', value: o.key, placeholder: 'Khóa API', max: 200 }, ...(o.key ? ['askModel', 'askLanguage'] : [])) }] }] : []),

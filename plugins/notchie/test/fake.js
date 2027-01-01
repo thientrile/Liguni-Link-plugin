@@ -53,7 +53,7 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
   const { Transfers, TransferQueue } = shared('transfers.js');
   const tx = w.tx = new Transfers({ shown: () => false }), queue = new TransferQueue({ tx, drop: { outbox: { all: [] } }, recv: () => [], partials: null });
   const phone = { info: { battery: 80 }, apps: [] };
-  const views = { openScreen: act('screen'), openApp: act('app') };
+  const views = { openScreen: act('screen'), openApp: act('app'), openNotified: act('notified') };
   const deps = { settings, t: (s) => s, actions, helper, goTab: act('page'), discovery: { list: () => [] }, state: () => ({ rezume: { on: true, incoming: w.offer }, files: { transfers: queue.view } }),
     devctl: { byId: new Map([['phone1', { do: act('ctl'), remote: { can: { ring: true, lock: true }, qs: { volume: 0.4, wifi: true, bluetooth: true, data: true, hotspot: false, torch: false, dnd: false, rotate: true, saver: false, ringer: 'normal' } } }], ['pc2', { do: act('ctl2'), remote: { can: { ring: true, volume: true }, volume: 0.6, battery: 55, charging: true } }]]) },
     notifs: w.notifs = { history: [], act: act('nact'), dismiss: (id) => { w.did.push(['ndismiss', id]); w.notifs.history = w.notifs.history.filter((x) => x.id !== id); return true; } }, hub: () => ({}), files: { tx, send: (p) => { w.did.push(['files', p]); if (process.env.NOTCHIE_LOG) console.error(new Error('files').stack); return true; } }, phones: { all: [{ phone, views }], unit: () => ({ phone, views }) }, api: { control: {} } };
@@ -67,16 +67,27 @@ function setup({ system = 'win', windows, version = '3.4.2', settings: mine = {}
       bt: async () => ({ radio: true, devices: [{ id: 'b1', name: 'Studio Buds', connected: !!w.buds, audio: true }, { id: 'b2', name: 'Mouse', connected: true, audio: false }] }), btConnect: async (id, on) => w.did.push(['bt', id, on]), volume: async (v) => { w.did.push(['volume', v.level, v.mute]); if (v.level !== undefined) w.sound.volume = v.level; if (v.mute !== undefined) w.sound.muted = v.mute; } },
   });
   const { PluginHost } = shared('plugin-host.js');
+  w.canOpenNotification = !!services.v2('phone').notifications.open;
+  const phonePeer = peers.phone1;
+  w.connectPhone = (on) => { if (on) peers.phone1 = phonePeer; else delete peers.phone1; };
   const host = w.host = new PluginHost({
     system, version, dir: path.join(dir, 'plugins'), dataDir: path.join(dir, 'data'), log: (...s) => w.logs.push(s.join(" ")),
-    services: { v2: (c, h) => services.v2(c, h), stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
+    services: { v2: (c, h) => {
+      const capability = services.v2(c, h);
+      if (c !== 'phone' || !capability.notifications.open) return capability;
+      const open = capability.notifications.open;
+      return { ...capability, notifications: { ...capability.notifications, open: async (...args) => {
+        if (w.waitOnNotified) await w.waitOnNotified;
+        return open(...args);
+      } } };
+    }, stopped: (id) => { const x = windows(() => host); if (x.stop) x.stop(id); }, notify() {}, pick: async () => [], open: async (x) => { w.opened.push(x); return true; } },
     store: { settings: () => w.settings, saveSettings: (_id, v) => { w.settings = v; }, secret: () => '', saveSecret() {} },
   });
   host.attach({ hub: { bus, peers: () => Object.entries(peers).map(([id, p]) => ({ id, ...p })) } });
   // Somebody presses play here: Windows' helper says something changed, and TwinDesk reads it.
   w.play = (x) => { w.playing = x; helper.emit('event', 'sys', { who: 'media' }); };
   w.phonePlay = (x) => { w.phonePlays = x; bus.emit(T.PHONE_MEDIA, { t: T.PHONE_MEDIA, ...x }, 'phone1'); };
-  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x }, 'phone1'); };
+  w.notice = (x) => { w.notifs.history = [{ from: 'phone1', at: Date.now(), ...x }, ...w.notifs.history]; bus.emit(T.NOTIF, { t: T.NOTIF, ...x, id: x.key || x.id }, 'phone1'); };
   w.rezume = (o) => { w.offer = o; shared('rezume.js').heard.emit('offer', o); };
   w.full = (on) => helper.emit('event', 'sys', { who: 'fullscreen', on });
   w.inside = () => require(path.join(dir, 'plugins/notchie/main.js')).inside;

@@ -1,0 +1,3 @@
+[[verification.checks]]
+name = "Plugin package validation"
+command = "node tools/build.js check"
