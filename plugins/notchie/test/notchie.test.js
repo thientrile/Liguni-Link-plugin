@@ -60,13 +60,13 @@ test('set very wide on a narrow display, its window stays on it', () => {
 
 const twin = (() => { try { return require('./fake.js'); } catch (e) { if (!/TWINDESK_APP/.test(e.message)) throw e; return null; } })();
 test('a routed phone popup is claimed once, with no second popup from the raw event', { skip: !twin && 'needs TWINDESK_APP' }, async () => {
-  const callbacks = {}, shown = [], unread = [];
+  const callbacks = {}, shown = [], unread = [], unreadTitles = [];
   let seen = true;
   const display = { id: '1', primary: true, x: 0, y: 0, width: 1920, height: 1080, work: { x: 0, y: 0, width: 1920, height: 1032 } };
-  const win = { on: (name, f) => { callbacks[name] = f; return () => {}; }, send: (m) => { if (m.t === 'pop') shown.push(m.pop); if (m.t === 'unread') unread.push(m.pop.id); }, close() {}, visible: () => seen, show() {}, hide() {}, shape: () => true, place() {}, keyboard() {} };
+  const win = { on: (name, f) => { callbacks[name] = f; return () => {}; }, send: (m) => { if (m.t === 'pop') shown.push(m.pop); if (m.t === 'unread') { unread.push(m.pop.id); unreadTitles.push(m.pop.title); } }, close() {}, visible: () => seen, show() {}, hide() {}, shape: () => true, place() {}, keyboard() {} };
   const w = twin.setup({ windows: () => ({ open: () => win, displays: async () => [display], stop() {} }) });
   const now = Date.now;
-  const note = { id: 'a', device: 'phone1', app: 'chat', appName: 'Chat', title: 'Hello', text: 'From the phone' };
+  const note = { id: 'a', device: 'phone1', app: 'chat', appName: 'Chat', title: 'Hello', text: 'From the phone', body: 'From the phone' };
   try {
     assert.ok(w.host.run('notchie').ok, w.logs.join('\n'));
     await twin.tick(200);
@@ -104,6 +104,14 @@ test('a routed phone popup is claimed once, with no second popup from the raw ev
       assert.deepStrictEqual([w.notice({ ...note, id: 'c' }), w.notice({ ...note, id: 'c', title: 'Hello again' })], [true, false], 'the same one changed: claimed, then left to the system');
       await twin.tick(200);
       assert.deepStrictEqual(unread, ['c'], 'the one the system showed is unread');
+      // The other way round: no room for the first, and room again by the next.
+      unread.length = 0; unreadTitles.length = 0; shown.length = 0;
+      callbacks.message({ t: 'line', n: 6, heard: 7 });
+      assert.strictEqual(w.notice({ ...note, id: 'd', title: 'One' }), false);
+      callbacks.message({ t: 'line', n: 5, heard: 7 });
+      assert.strictEqual(w.notice({ ...note, id: 'd', title: 'Two' }), true);
+      await twin.tick(100); const early = unread.length; await twin.tick(100);
+      assert.deepStrictEqual([early, shown.map((p) => p.title), unreadTitles], [0, ['Two'], ['One']], 'each is told of as what it was');
     }
     callbacks.message({ t: 'tuck', on: true });
     assert.strictEqual(w.notificationPopup(note), false);

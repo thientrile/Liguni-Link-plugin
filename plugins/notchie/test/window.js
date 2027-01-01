@@ -1095,7 +1095,7 @@ async function run() {
   // Phone pop-ups Notchie claimed are never dropped, and unread ones stay so until their row is there to read.
   async function inLine() {
     const clean = () => js("clearTimeout(popTimer); pop = null; waiting = []; unseen.clear(); newsLeft(); inside = false; onlyApp = ''; go('rest'); 0");
-    const pops = (ids, o = {}) => js(`for (const id of ${JSON.stringify(ids)}) HEAR.pop({ pop: { kind: 'notify', id, title: id, text: 'x', app: 'Mail', actions: [], ...${JSON.stringify(o)} } }); 0`);
+    const pops = (ids, o = {}) => js(`for (const id of ${JSON.stringify(ids)}) hear({ t: 'pop', pop: { kind: 'notify', id, title: id, text: 'x', app: 'Mail', actions: [], ...${JSON.stringify(o)} } }); 0`);
     const line = () => js('waiting.map((x) => x.id)'), unread = () => js('[...unseen.keys()]');
     const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
     await pops(ids, { claimed: true });
@@ -1105,6 +1105,14 @@ async function run() {
     if (w.routed()) {
       await tick(50);
       assert.strictEqual(w.notificationPopup({ id: 'h', device: 'phone1', app: 'a.b', appName: 'Mail', title: 'h', text: 'x' }), false, 'no room: the system shows it');
+    }
+    // One that showed goes back in line, behind a full screen or another pop-up at the top: main.js hears of it.
+    for (const t of ['full', 'step']) {
+      await clean(); await pops(ids.slice(0, 6), { claimed: true });
+      assert.deepStrictEqual([await js('pop.id'), await js('JSON.parse(toldLine).n')], ['a', 5], t);
+      await js(`hear({ t: '${t}', on: true })`);
+      assert.deepStrictEqual([await line(), await js('JSON.parse(toldLine).n')], [ids.slice(0, 6), 6], t);
+      await clean(); await js(`hear({ t: '${t}', on: false })`);
     }
     // The Notifications tab: private, or kept to another app, it has not shown them.
     const was = w.notifs.history;

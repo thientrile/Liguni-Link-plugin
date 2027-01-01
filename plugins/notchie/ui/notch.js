@@ -2226,7 +2226,7 @@ const HEAR = {
   devices: (m) => { devs = m.devices; if (m.came) came = m.came; drawDevices(); reglance(); if (ownPage(tab)) drawBoard(true); drawHome(); },
   rezume: (m) => { offer = m.offer; if (m.on !== undefined) rezumeOn = m.on; if (L) drawRezume(); reglance(); drawHome(); },
   focus: ({ focus: f }) => { const was = !!focus; focus = f && { ...f, heard: performance.now() }; if (!L) return; face.settle(focus && focus.running && focus.kind === 'focus' ? 'focus' : 'calm'); delete $('f-foot').dataset.k; if (was !== !!focus && mode === 'rest') go('rest'); else if (mode === 'peek') reglance(); else tick(); rehome(); if (ownPage(tab)) drawBoard(true); drawHome(); },
-  pop: (m) => { if (m.pop.claimed) claimed++; news(m.pop); tellLine(); },
+  pop: (m) => { if (m.pop.claimed) claimed++; news(m.pop); },
   unread: (m) => unreadOf(m.pop),
   step: (m) => {
     if (stepped === m.on) return;
@@ -2244,7 +2244,8 @@ const HEAR = {
   unseen: (m) => { for (const id of m.gone) unseen.delete(id); newsLeft(); },
   unpop: (m) => { waiting = waiting.filter((x) => x.kind !== m.kind); if (pop && pop.kind === m.kind) popNext(); },
 };
-TwinDesk.onMessage((m) => { if (m && Object.hasOwn(HEAR, m.t)) HEAR[m.t](m); });
+const hear = (m) => { if (m && Object.hasOwn(HEAR, m.t)) { HEAR[m.t](m); tellLine(); } }; // (only what is heard makes the line longer)
+TwinDesk.onMessage(hear);
 document.addEventListener('visibilitychange', () => { if (!L) return; turns(); face.show(!document.hidden && mode !== 'away' && faceAt.style.opacity !== '0'); waving(); tick(); });
 if (navigator.mediaDevices) navigator.mediaDevices.addEventListener('devicechange', () => { if (music || mode === 'tray') send('sound'); }); // headphones on or off
 // What it is drawn at: the display's scale, and on Linux the system's larger text (lib/wayland.js).
