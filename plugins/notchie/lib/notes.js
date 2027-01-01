@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // The notes of the Note page: Notchie's own, kept in notes.json, or those of the Shared notepad plugin, which the other computers
 // have too. That plugin says it is there, with what it can do, under one name both know.
 'use strict';

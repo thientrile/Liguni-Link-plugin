@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Its icons, as the insides of a 24 by 24 svg: for the notch and for the settings page.
 'use strict';
 

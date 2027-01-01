@@ -1,5 +1,5 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
-// The real window in TwinDesk's real sandbox (shared/plugin-windows.js), with a made-up phone and 3,000 contacts, a
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
+// The real window in Liguni Link's real sandbox (shared/plugin-windows.js), with a made-up phone and 3,000 contacts, a
 // profile of its own and no network. Run with Electron: electron test/window.js   PALETTE_SHOTS=<folder>: pictures.
 'use strict';
 

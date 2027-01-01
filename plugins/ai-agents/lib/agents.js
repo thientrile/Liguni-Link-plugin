@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: who they are and what each may do. No I/O: load() and dump() give and take plain data (kept sealed by
 // ctx.secret), and a key is only ever kept as its SHA-256.
 'use strict';
@@ -33,8 +33,8 @@ const PERMS = [
   { id: 'clip.read', group: 'Clipboard', label: 'Read the clipboard', kind: 'read', start: 'off' },
   { id: 'clip.write', group: 'Clipboard', label: 'Change the clipboard, here and on devices', kind: 'change', each: true, start: 'ask' },
   { id: 'actions', group: 'This computer', label: 'Actions on this computer', kind: 'change', start: 'off', careful: true },
-  { id: 'settings.read', group: 'TwinDesk', label: 'See TwinDesk’s settings and layout', kind: 'read', start: 'ask' },
-  { id: 'settings.write', group: 'TwinDesk', label: 'Change TwinDesk’s settings and layout', kind: 'change', start: 'off', careful: true },
+  { id: 'settings.read', group: 'Liguni Link', label: 'See Liguni Link’s settings and layout', kind: 'read', start: 'ask' },
+  { id: 'settings.write', group: 'Liguni Link', label: 'Change Liguni Link’s settings and layout', kind: 'change', start: 'off', careful: true },
 ];
 const PERM = Object.fromEntries(PERMS.map((p) => [p.id, p]));
 const NO_LIMIT = 3, NO_MS = 10 * 60 * 1000; // this many no's in this long: paused
@@ -108,9 +108,9 @@ class Agents {
   pause(a, on, why = '') { a.paused = on; a.why = on ? why : ''; a.nos = []; this.save(); }
   // Why it may do nothing at all now, or ''.
   held(a) {
-    if (!this.list.includes(a)) return 'This agent was removed from TwinDesk.';
-    if (this.over(a)) return 'This agent’s access has ended. The person can renew it in TwinDesk, AI agents.';
-    if (a.paused) return 'The person paused this agent in TwinDesk. Stop, and tell them.';
+    if (!this.list.includes(a)) return 'This agent was removed from Liguni Link.';
+    if (this.over(a)) return 'This agent’s access has ended. The person can renew it in Liguni Link, AI agents.';
+    if (a.paused) return 'The person paused this agent in Liguni Link. Stop, and tell them.';
     return '';
   }
 

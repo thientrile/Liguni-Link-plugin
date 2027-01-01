@@ -1,6 +1,6 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // Every scene, side, size and speed: the file goes from the edge to its place (or over the edge), never jumps, and it ends.
-// The page itself runs here, without a screen: a canvas that only checks its numbers. No TwinDesk needed.
+// The page itself runs here, without a screen: a canvas that only checks its numbers. No Liguni Link needed.
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -72,7 +72,7 @@ for (const style of [...w.names, 'surprise']) {
   assert.equal(w.closed, 1, `${style}: dropped`);
 }
 
-// The plugin: one scene for each change, none for TwinDesk's own.
+// The plugin: one scene for each change, none for Liguni Link's own.
 const calls = [], drags = [], card = {}, ops = {};
 let settings = { style: 'ufo', drag: 'none', colour: 'own', size: 'normal', speed: 'normal', much: 'normal' }, changed;
 require('../main.js').activate({ settings: () => settings, save: (o) => { settings = { ...settings, ...o }; changed(); }, handle: (n, f) => { ops[n] = f; }, onSettings: (f) => { changed = f; }, flick: { set: (s) => calls.push(s), setDrag: (s) => drags.push(s), why: () => '', preview: () => {} }, ui: { refresh() {}, card: (_id, f) => { card.rows = f; } } });

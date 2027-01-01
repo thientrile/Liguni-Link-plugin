@@ -1,5 +1,5 @@
-// TwinDesk plugins, Crossing animations. GPL-3.0, see LICENSE.
-// The animations, as frames of plain shapes for ctx.crossing.set() (TwinDesk's docs/plugins.md). Made once, when a
+// Liguni Link plugins, Crossing animations. GPL-3.0, see LICENSE.
+// The animations, as frames of plain shapes for ctx.crossing.set() (Liguni Link's docs/plugins.md). Made once, when a
 // style is picked: nothing here runs at a crossing.
 //
 // Each style: (u, o) → shapes, for u from 0 to 1. o: leaving, spot (no edge: all round the pointer), main, light, dark
@@ -181,7 +181,7 @@ function make({ style, colour, second, size = 'normal', speed = 'normal' }) {
     ms, frames: Array.from({ length: n }, (_, i) => s.draw(i / (n - 1), { leaving, spot, ...used }).filter((x) => x[2] > 0.01)
       .map(([kind, c, a, w, ...p]) => [kind, c, tidy(clamp(a), 2), tidy(w * k, 1), ...p.map((v) => tidy(Math.min(199, Math.max(-199, v * k)), 0))])),
   });
-  // As many frames as TwinDesk takes (200 KB in all).
+  // As many frames as Liguni Link takes (200 KB in all).
   for (let n = top; ; n -= 3) {
     const a = { leave: clip(true, false, n), arrive: clip(false, false, n), leaveSpot: clip(true, true, n), arriveSpot: clip(false, true, n) };
     if (n <= 20 || JSON.stringify(a).length < MAX) return a;
@@ -193,7 +193,7 @@ const AT = { tide: 0.5, aurora: 0.5, petals: 0.42, stars: 0.6, confetti: 0.34, b
 function picture(style, s) {
   const css = (c) => '#' + (c < 0 ? 0x0a84ff : c).toString(16).padStart(6, '0');
   const glow = new Set();
-  // TwinDesk's own: a glow along the edge and a ring.
+  // Liguni Link's own: a glow along the edge and a ring.
   const shapes = STYLES[style] ? STYLES[style].draw(AT[style], { leaving: false, spot: false, ...colours(style, s) }) : [soft(-1, 0.9, 0, 0, 105), circle(-1, 0.9, 5, 0, 0, 46)];
   const body = shapes.filter((x) => x[2] > 0.01).map(([kind, c, a, w, ...p]) => {
     const n = p.map((v) => tidy(v, 1)), paint = kind === LINE || w ? `fill="none" stroke="${css(c)}" stroke-width="${tidy(w, 1)}" stroke-linecap="round" stroke-linejoin="round"` : `fill="${css(c)}"`, o = `opacity="${tidy(clamp(a), 2)}"`;

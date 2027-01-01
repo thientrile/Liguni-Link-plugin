@@ -1,11 +1,11 @@
 {
   "id": "notchie",
   "name": "Notchie",
-  "version": "2.4.6",
+  "version": "2.4.8",
   "description": "Đảo động, tai thỏ hoặc tiện ích trên thanh tác vụ hay cạnh Dock. Dùng để nghe nhạc, quản lý cửa sổ và màn hình nền, điều khiển điện thoại, chuyển tệp, xem lịch, ghi chú và dùng Gemini.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/notchie",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/notchie",
   "engines": {
     "api": 1,
     "twindesk": ">=3.4.2"
@@ -879,7 +879,7 @@
     {
       "key": "popDevice",
       "type": "bool",
-      "label": "Kết nối thiết bị TwinDesk",
+      "label": "Kết nối thiết bị Liguni Link",
       "default": true
     },
     {
@@ -900,7 +900,7 @@
       "type": "bool",
       "label": "Thông báo",
       "default": true,
-      "hint": "Thông báo từ điện thoại và từ máy tính này nếu đã bật. Bỏ qua thông báo TwinDesk hiển thị dạng viên thuốc."
+      "hint": "Thông báo từ điện thoại và từ máy tính này nếu đã bật. Bỏ qua thông báo Liguni Link hiển thị dạng viên thuốc."
     },
     {
       "key": "sysNotify",
@@ -940,7 +940,7 @@
       "key": "tabNotifs",
       "type": "bool",
       "label": "Thông báo",
-      "hint": "Có thể trả lời. Cần bật Thông báo trong TwinDesk.",
+      "hint": "Có thể trả lời. Cần bật Thông báo trong Liguni Link.",
       "default": true
     },
     {

@@ -1,4 +1,4 @@
-/* TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+/* Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
    The sizes and places are springs (face.js, notch.js), which stop when it's still. Nothing here runs by itself. */
 :root { --bg: #000; --fg: #fff; --soft: rgba(255, 255, 255, .62); --line: rgba(255, 255, 255, .1); --key: rgba(255, 255, 255, .13); --accent: #7cc4ff; --gap: 6px; --pad: 0px; }
 body.t-white { --fg: #141416; --soft: rgba(20, 20, 22, .62); --line: rgba(0, 0, 0, .12); --key: rgba(0, 0, 0, .08); }

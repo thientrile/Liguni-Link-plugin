@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Requests to another LocalSend device. Its certificate is self-signed, so what counts is its fingerprint: it's checked
 // when the connection is made, before a byte of the request leaves.
 //   const c = new Client({host, port, protocol, fp})   fp '': any, and c.cert is what it was

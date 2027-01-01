@@ -1,4 +1,4 @@
-/* Media Library. GPL-3.0, see LICENSE. TwinDesk's own colours and controls. */
+/* Media Library. GPL-3.0, see LICENSE. Liguni Link's own colours and controls. */
 :root{
   --acc:#0a84ff;--accFg:#fff;--rose:#e0457b;--bg:#f2f2f5;--card:#fff;--ctl:#fff;--fg:#1d1d1f;--mut:#64646a;--line:rgba(0,0,0,.14);
   --good:#1f7a35;--warn:#8a5300;--bad:#c9252d;
@@ -251,7 +251,7 @@ dialog .pick{display:flex;align-items:center;gap:10px;width:100%;font:inherit;co
 @media (max-height:520px){#queue,#queue.lent{top:8px}.hero #pic .art{width:60px;height:60px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* on TwinDesk's own background, as its own tabs (app.js, theme) */
+/* on Liguni Link's own background, as its own tabs (app.js, theme) */
 .dressed,.dressed body{background:transparent}
 .dressed #app{padding:0 2px 10px 0}
 .dressed :is(#listBox,.card,.stat,#bar){background:var(--card-bg);border:var(--card-border);border-radius:var(--card-r);box-shadow:var(--card-sh)}

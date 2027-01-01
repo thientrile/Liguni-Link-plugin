@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Completion: each shell hands over the words so far and gets back what may come next, one a line.
 'use strict';
 

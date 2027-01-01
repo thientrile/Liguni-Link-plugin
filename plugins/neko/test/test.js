@@ -1,4 +1,4 @@
-// Neko's test (no TwinDesk needed): `node test.js` next to twindesk-plugin.json.
+// Neko's test (no Liguni Link needed): `node test.js` next to twindesk-plugin.json.
 // Geometry, the sprite sheets (built-in and The Neko Archive's), the look picker, and two fake computers on a
 // fake mesh with fake cat windows: the pointer goes from A to B, the cat walks to A's right edge and comes in on
 // B's left edge. Only on the desktop, on both. Linux's window, zoomies, and a system it doesn't run on.
@@ -45,7 +45,7 @@ function fakeHelper() {
 }
 
 // ---- a fake mesh of ctxs ----
-// Settings are kept to their definition, as TwinDesk does: a key it doesn't define isn't kept.
+// Settings are kept to their definition, as Liguni Link does: a key it doesn't define isn't kept.
 function fakeMesh() {
   const nodes = new Map();
   function add(id, devName, os = 'win', caps = manifest.needs.concat(manifest.wants || []), extra = {}) {
@@ -533,7 +533,7 @@ const lookOf = (node) => node.r.state().skin;
   for (const p of manifest.platforms || []) assert.ok(['mac', 'win', 'linux'].includes(p), 'platform ' + p);
   assert.deepStrictEqual(manifest.platforms, ['win', 'mac', 'linux'], 'on Windows, the Mac and Linux');
   const firstParty = ['messages', 'app', 'hooks', 'settings', 'electron', 'helper', 'shell', 'screen', 'input', 'windows', 'accessibility', 'power', 'pairs', 'plugins'];
-  for (const c of [...(manifest.needs || []), ...(manifest.wants || [])]) assert.ok(!firstParty.includes(c), c + ' is only for plugins that come with TwinDesk');
+  for (const c of [...(manifest.needs || []), ...(manifest.wants || [])]) assert.ok(!firstParty.includes(c), c + ' is only for plugins that come with Liguni Link');
   assert.ok(manifest.needs.includes('exec'), 'it runs programs: exec is declared');
   assert.ok(!manifest.needs.includes('net'), 'it never goes online: the sheets are in the plugin');
   const ops = new Set();

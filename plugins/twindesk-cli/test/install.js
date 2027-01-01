@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The PATH edit on a made-up registry, never this computer's; the command's file in temp folders. node test/install.js
 'use strict';
 

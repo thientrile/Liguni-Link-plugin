@@ -312,7 +312,7 @@ exports.activate = (ctx) => {
   const arg = (a) => (a && typeof a === 'object' ? a : {});
 
   ctx.handle('theme', () => Theme.of(ctx.log));
-  // What the page here may ask for, and what a phone's may (TwinDesk 3.6): who is the phone's name.
+  // What the page here may ask for, and what a phone's may (Liguni Link 3.6): who is the phone's name.
   const both = (op, fn) => {
     ctx.handle(op, (a) => fn(arg(a), ''));
     if (ctx.phonePage) ctx.phonePage.handle(op, (a, dev) => fn(arg(a), String(ctx.deviceName(dev) || 'Phone').slice(0, 64)));
@@ -350,7 +350,7 @@ exports.activate = (ctx) => {
   }
   ctx.handle('copy', async (a) => {
     const d = liveDoc(arg(a).id);
-    if (!ctx.clipboard) throw new Error('Bảng tạm của TwinDesk không có sẵn ở đây. Hãy chọn văn bản và sao chép.');
+    if (!ctx.clipboard) throw new Error('Bảng tạm của Liguni Link không có sẵn ở đây. Hãy chọn văn bản và sao chép.');
     const text = Files.readable(d.text);
     await ctx.clipboard.write(text);
     return { copied: text.length };

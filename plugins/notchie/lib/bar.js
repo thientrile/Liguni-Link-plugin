@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // The taskbar, the Dock and the desktop behind it, for the Widget and the see-through backgrounds. Everything is read once, when it
 // is wanted, and again only when it may have changed; nothing here runs by itself.
 'use strict';

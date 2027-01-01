@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What the window shows and how it moves. One pill changes its size (#wrap), a cover and a face fly in it, and the rest fades.
 // The window always has room for the open tray: main.js cuts it to what shows ({t: 'shape'}), wider before a move, closer after.
 // On Wayland (L.sized) it is sized instead: as seldom as can be, and nothing moves until the room is there.
@@ -85,7 +85,7 @@ const SAYS = {
   date: longDay,
   time: () => ({ title: hm(Date.now()), text: dateOf(Date.now()), tab: 'today', icon: 'focus', timed: true }),
   lines: () => { const [a, b] = [W().wLine1, W().wLine2], src = [a, b].map((k) => LINE[k][1]).find((x) => x), [t, u] = [a, b].map((k) => LINE[k][0]() || ''); return { title: t || u, text: t ? u : '', timed: [a, b].some((k) => ['time', 'eventTime'].includes(k)), ...(src || { icon: 'notchie' }) }; },
-  text: () => ({ title: W().wTitle || W().wText || 'TwinDesk', text: W().wTitle ? W().wText : '', icon: 'notchie' }),
+  text: () => ({ title: W().wTitle || W().wText || 'Liguni Link', text: W().wTitle ? W().wText : '', icon: 'notchie' }),
 };
 const TABOF = { device: 'devices', battery: 'power', notif: 'notifs', shelf: 'shelf' };
 const told2 = (k) => (SAYS[k] ? SAYS[k]() : info[k] ? { ...info[k], tab: TABOF[k], symbol: true } : null);
@@ -348,7 +348,7 @@ const saving = () => !plugged && L.saver;
 const spare = () => face.where(['rest', 'away'].includes(mode), saving() || (L.calm && ['rest', 'away'].includes(mode)), mode === 'tray' && tab === 'notchie', mode === 'tray' && tab === 'music');
 function power(on) { if (plugged === on) return; plugged = on; if (!L || !mode) return; if (L.away) HEAR.look({ look: asGiven }); spare(); drawTime(); waving(); }
 if (navigator.getBattery) navigator.getBattery().then((b) => { battery = b; power(b.charging); b.onchargingchange = () => { power(b.charging); if (mode === 'tray') drawNow(); }; b.onlevelchange = () => { if (mode === 'tray' && L.ring === 'battery') drawNow(); }; }).catch(() => {});
-let stepped = false; // TwinDesk's own pill is where it is: away till that has gone
+let stepped = false; // Liguni Link's own pill is where it is: away till that has gone
 // Live: something goes on that is worth a look. A pop-up brings it out by itself.
 const lively = () => !!((music && music.playing) || focus || going.length);
 const idle = () => !!(L.live && !lively() && !pend());
@@ -1505,7 +1505,7 @@ function drawOne() {
     d.level !== null && group('Âm lượng', 'line2', icon('loud'), range(d.level, `Âm lượng: ${d.name}`, (level) => send('device', { id: d.id, what: 'volume', level }))),
     group('Thiết bị', 'tiles', ...d.quick.map((q) => tile(q.id, QUICK[q.id], q.on, () => use('quick', { id: q.id, on: !q.on }))), d.ringer && tile({ normal: 'bell', vibrate: 'vibrate', silent: 'mute' }[d.ringer] || 'bell', { normal: 'Bật chuông', vibrate: 'Rung', silent: 'Im lặng' }[d.ringer] || 'Chuông', null, () => use('ringer', next))),
     d.share !== null && group('Chiếu màn hình này lên thiết bị', 'tiles', tile('screen', 'Chiếu', d.share === 'mirror', () => use('share', d.share === 'mirror' ? 'off' : 'mirror')), tile('extend', 'Mở rộng', d.share === 'extend', () => use('share', d.share === 'extend' ? 'off' : 'extend'))),
-    group('TwinDesk', 'switches', ...d.sharing.map((x) => { const b = el('button', `sw${x.on ? ' on' : ''}`, el('span', '', x.label), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(x.on)); b.disabled = x.fixed; if (x.fixed) b.title = 'Bật tính năng này trong TwinDesk'; b.onclick = () => { b.classList.toggle('on'); use('sharing', { path: x.path, on: !x.on }); }; return b; })),
+    group('Liguni Link', 'switches', ...d.sharing.map((x) => { const b = el('button', `sw${x.on ? ' on' : ''}`, el('span', '', x.label), el('i')); b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', String(x.on)); b.disabled = x.fixed; if (x.fixed) b.title = 'Bật tính năng này trong Liguni Link'; b.onclick = () => { b.classList.toggle('on'); use('sharing', { path: x.path, on: !x.on }); }; return b; })),
   ].filter(Boolean));
   box.scrollTop = at;
 }
@@ -1835,7 +1835,7 @@ function drawAlerts() {
   if (onlyApp && !apps.some((x) => x.appName === onlyApp)) onlyApp = '';
   const l = onlyApp ? every.filter((x) => x.appName === onlyApp) : every;
   $('t-notifs').classList.toggle('empty', !every.length);
-  $('n-none').replaceChildren(L.private ? 'Đã ẩn trong chế độ riêng tư' : !alerts ? '' : alerts.system ? alerts.why || 'Không có thông báo' : !alerts.phones ? 'Kết nối điện thoại để xem thông báo' : alerts.off ? 'Thông báo từ điện thoại không hiển thị trên máy tính này' : 'Không có thông báo mới trên điện thoại', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Mở trong TwinDesk', 'go', () => send('alert', { a: 'on' }))] : []));
+  $('n-none').replaceChildren(L.private ? 'Đã ẩn trong chế độ riêng tư' : !alerts ? '' : alerts.system ? alerts.why || 'Không có thông báo' : !alerts.phones ? 'Kết nối điện thoại để xem thông báo' : alerts.off ? 'Thông báo từ điện thoại không hiển thị trên máy tính này' : 'Không có thông báo mới trên điện thoại', ...(alerts && alerts.off && !alerts.system && !L.private ? [btn('Mở trong Liguni Link', 'go', () => send('alert', { a: 'on' }))] : []));
   // At the top: which app, and all of them away at once.
   const chips = !offs('notifs', 'apps') && apps.length > 1 ? [['', 'Tất cả'], ...apps.map((x) => [x.appName, x.appName, x])].map(([k, name, x]) => { const b = el('button', `chip${onlyApp === k ? ' on' : ''}`, x && appSign(name, alertIcon(x), x.app), el('span', '', name)); b.setAttribute('aria-pressed', String(onlyApp === k)); b.onclick = () => { onlyApp = onlyApp === k ? '' : k; drawAlerts(); }; return b; }) : [];
   const wipe = every.length > 1 && !offs('notifs', 'clear') && btn('Xóa tất cả', '', () => send('alert', { a: 'clear' }));
@@ -1932,7 +1932,7 @@ function titles() {
 // ---- ReZume ----
 function drawRezume() {
   $('t-rezume').classList.toggle('empty', !offer);
-  $('o-none').textContent = rezumeOn ? 'Nội dung đang mở trên thiết bị khác sẽ hiển thị ở đây' : 'ReZume đang tắt trong TwinDesk';
+  $('o-none').textContent = rezumeOn ? 'Nội dung đang mở trên thiết bị khác sẽ hiển thị ở đây' : 'ReZume đang tắt trong Liguni Link';
   if (offer) { $('o-title').textContent = offer.title; $('o-app').textContent = [offer.app, { web: 'một thẻ', doc: 'một tài liệu', app: 'một ứng dụng', window: 'một cửa sổ' }[offer.kind]].filter(Boolean).join(', '); if (offer.icon) $('o-icon').src = offer.icon; else $('o-icon').removeAttribute('src'); }
   $('o-foot').replaceChildren(...(offer ? [btn('Tiếp tục tại đây', 'go', () => { send('rezume', { a: 'take' }); go(home()); }), btn('Để sau', '', () => send('rezume', { a: 'dismiss' }))] : rezumeOn ? [] : [btn('Bật', 'go', () => send('rezume', { a: 'on' }))]));
   drawTabs();
@@ -1967,7 +1967,7 @@ const NEWS = {
   back: () => ({ icon: 'focus', title: 'Đã hết giờ nghỉ', text: 'Bạn sẵn sàng tập trung tiếp chưa?', tab: 'focus' }),
 };
 // Notifications nobody has looked at yet, the newest last. An icon stays for them on the closed shape, and opening
-// Notchie opens the newest. Seen: pointed at, clicked, or its page opened. TwinDesk says when one is gone from the phone.
+// Notchie opens the newest. Seen: pointed at, clicked, or its page opened. Liguni Link says when one is gone from the phone.
 const unseen = new Map();
 const newest = () => (L && (L.pending || L.cardNews) && !L.private && unseen.size ? [...unseen.values()].at(-1) : null);
 const pend = () => L.pending && !!newest() && !widget();

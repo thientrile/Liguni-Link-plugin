@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // The eight scenes. Each says where the file is (file), and draws what's behind it (under) and in front of it (over). They all
 // get the same `q`:
 //   at(u, v)   the point u into the screen from the edge and v along it         D, S   those two directions

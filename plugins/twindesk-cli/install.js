@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Puts the command where a terminal finds it, for this user only, and takes it away again.
 //   Windows     <data>\bin\twindesk.cmd, and that folder at the end of the user's PATH
 //   Mac, Linux  ~/.local/bin/twindesk; a shell's profile is never edited, the line to add is shown
@@ -78,7 +78,7 @@ function powershell(script, input) {
   const exe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
   return new Promise((resolve, reject) => {
     const p = execFile(exe, ['-NoLogo', '-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 30000, maxBuffer: 1 << 20 }, (e, out) => {
-      if (e) return reject(new Error('Windows không cho TwinDesk đọc hoặc sửa PATH'));
+      if (e) return reject(new Error('Windows không cho Liguni Link đọc hoặc sửa PATH'));
       try { resolve(JSON.parse(Buffer.from(String(out).trim(), 'base64').toString('utf8'))); } catch (_) { reject(new Error('Windows không trả về thông tin PATH')); }
     });
     p.stdin.on('error', () => {});
@@ -122,21 +122,21 @@ function cmdPath(p, env = process.env) {
 const sh = (s) => `'${s.replace(/'/g, "'\\''")}'`;
 
 function shimText({ system, exe, script, dir, env }) {
-  if (/["\r\n]/.test(exe + script)) throw new Error('Không thể dùng tên thư mục TwinDesk trong lệnh');
+  if (/["\r\n]/.test(exe + script)) throw new Error('Không thể dùng tên thư mục Liguni Link trong lệnh');
   if (system === 'win') {
     // From this file's own folder: plugin-data\\twindesk-cli\\bin to plugins\\twindesk-cli
     const rel = path.win32.relative(path.win32.join(dir, 'bin'), script);
     const js = path.win32.isAbsolute(rel) ? cmdPath(script, env) : `%~dp0${rel.replace(/%/g, '%%')}`;
     const run = cmdPath(exe, env);
-    if (/[^\x20-\x7e]/.test(js + run)) throw new Error('Tên thư mục TwinDesk có ký tự không dùng được trong tệp .cmd');
+    if (/[^\x20-\x7e]/.test(js + run)) throw new Error('Tên thư mục Liguni Link có ký tự không dùng được trong tệp .cmd');
     return ['@echo off', `rem ${MARK}.`, 'setlocal DisableDelayedExpansion', 'set "ELECTRON_RUN_AS_NODE=1"',
-      `if not exist "${js}" (`, '  echo TwinDesk CLI is off or was uninstalled. >&2', '  exit /b 3', ')',
-      `if not exist "${run}" (`, '  echo TwinDesk was not found where it was. Start it once, then try again. >&2', '  exit /b 3', ')',
+      `if not exist "${js}" (`, '  echo Liguni Link CLI is off or was uninstalled. >&2', '  exit /b 3', ')',
+      `if not exist "${run}" (`, '  echo Liguni Link was not found where it was. Start it once, then try again. >&2', '  exit /b 3', ')',
       `"${run}" "${js}" %*`, 'exit /b %ERRORLEVEL%', ''].join('\r\n');
   }
   return ['#!/bin/sh', `# ${MARK}.`,
-    `if [ ! -f ${sh(script)} ]; then echo 'TwinDesk CLI was uninstalled. This file can be deleted: '"$0" >&2; exit 3; fi`,
-    `if [ ! -x ${sh(exe)} ]; then echo 'TwinDesk was not found where it was. Start it once, then try again.' >&2; exit 3; fi`,
+    `if [ ! -f ${sh(script)} ]; then echo 'Liguni Link CLI was uninstalled. This file can be deleted: '"$0" >&2; exit 3; fi`,
+    `if [ ! -x ${sh(exe)} ]; then echo 'Liguni Link was not found where it was. Start it once, then try again.' >&2; exit 3; fi`,
     `ELECTRON_RUN_AS_NODE=1 exec ${sh(exe)} ${sh(script)} "$@"`, ''].join('\n');
 }
 

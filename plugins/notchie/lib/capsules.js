@@ -1,6 +1,6 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// TwinDesk's own notifications as a pill at the top of the screen (Notifications › Pop-ups): is one there now? Each is a window of
-// TwinDesk's (shared/notifpop.js), so it is heard of as it comes and goes, and nothing is looked at in between.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link's own notifications as a pill at the top of the screen (Notifications › Pop-ups): is one there now? Each is a window of
+// Liguni Link's (shared/notifpop.js), so it is heard of as it comes and goes, and nothing is looked at in between.
 //   new Capsules(changed) → on, stop()
 'use strict';
 

@@ -1,12 +1,12 @@
-// TwinDesk plugins, Crossing animations. GPL-3.0, see LICENSE.
-// Every style, size and speed is one TwinDesk takes, and the plugin sets it once per change.
-// TwinDesk's source: TWINDESK_APP, or a checkout next to this one.
+// Liguni Link plugins, Crossing animations. GPL-3.0, see LICENSE.
+// Every style, size and speed is one Liguni Link takes, and the plugin sets it once per change.
+// Liguni Link's source: TWINDESK_APP, or a checkout next to this one.
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 const APP = [process.env.TWINDESK_APP, path.resolve(__dirname, '../../../../TwinDesk')].find((p) => p && fs.existsSync(path.join(p, 'shared/crossanim.js')));
-if (!APP) { console.log('no TwinDesk source (TWINDESK_APP): not run'); process.exit(0); }
+if (!APP) { console.log('no Liguni Link source (TWINDESK_APP): not run'); process.exit(0); }
 const { clean } = require(path.join(APP, 'shared/crossanim.js'));
 const S = require('../styles.js');
 const manifest = require('../twindesk-plugin.json');
@@ -55,13 +55,13 @@ set.splice(1);
 settings = { ...settings, colour: 'blue', second: 'auto', style: 'none' };
 changed();
 assert.strictEqual(set[1], null);
-assert.strictEqual(card().rows.length, 5, 'no preview of TwinDesk’s own');
+assert.strictEqual(card().rows.length, 5, 'no preview of Liguni Link’s own');
 settings = { ...settings, style: 'tide' };
 assert.strictEqual(card().rows.length, 6);
 const pick = () => card().rows[0].pick;
 assert.deepStrictEqual(pick().options.map((o) => o.value), values('style'), 'a picture of each');
 const M = require(path.join(APP, 'shared/plugin-model.js'));
-assert.strictEqual(M.one(card()).rows[0].pick.options.length, 9, 'TwinDesk takes them all');
+assert.strictEqual(M.one(card()).rows[0].pick.options.length, 9, 'Liguni Link takes them all');
 const [was, blue] = [set.length, pick().options[1].image];
 ops.style({ value: 'petals' });
 assert.deepStrictEqual([pick().value, set.length], ['petals', was + 1], 'a click on one uses it');

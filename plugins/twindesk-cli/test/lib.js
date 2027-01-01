@@ -1,6 +1,6 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// For the tests: a made-up profile in a temp folder with the plugin in it, TwinDesk's real plugin host and services over
-// made-up devices, and the command as a program of its own. TWINDESK_APP: a checkout of TwinDesk (3.5 or later).
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// For the tests: a made-up profile in a temp folder with the plugin in it, Liguni Link's real plugin host and services over
+// made-up devices, and the command as a program of its own. TWINDESK_APP: a checkout of Liguni Link (3.5 or later).
 // TWINDESK_TEST_TMP: where the temp folders go. TWINDESK_TEST_EXE: an Electron to run the command with, else this Node.
 'use strict';
 
@@ -25,7 +25,7 @@ function profile(name = 'p') {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const put = (n, v) => fs.writeFileSync(path.join(user, n), typeof v === 'string' ? v : JSON.stringify(v, null, 2));
   const get = (n) => JSON.parse(fs.readFileSync(path.join(user, n), 'utf8'));
-  put('plugins.json', { installed: { 'twindesk-cli': { version: '1.0.0', name: 'TwinDesk CLI', source: 'store', on: true } } });
+  put('plugins.json', { installed: { 'twindesk-cli': { version: '1.0.0', name: 'Liguni Link CLI', source: 'store', on: true } } });
   return { user, dir, put, get, plugin: path.join(user, 'plugins', 'twindesk-cli') };
 }
 
@@ -44,7 +44,7 @@ function run(p, args, { input = '', env = {}, kill = 0, exe = EXE } = {}) {
   });
 }
 
-// TwinDesk's plugin host over made-up devices, with the plugin running. o: {system, mesh, up, state, settings, actions, api}
+// Liguni Link's plugin host over made-up devices, with the plugin running. o: {system, mesh, up, state, settings, actions, api}
 function app(p, o = {}) {
   const { PluginHost } = require(path.join(APP, 'shared', 'plugin-host.js'));
   const { PluginServices } = require(path.join(APP, 'shared', 'plugin-services.js'));

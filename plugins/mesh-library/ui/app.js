@@ -373,13 +373,13 @@
   document.addEventListener('mouseup', (e) => { if (e.button === 3) back(); });
   $('dlg').addEventListener('close', () => { if (V.kind === 'manage') ML.panel(true); });
 
-  // TwinDesk's own colours, and its background under this page: whichever it has now (theme.js).
+  // Liguni Link's own colours, and its background under this page: whichever it has now (theme.js).
   async function theme() {
     let d = null;
     try { d = await TWINDESK.call('theme'); } catch (_) { /* its own, then */ }
     if (!d || !d.vars || !d.vars['--text']) return;
     const r = document.documentElement, v = d.vars;
-    // TwinDesk's --accent-text is the accent made readable as text; what is written on the accent is white, or black on a light one.
+    // Liguni Link's --accent-text is the accent made readable as text; what is written on the accent is white, or black on a light one.
     const on = (c) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b] = [...x.getImageData(0, 0, 1, 1).data].map((n) => (n / 255) ** 2.2); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#000' : '#fff'; };
     for (const [k, x] of Object.entries({ '--fg': v['--text'], '--mut': v['--muted'], '--line': v['--line'], '--card': d.card, '--ctl': v['--control'], '--acc': v['--accent'], '--accFg': on(v['--accent']), '--bad': v['--bad'], '--good': v['--good'], '--warn': v['--warn'] })) if (x) r.style.setProperty(k, x);
     r.style.colorScheme = d.dark ? 'dark' : 'light';

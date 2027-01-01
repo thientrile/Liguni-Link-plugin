@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// What each command does, the same with TwinDesk running (client.js) and without (offline.js): both have call(name, …).
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// What each command does, the same with Liguni Link running (client.js) and without (offline.js): both have call(name, …).
 //   t: {api, opts, args, dir, info, print(text), json(value), note(text), read(), open(o), launch()}
 'use strict';
 
@@ -44,8 +44,8 @@ const GROUPS = {
   audio: { send: 'audio.send', receive: 'audio.receive', 'mute-here': 'audio.muteLocal', volume: 'audio.volume', microphone: 'audio.micSend', 'screen-volume': 'monitor.volume', 'screen-mute': 'monitor.mute' },
 };
 const NOT_THERE = {
-  'mouse acceleration': 'TwinDesk has no setting for acceleration: the pointer moves with your system’s own. twindesk mouse speed changes how fast it is on the other computer.',
-  'mouse corners': 'TwinDesk has no setting for corners. twindesk mouse edge-resistance makes edges harder to cross.',
+  'mouse acceleration': 'Liguni Link has no setting for acceleration: the pointer moves with your system’s own. twindesk mouse speed changes how fast it is on the other computer.',
+  'mouse corners': 'Liguni Link has no setting for corners. twindesk mouse edge-resistance makes edges harder to cross.',
 };
 const allowed = (s) => (s.offOnly ? 'off only' : s.type === 'switch' ? 'on, off' : s.type === 'number' ? `${s.min} to ${s.max}` : s.type === 'select' ? s.options.map(onOff).join(', ') : '#rrggbb or none');
 
@@ -84,7 +84,7 @@ async function group(t, kind) {
   return value === undefined ? t.out({ path: s.path, value: s.value }, () => onOff(s.value)) : change(t, s, value);
 }
 
-// What a setting is on a new TwinDesk, from its own code.
+// What a setting is on a new Liguni Link, from its own code.
 function defaults(app, system, dir) {
   if (system !== 'mac') return require(path.join(app, system === 'win' ? 'windows' : 'linux', 'settings.js')).normalize({});
   const store = require(path.join(app, 'mac', 'store.js'));
@@ -158,7 +158,7 @@ const how = (d) => (d.connected ? 'đã kết nối' : d.nearby ? 'ở gần' : 
 async function devices(t) {
   only(t.args, 0);
   const list = await t.api.call('devices');
-  t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d) + (d.paired ? '' : ', chưa ghép đôi'), d.id])) : 'Chưa có thiết bị. Hãy ghép đôi trong TwinDesk'));
+  t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d) + (d.paired ? '' : ', chưa ghép đôi'), d.id])) : 'Chưa có thiết bị. Hãy ghép đôi trong Liguni Link'));
 }
 async function until(fn, secs) { const end = Date.now() + secs * 1000; for (;;) { const v = await fn(); if (v || Date.now() >= end) return v; await pause(300); } }
 
@@ -201,7 +201,7 @@ function draw(w) {
     w.skip ? 'Con trỏ bỏ qua thiết bị đã ngắt kết nối' : 'Con trỏ dừng ở thiết bị đã ngắt kết nối'].join('\n');
 }
 const tell = async (t) => { const w = await whole(t); t.later(w, draw(w)); };
-const moved = (r) => (r && r.ok ? r : refuse((r && { disconnected: 'Every device has to be next to another', cells: 'That isn’t a layout' }[r.why]) || (r && r.why) || 'TwinDesk didn’t take it'));
+const moved = (r) => (r && r.ok ? r : refuse((r && { disconnected: 'Every device has to be next to another', cells: 'That isn’t a layout' }[r.why]) || (r && r.why) || 'Liguni Link didn’t take it'));
 
 // layout set …: one-to-one a side of this computer; in Multi-device a side of any device, in the grid, or on the map once
 // someone arranged it (or with --offset).
@@ -326,8 +326,8 @@ async function monitors(t) {
   if (t.args[0] === 'list') t.args.shift();
   only(t.args, 0);
   const [list, all] = [await t.api.call('monitors'), await t.api.call('devices')];
-  if (!t.info.running && list.length) t.note('As they were when TwinDesk last started', 'Theo lần khởi động gần nhất của TwinDesk');
-  t.out(list, () => (list.length ? table(list.map((m) => [m.device ? (all.find((d) => d.id === m.device) || {}).name || m.device : 'máy tính này', m.id, m.name || 'Màn hình', `${m.width} x ${m.height}`, `tại ${m.x},${m.y}`, `${Math.round((m.scale || 1) * 100)}%${m.primary ? ', chính' : ''}`])) : 'Chưa có thông tin. Hãy khởi động TwinDesk một lần.'));
+  if (!t.info.running && list.length) t.note('As they were when Liguni Link last started', 'Theo lần khởi động gần nhất của Liguni Link');
+  t.out(list, () => (list.length ? table(list.map((m) => [m.device ? (all.find((d) => d.id === m.device) || {}).name || m.device : 'máy tính này', m.id, m.name || 'Màn hình', `${m.width} x ${m.height}`, `tại ${m.x},${m.y}`, `${Math.round((m.scale || 1) * 100)}%${m.primary ? ', chính' : ''}`])) : 'Chưa có thông tin. Hãy khởi động Liguni Link một lần.'));
 }
 
 // ---- what needs the app ----
@@ -343,7 +343,7 @@ async function status(t) {
   if (t.info.running) Object.assign(o, { kvm: await ask('kvm.get'), locked: await ask('kvm.locked'), sharing: await ask('share.get') });
   const name = (id) => (list.find((d) => d.id === id) || {}).name || 'máy tính kia';
   t.out(o, () => [
-    `TwinDesk ${o.version} ${o.running ? 'đang chạy' : 'chưa chạy'}${o.multi ? ', chế độ nhiều thiết bị' : ''}`,
+    `Liguni Link ${o.version} ${o.running ? 'đang chạy' : 'chưa chạy'}${o.multi ? ', chế độ nhiều thiết bị' : ''}`,
     ...(o.running ? [o.devices.length ? `Đã kết nối với ${o.devices.map((d) => clean(d.name || d.id)).join(', ')}` : 'Chưa kết nối với thiết bị nào'] : []), `Số thiết bị đã ghép đôi: ${o.paired}`,
     ...(o.kvm ? [`${MODES[o.kvm.mode] || MODES.home}${o.kvm.mode === 'driving' || o.kvm.mode === 'driven' ? ` ${clean(name(o.kvm.device))}` : ''}${o.locked ? ', và đang khóa ở đó' : ''}`] : []),
     ...(o.sharing && o.sharing.on ? ['Đang chia sẻ màn hình này'] : []),
@@ -391,7 +391,7 @@ async function send(t) {
   const up = (await t.api.call('devices')).filter((d) => d.connected);
   const d = t.opts.to ? await device(t, t.opts.to) : up.length > 1 ? refuse(`To which one? --to ${up.map((x) => x.name).join(', ')}`) : up[0] || refuse('Nothing is connected', 1, 'Chưa kết nối với thiết bị nào');
   await t.api.call('send', files, d.id);
-  t.out({ files, device: d.id }, () => `${files.length === 1 ? path.basename(files[0]) : `${files.length} tệp`} đang được gửi tới ${clean(d.name || d.id)}. Xem tiến độ trong TwinDesk`);
+  t.out({ files, device: d.id }, () => `${files.length === 1 ? path.basename(files[0]) : `${files.length} tệp`} đang được gửi tới ${clean(d.name || d.id)}. Xem tiến độ trong Liguni Link`);
 }
 
 const phoneOf = async (t) => { if (!t.opts.device) return ''; const d = await device(t, t.opts.device); return d.phone ? d.id : refuse(`${d.name} isn’t a phone`, 1, `${d.name} không phải điện thoại`); };
@@ -418,7 +418,7 @@ async function share(t) {
   if (what !== 'start') throw new Usage('share start, stop or list');
   const mode = t.opts.mode || 'mirror', wait = seconds(t.opts.wait, 30);
   if (!['mirror', 'extend'].includes(mode)) throw new Usage('--mode: mirror or extend', '--mode nhận mirror hoặc extend');
-  if (!t.info.running) { t.note('Starting TwinDesk…', 'Đang khởi chạy TwinDesk…'); await t.launch(60); }
+  if (!t.info.running) { t.note('Starting Liguni Link…', 'Đang khởi chạy Liguni Link…'); await t.launch(60); }
   const id = t.opts.device ? (await device(t, t.opts.device)).id : '';
   if (!await until(async () => (await t.api.call('devices')).some((d) => d.connected && (!id || d.id === id)), wait)) refuse('No device connected in time', 1, 'Chưa kết nối được thiết bị trong thời gian chờ');
   const r = done(await t.api.call('share.start', { mode, device: id, monitor: t.opts.monitor || '' }));
@@ -455,8 +455,8 @@ async function plugins(t) {
   if (!['on', 'off'].includes(what) || rest.length !== 1) throw new Usage('plugins list, on <plugin> or off <plugin>');
   const p = list.find((x) => x.id === rest[0] || x.name.toLowerCase() === rest[0].toLowerCase()) || refuse(`No plugin "${rest[0]}"`, 1, `Không có plugin "${rest[0]}"`);
   const r = done(await t.api.call('plugins.set', p.id, what === 'on'));
-  if (r.restart) t.note('Restart TwinDesk to see all of it', 'Hãy khởi động lại TwinDesk để áp dụng đầy đủ');
-  return t.out({ id: p.id, on: what === 'on' }, () => `${p.name} ${what === 'on' ? 'đã bật' : 'đã tắt'}${p.id === 'twindesk-cli' && what === 'off' ? '. Bật lại trong TwinDesk' : ''}`);
+  if (r.restart) t.note('Restart Liguni Link to see all of it', 'Hãy khởi động lại Liguni Link để áp dụng đầy đủ');
+  return t.out({ id: p.id, on: what === 'on' }, () => `${p.name} ${what === 'on' ? 'đã bật' : 'đã tắt'}${p.id === 'twindesk-cli' && what === 'off' ? '. Bật lại trong Liguni Link' : ''}`);
 }
 
 async function watch(t) {
@@ -471,15 +471,15 @@ async function watch(t) {
   const over = new Promise((r) => t.api.gone(r));
   await t.api.watch(names, line);
   await over;
-  return refuse('TwinDesk went away', 3, 'Đã mất kết nối với TwinDesk');
+  return refuse('Liguni Link went away', 3, 'Đã mất kết nối với Liguni Link');
 }
 
 async function start(t) {
   only(t.args, 0);
-  if (t.info.running && t.opts.hidden) return t.out({ running: true }, () => 'TwinDesk đang chạy rồi');
+  if (t.info.running && t.opts.hidden) return t.out({ running: true }, () => 'Liguni Link đang chạy rồi');
   const wait = seconds(t.opts.wait, 0);
   await t.launch(wait, !t.opts.hidden);
-  return t.out({ running: true, ready: wait > 0 }, () => (wait ? 'TwinDesk đang chạy' : 'Đã khởi chạy TwinDesk'));
+  return t.out({ running: true, ready: wait > 0 }, () => (wait ? 'Liguni Link đang chạy' : 'Đã khởi chạy Liguni Link'));
 }
 
 const RUN = {
@@ -494,8 +494,8 @@ const RUN = {
     return t.out({ locked: on }, () => (on ? 'Con trỏ được giữ trên máy này' : 'Con trỏ có thể chuyển máy trở lại'));
   },
   keyboard: (t) => group(t, 'keyboard'), audio: (t) => group(t, 'audio'),
-  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at TwinDesk’s window. twindesk pair list shows the paired ones', 1, 'Hãy ghép đôi thiết bị trong cửa sổ TwinDesk. Dùng twindesk pair list để xem thiết bị đã ghép đôi'); return pairs(t); },
+  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at Liguni Link’s window. twindesk pair list shows the paired ones', 1, 'Hãy ghép đôi thiết bị trong cửa sổ Liguni Link. Dùng twindesk pair list để xem thiết bị đã ghép đôi'); return pairs(t); },
 };
-async function pairs(t) { only(t.args, 0); const list = (await t.api.call('devices')).filter((d) => d.paired); t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d), d.id])) : 'Chưa có thiết bị ghép đôi. Hãy ghép đôi trong TwinDesk')); }
+async function pairs(t) { only(t.args, 0); const list = (await t.api.call('devices')).filter((d) => d.paired); t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d), d.id])) : 'Chưa có thiết bị ghép đôi. Hãy ghép đôi trong Liguni Link')); }
 
 module.exports = { RUN, GROUPS, table, clean, valueOf, onOff };

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: the protocol and the door, over HTTP: both kinds of MCP client, wrong and old keys, pages in a browser (DNS
 // rebinding), sizes, rates, questions nobody answers, cancelling, Stop, and that nothing is left when it's off.
 // Run: node plugins/ai-agents/test/server.js   (TWINDESK_APP: a checkout of the app)

@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Wayland lets no app say where its window goes, so the desktop is asked to put it there: Sway, Hyprland and KDE Plasma can.
 // GNOME offers nothing for it. One short process at each move, none in between.
 //   const w = new Wayland({ log }); w.kind → '' (not Wayland) | 'sway' | 'hyprland' | 'kde' | 'other'; w.said → for the settings
@@ -48,7 +48,7 @@ class Wayland {
 
   get moves() { return this.kind && this.kind !== 'other'; }
   get said() {
-    if (this.kind === 'other') return 'Môi trường Wayland này không cho ứng dụng tự đặt vị trí cửa sổ. Hãy dùng phiên X11 hoặc khởi động TwinDesk với --ozone-platform=x11.';
+    if (this.kind === 'other') return 'Môi trường Wayland này không cho ứng dụng tự đặt vị trí cửa sổ. Hãy dùng phiên X11 hoặc khởi động Liguni Link với --ozone-platform=x11.';
     return this.failed ? `Môi trường màn hình nền không thể đặt vị trí cửa sổ: ${this.failed}` : '';
   }
 

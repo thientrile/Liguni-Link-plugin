@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // The cat's looks: the classic, public domain sheets of The Neko Archive (https://bomvel.neocities.org/neko/), in sheets/
 // as PNG files so they work offline, and a person's own sheet. Every sheet is turned into the layout the cat's
 // windows read (oneko.gif's: 8 x 4 frames of the same size, transparent background).

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Times of day and "every few minutes", with one timer for all of them, set to the next one due. Nothing due: no timer.
 // A timer doesn't count while a computer sleeps, and knows nothing of a changed clock or time zone: so the clock is read
 // again when the computer wakes (check()), and at the latest every hour while something is due.

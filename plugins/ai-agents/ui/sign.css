@@ -1,4 +1,4 @@
-/* TwinDesk plugins. GPL-3.0, see LICENSE. The sign shown while an agent works, in the app's look. */
+/* Liguni Link plugins. GPL-3.0, see LICENSE. The sign shown while an agent works, in the app's look. */
 :root { color-scheme: light dark; --bg: #f2f2f5; --fg: #1d1d1f; --soft: #6e6e73; --btn: #fff; --line: #d8d8dd; }
 @media (prefers-color-scheme: dark) { :root { --bg: #1e1e1f; --fg: #f5f5f7; --soft: #a1a1a6; --btn: #3a3a3c; --line: #48484a; } }
 * { box-sizing: border-box; }

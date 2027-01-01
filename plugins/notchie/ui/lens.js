@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Liquid glass, drawn on the graphics card: what is behind Notchie (one small picture, notch.js) seen through a thick piece of glass. In the
 // middle it is clear; towards its rim, round as a lens, it bends what is behind it, a little more for blue than for red; and light
 // runs along the rim, strongest where it comes from and across from there. Drawn as the shape moves, and not while it is still.

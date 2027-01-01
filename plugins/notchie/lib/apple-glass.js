@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Liquid glass on a Mac is Apple's own (NSGlassEffectView, macOS 26 and later): the system bends, blurs and lights what is behind it,
 // live, and nobody has to look at the screen for it. A small script of the system's own (osascript) holds one window with it, right
 // behind Notchie's, and is told where it goes, a line at a time. It ends as soon as nobody talks to it.

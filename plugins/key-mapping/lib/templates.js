@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Schemes to start from: general ones for a kind of game, held sideways. Each game puts its buttons elsewhere, so the
 // controls are moved onto them in the editor.
 'use strict';

@@ -29,7 +29,7 @@ const PREFS = { ahead: 5, limit: 20, aud: '', sub: '' }; // aud, sub: the langua
 const CALLS = new Set(['look', 'addFolder', 'changeFolder', 'removeFolder', 'skip', 'scanAll', 'forget', 'list', 'ids', 'rows', 'groups', 'letters', 'home', 'fav', 'tree', 'info', 'listNew', 'listName', 'listDelete', 'listAdd', 'listRemove', 'listMove', 'seen', 'edit', 'undoFound', 'net.start', 'net.halt', 'net.allow', 'net.reviews', 'net.pick']);
 
 exports.activate = (ctx) => {
-  if (!ctx.stream) throw new Error('Thư viện đa phương tiện cần phiên bản TwinDesk mới hơn để phát nội dung từ plugin.');
+  if (!ctx.stream) throw new Error('Thư viện đa phương tiện cần phiên bản Liguni Link mới hơn để phát nội dung từ plugin.');
   try { if (!fs.existsSync(process.cwd())) throw new Error('gone'); } catch (_) { try { process.chdir(require('os').homedir()); } catch (_e) { /* as it is */ } } // started from a folder that is gone: a thread wouldn't start
   const dir = ctx.dataDir(), me = String(ctx.system.id() || 'here');
   let off = false;

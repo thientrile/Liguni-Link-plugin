@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The receiving side of the LocalSend protocol: who may ask, one session at a time, its tokens, its files. The person's
 // answer comes from o.ask(). Everything here is reachable by anyone on the network, so every request is checked and counted.
 //   new Receiver({on(), pin(), dir(), me(), seen(device), ask(request) → {ids} | null, message(who, text), changed(), done(session), share(), log})

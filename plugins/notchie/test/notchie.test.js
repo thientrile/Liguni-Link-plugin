@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Its logic, without a window. Run: node --test test/
 'use strict';
 
@@ -286,7 +286,7 @@ test('Wayland: Hyprland in Lua and before it, larger text, and a window no bigge
   const { Wayland } = require('../lib/wayland.js'), G = require('../lib/geo.js');
   // As in TwinDesk #871: a display at scale 1, text at 1.3636, Notchie at the top middle.
   const display = { x: 0, y: 1105, width: 1920, height: 1080 }, full = { x: 707, y: 1105, width: 506, height: 375, place: 'top', dpr: 1.3636, display };
-  const hypr = (answer, scale = 1) => { const did = [], w = new Wayland({ platform: 'linux', pid: 7, env: { WAYLAND_DISPLAY: 'w', HYPRLAND_INSTANCE_SIGNATURE: 'x' }, exec: async (file, args) => { did.push(args); return args[0] === 'clients' ? JSON.stringify([{ pid: 7, title: 'TwinDesk', address: '0x1' }, { pid: 7, title: 'Notchie', address: '0xa' }]) : args[0] === 'monitors' ? JSON.stringify([{ ...display, scale, transform: 0 }]) : answer(args); } }); return [w, did]; };
+  const hypr = (answer, scale = 1) => { const did = [], w = new Wayland({ platform: 'linux', pid: 7, env: { WAYLAND_DISPLAY: 'w', HYPRLAND_INSTANCE_SIGNATURE: 'x' }, exec: async (file, args) => { did.push(args); return args[0] === 'clients' ? JSON.stringify([{ pid: 7, title: 'Liguni Link', address: '0x1' }, { pid: 7, title: 'Notchie', address: '0xa' }]) : args[0] === 'monitors' ? JSON.stringify([{ ...display, scale, transform: 0 }]) : answer(args); } }); return [w, did]; };
   const idle = async (w) => { for (let i = 0; i < 50 && (w.busy || w.next); i++) await new Promise((ok) => { setTimeout(ok, 2); }); };
   const [w, did] = hypr((a) => (a[0] === 'eval' ? 'ok\n' : 'error')); w.put(full); await idle(w);
   let lua = did.at(-1)[1];

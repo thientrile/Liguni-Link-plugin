@@ -1,7 +1,7 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// Files from anybody (import, export, the plugin's own file), the ready-made ones, and the plugin in TwinDesk's real
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// Files from anybody (import, export, the plugin's own file), the ready-made ones, and the plugin in Liguni Link's real
 // plugin host and services with a made-up phone: what it watches there, and what the page can ask.
-// The second half needs TwinDesk's source: TWINDESK_APP=<its folder>, or a worktree beside this one called app-automations.
+// The second half needs Liguni Link's source: TWINDESK_APP=<its folder>, or a worktree beside this one called app-automations.
 //   node plugins/automations/test/plugin.js
 'use strict';
 
@@ -90,15 +90,15 @@ for (const x of require('../lib/examples.js')) { const a = M.clean(x); assert.ok
   assert.ok(!s.list.length && s.note && fs.readFileSync(path.join(tmp, 'automations.json.bad'), 'utf8') === '{broken');
 }
 
-// ---- in TwinDesk's own host ----
+// ---- in Liguni Link's own host ----
 async function inApp() {
-  if (!fs.existsSync(path.join(APP, 'shared/plugin-host.js'))) return console.log('automations plugin: ok (TwinDesk’s source isn’t here: not tried in its host)');
+  if (!fs.existsSync(path.join(APP, 'shared/plugin-host.js'))) return console.log('automations plugin: ok (Liguni Link’s source isn’t here: not tried in its host)');
   const { PluginHost } = require(path.join(APP, 'shared/plugin-host.js'));
   const { PluginServices } = require(path.join(APP, 'shared/plugin-services.js'));
   const T = require(path.join(APP, 'shared/protocol.js')).T;
   const PM = require(path.join(APP, 'shared/plugin-model.js'));
   const strip = (s) => s.replace(/\r/g, '');
-  assert.strictEqual(strip(fs.readFileSync(path.join(HERE, '../../tools/plugin-model.js'), 'utf8')), strip(fs.readFileSync(path.join(APP, 'shared/plugin-model.js'), 'utf8')), 'tools/plugin-model.js is TwinDesk’s');
+  assert.strictEqual(strip(fs.readFileSync(path.join(HERE, '../../tools/plugin-model.js'), 'utf8')), strip(fs.readFileSync(path.join(APP, 'shared/plugin-model.js'), 'utf8')), 'tools/plugin-model.js is Liguni Link’s');
   const man = PM.manifest(JSON.parse(fs.readFileSync(path.join(HERE, 'twindesk-plugin.json'), 'utf8')));
   assert.ok(man.ok && man.m.description.length < 300 && man.m.contributes.pages.length === 1, man.why);
 
@@ -133,7 +133,7 @@ async function inApp() {
   const defs = await call('defs');
   assert.ok(defs.actions.length > 30 && defs.actions.some((a) => a.id === 'phone.torch') && !defs.actions.some((a) => a.id === 'macro') && defs.settings.length && defs.triggers.length === D.TRIGGERS.length);
   assert.strictEqual(new Set(defs.actions.map((a) => a.id)).size, defs.actions.length);
-  // Every action the checks call harmless is one of TwinDesk's, by the names it has there.
+  // Every action the checks call harmless is one of Liguni Link's, by the names it has there.
   for (const x of defs.examples) await call('example', { n: x.n });
   assert.ok(state().list.length === defs.examples.length && state().list.every((a) => !a.on) && services.heard.size === 0);
   const used = state().list.flatMap((a) => [...M.walk(a.do)]).filter((s) => s.type === 'action').map((s) => s.id);
@@ -158,9 +158,9 @@ async function inApp() {
   await call('on', { id, on: false });
   assert.strictEqual(services.heard.size, 0);
 
-  // A switch of TwinDesk that is off is said.
+  // A switch of Liguni Link that is off is said.
   await call('save', { automation: { name: 'S', on: true, when: [{ type: 'sms' }], do: [{ type: 'copy', text: 'x' }] } });
-  assert.deepStrictEqual(state().list[1].warn, ['Messages is off in TwinDesk']);
+  assert.deepStrictEqual(state().list[1].warn, ['Messages is off in Liguni Link']);
   await call('pause', { on: true });
   assert.strictEqual(services.heard.size, 0);
   await call('pause', { on: false });

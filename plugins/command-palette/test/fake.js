@@ -1,5 +1,5 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
-// For the tests: the real plugin host and services of a TwinDesk checkout (TWINDESK_APP), with a made-up phone,
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
+// For the tests: the real plugin host and services of a Liguni Link checkout (TWINDESK_APP), with a made-up phone,
 // computer and settings.
 'use strict';
 
@@ -11,7 +11,7 @@ const path = require('path');
 
 const near = [process.env.TWINDESK_APP, path.join(__dirname, '../../../../app-palette'), path.join(__dirname, '../../../../TwinDesk')].filter(Boolean);
 const APP = near.find((d) => fs.existsSync(path.join(d, 'shared/plugin-services.js')));
-if (!APP) throw new Error('Set TWINDESK_APP to a TwinDesk checkout');
+if (!APP) throw new Error('Set TWINDESK_APP to a Liguni Link checkout');
 const shared = (f) => require(path.join(APP, 'shared', f));
 const T = shared('protocol.js').T;
 

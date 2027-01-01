@@ -1,5 +1,5 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// What plays: here, else on a phone, or on the device picked in the Music tab. TwinDesk says when it changes (events media),
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// What plays: here, else on a phone, or on the device picked in the Music tab. Liguni Link says when it changes (events media),
 // and only then it's read. Another computer is asked by its own Notchie, and only while that tab is open.
 'use strict';
 
@@ -134,7 +134,7 @@ class Music {
   async _read(x) {
     if (x.far) return;
     let r = null;
-    try { r = x.device ? await this.ctx.phone.media.state(x.device) : await this.ctx.computer.media.now({ art: true }); } catch (_) { /* gone, or off in TwinDesk */ }
+    try { r = x.device ? await this.ctx.phone.media.state(x.device) : await this.ctx.computer.media.now({ art: true }); } catch (_) { /* gone, or off in Liguni Link */ }
     if (!r || r.title !== x.title) return;
     const k = x.device ? 1000 : 1; // a phone says milliseconds
     Object.assign(x, { art: r.art || x.art, duration: r.duration > 0 ? r.duration / k : null, position: r.duration > 0 && Number.isFinite(r.position) ? r.position / k : null, at: Date.now() });

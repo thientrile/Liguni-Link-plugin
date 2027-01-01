@@ -1,11 +1,11 @@
 {
   "id": "mesh-library",
   "name": "Thư viện đa phương tiện",
-  "version": "3.1.1",
+  "version": "3.1.2",
   "description": "Nhạc và video từ mọi máy tính của bạn trong cùng một thư viện. Tìm kiếm, tạo danh sách phát và phát trên máy này hoặc máy khác.",
   "author": "icariantk",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/mesh-library",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/mesh-library",
   "engines": { "api": 1, "twindesk": ">=3.6.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",

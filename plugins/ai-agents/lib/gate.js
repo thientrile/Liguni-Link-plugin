@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: the only way from a tool to a device. Every tool asks need() for what it's about to do, with exactly what
 // the person is to see; need() returns when it may go on and throws a sentence for the agent when not.
 //
@@ -14,7 +14,7 @@
 const { PERM, HERE } = require('./agents.js');
 const { plain, line } = require('./text.js');
 
-const DETAIL_MAX = 7500; // TwinDesk's question shows 8000 and cuts the rest: nothing may be cut
+const DETAIL_MAX = 7500; // Liguni Link's question shows 8000 and cuts the rest: nothing may be cut
 const WAITING_MAX = 3; // per agent
 const CAREFUL = 'Nội dung tác nhân đọc được có thể dẫn đến yêu cầu sai. Chỉ cho phép khi đây đúng là thao tác bạn muốn.';
 
@@ -38,9 +38,9 @@ class Gate {
   allowed(call, perm, device, o = {}) {
     this.check(call);
     const p = PERM[perm], dev = device ? device.id : HERE;
-    if ((o.change === undefined ? p.kind === 'change' : o.change) && this.settings().readonly) throw new Refused('refused', 'TwinDesk is set to read only for every agent, so nothing can be changed or sent. The person can switch that off in TwinDesk, AI agents.');
+    if ((o.change === undefined ? p.kind === 'change' : o.change) && this.settings().readonly) throw new Refused('refused', 'Liguni Link is set to read only for every agent, so nothing can be changed or sent. The person can switch that off in Liguni Link, AI agents.');
     const d = this.agents.decide(call.agent, perm, dev, o);
-    if (d.how === 'off') throw new Refused('refused', `“${p.label}” is off for ${device ? line(device.name) || 'that device' : 'this computer'}. The person can switch it on in TwinDesk, AI agents, ${call.agent.name}. Don’t try another way around it.`);
+    if (d.how === 'off') throw new Refused('refused', `“${p.label}” is off for ${device ? line(device.name) || 'that device' : 'this computer'}. The person can switch it on in Liguni Link, AI agents, ${call.agent.name}. Don’t try another way around it.`);
     return d;
   }
 
@@ -86,8 +86,8 @@ class Gate {
       return a === 'once' || a === 'always' ? a : this.now() >= until - 250 ? 'silence' : 'deny';
     });
     this.queue = mine.catch(() => {});
-    call.progress('Waiting for the person to answer in TwinDesk');
-    const tick = this.every(10000, () => call.progress('Still waiting for the person to answer in TwinDesk'));
+    call.progress('Waiting for the person to answer in Liguni Link');
+    const tick = this.every(10000, () => call.progress('Still waiting for the person to answer in Liguni Link'));
     return this.race(call, mine.catch(() => 'deny')).finally(tick);
   }
 

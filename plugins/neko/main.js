@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // Neko: a pixel cat that chases the pointer, and follows it from one computer's screen to the next.
 //
 // Each computer runs a small helper window (helper/) that draws the cat and reports the pointer: PowerShell on
@@ -8,7 +8,7 @@
 // to the edge the pointer left by, a scratch at the wall, then it comes in at the edge the pointer came in on, on
 // the next computer.
 // Its looks: the classic nekos (public domain) in sheets/ (skins.js), the built-in cat, or the person's own,
-// picked on its page in TwinDesk's sidebar. The look picked is kept in its data folder (look.json), not in a
+// picked on its page in Liguni Link's sidebar. The look picked is kept in its data folder (look.json), not in a
 // setting, so every computer gets the same one.
 // Only on the desktop (the behind setting): the cat's window sits just above the wallpaper, under every window.
 // The same on every computer, as the look.

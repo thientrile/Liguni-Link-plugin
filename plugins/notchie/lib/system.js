@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // This computer's own notifications, off until it is turned on. Windows keeps them in a database of the user's, read when
 // its file changes, never on a timer; a Linux desktop tells the session bus. Kept in memory only.
 //   new System({os, heard(n), changed()}) → start(), stop(), list(), dismiss(id), clear(), why
@@ -9,7 +9,7 @@ const path = require('path');
 const { Icons, sources } = require('./toast-icons.js');
 
 const MAX = 40;
-const OURS = /twindesk|macshare/i; // a phone's, shown here by TwinDesk: those come from the phone itself
+const OURS = /twindesk|macshare/i; // a phone's, shown here by Liguni Link: those come from the phone itself
 const clean = (s, n) => String(s || '').replace(/&(lt|gt|quot|apos|amp|#x?[0-9a-f]+);/gi, (m, x) => ({ lt: '<', gt: '>', quot: '"', apos: "'", amp: '&' }[x.toLowerCase()] || code(x))).trim().slice(0, n);
 const code = (x) => { const c = /^#x/i.test(x) ? parseInt(x.slice(2), 16) : parseInt(x.slice(1), 10); return c > 31 && c < 0x110000 ? String.fromCodePoint(c) : ' '; };
 

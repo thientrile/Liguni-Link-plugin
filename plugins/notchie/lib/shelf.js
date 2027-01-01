@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // The file shelf: paths only, nothing is copied or moved. Kept in shelf.json between starts; a file that's gone leaves it.
 'use strict';
 

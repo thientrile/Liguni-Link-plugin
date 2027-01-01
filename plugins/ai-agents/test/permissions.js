@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: every permission in every state, what the person is shown, and what an agent can't get past, by an MCP client
 // over HTTP. Run: node plugins/ai-agents/test/permissions.js   (TWINDESK_APP: a checkout of the app)
 'use strict';
@@ -74,7 +74,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   // ---- Off, Ask, Allow on reading ----
   await w.level(id, 'sms.read', 'off');
   [n, r] = await count(() => c.tool('messages_read', Pixel));
-  assert.ok(n === 0 && r.error && /“Read messages” is off for Pixel\. The person can switch it on in TwinDesk/.test(r.text), r.text);
+  assert.ok(n === 0 && r.error && /“Read messages” is off for Pixel\. The person can switch it on in Liguni Link/.test(r.text), r.text);
   await w.level(id, 'sms.read', 'ask');
   yes('deny');
   [n, r] = await count(() => c.tool('messages_read', Pixel));
@@ -261,7 +261,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   [n] = await count(async () => { for (const [x, args] of [['volume.set', { level: 400 }], ['volume.set', { level: 3, extra: 'x' }], ['script', { path: 'a.bat' }], ['url', { url: 'file:///etc/passwd' }], ['url', { url: 'javascript:1' }], ['macro', { steps: [] }], ['phone.lock', {}], ['nope', {}]]) assert.ok((await c.tool('computer_action', { id: x, args })).error, x); });
   assert.strictEqual(n, 0);
 
-  // ---- TwinDesk's settings ----
+  // ---- Liguni Link's settings ----
   assert.ok((await c.tool('twindesk_settings')).data.items.some((x) => x.path === 'kvm.speed'));
   assert.ok((await c.tool('twindesk_setting_change', { path: 'kvm.speed', value: 2 })).error, 'Off at first');
   await w.level(id, 'settings.write', 'ask');
@@ -270,7 +270,7 @@ const { hideCodes, plain, phonePath, inPhone, localFile } = require('../lib/text
   w.settings.hub.calls = false;
   for (const [p, v] of [['hub.calls', true], ['ui.token', 'x'], ['__proto__.x', 1], ['kvm.speed', { a: 1 }]]) assert.ok((await c.tool('twindesk_setting_change', { path: p, value: v })).error, p);
   assert.strictEqual(w.settings.hub.calls, false, 'a switch that lets others in stays off');
-  assert.match((await c.tool('calls_read', Pixel)).text, /Calls is off in TwinDesk/, 'TwinDesk’s own switch comes first');
+  assert.match((await c.tool('calls_read', Pixel)).text, /Calls is off in TwinDesk/, 'Liguni Link’s own switch comes first');
   w.settings.hub.calls = true;
 
   // ---- one device, other rights ----

@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// AI agents: what to paste into each agent so that it finds TwinDesk. Text only.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// AI agents: what to paste into each agent so that it finds Liguni Link. Text only.
 //   recipes({url, token, cmd, args, env, name}) → [{id, label, hint, text}]
 //     cmd, args, env: how the stdio bridge is started (bridge(), below). token '': the agent asks to be added.
 'use strict';
@@ -12,7 +12,7 @@ const toml = (v) => JSON.stringify(String(v)); // a basic string is escaped the 
 // One argument of a command line, for the shells of this system.
 const quote = (v, win) => (/^[\w@%+=:,./\\-]+$/.test(v) && !(win && /%/.test(v)) ? v : win ? `"${v.replace(/"/g, '\\"')}"` : `'${v.replace(/'/g, "'\\''")}'`);
 
-// TwinDesk's own program runs the bridge, so nothing has to be installed. An AppImage is started by its file: what
+// Liguni Link's own program runs the bridge, so nothing has to be installed. An AppImage is started by its file: what
 // it runs from is another place each time.
 function bridge(file, { exec = process.execPath, appImage = process.env.APPIMAGE } = {}) {
   return { cmd: appImage && path.isAbsolute(appImage) && fs.existsSync(appImage) ? appImage : exec, args: [file], env: { ELECTRON_RUN_AS_NODE: '1' } };

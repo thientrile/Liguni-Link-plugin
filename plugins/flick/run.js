@@ -1,5 +1,5 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
-// One flick after another: TwinDesk's messages in (docs/flick.md there), the picked scene drawn, close() when it's over.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
+// One flick after another: Liguni Link's messages in (docs/flick.md there), the picked scene drawn, close() when it's over.
 // Nothing runs between two, and a file carried around with the scene over is only drawn when the pointer moves.
 'use strict';
 

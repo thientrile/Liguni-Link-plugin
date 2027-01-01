@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // AI agents: the MCP server (Model Context Protocol, https://modelcontextprotocol.io/specification/2026-07-28), Streamable
 // HTTP on this computer's own address only. It speaks the current version, where every request stands alone and carries its
 // version in _meta, and the ones before it that begin with initialize, which many agents still use. It knows nothing of
@@ -8,7 +8,7 @@
 //     app.who(hash, name) → a caller {key, id} | null      whose key this is (lib/agents.js, or one asking to be added)
 //     app.info(caller), tools(caller), call(caller, name, args, o), resources(caller), read(caller, uri, o)
 //   start(port) → the port it got;  stop();  changed(key, what: 'tools' | 'resources');  cut(id, reason) ends an agent's calls
-//   proof(key, nonce): how the stdio bridge knows this is TwinDesk and not another program on its port
+//   proof(key, nonce): how the stdio bridge knows this is Liguni Link and not another program on its port
 'use strict';
 
 const crypto = require('crypto');
@@ -46,7 +46,7 @@ class Server {
   start(port) {
     return new Promise((resolve, reject) => {
       const s = http.createServer({ maxHeaderSize: 16384, headersTimeout: 10000, requestTimeout: 30000, keepAliveTimeout: 30000 }, (req, res) => {
-        this.request(req, res).catch((e) => { this.log(`request: ${e && e.message}`); if (!res.headersSent) this.error(res, null, new Rpc(E.INTERNAL, 'Something went wrong in TwinDesk', 500)); else res.end(); });
+        this.request(req, res).catch((e) => { this.log(`request: ${e && e.message}`); if (!res.headersSent) this.error(res, null, new Rpc(E.INTERNAL, 'Something went wrong in Liguni Link', 500)); else res.end(); });
       });
       s.maxConnections = 100;
       s.on('clientError', (_e, socket) => { if (socket.writable) socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n'); });
@@ -99,8 +99,8 @@ class Server {
       if (t - this.bad.at > 60000) this.bad = { at: t, n: 0 };
       this.bad.n += 1;
       if (this.bad.n > BAD_MAX) { res.setHeader('Retry-After', '60'); return this.error(res, null, new Rpc(E.REQUEST, 'Too many tries with a wrong key', 429)); }
-      res.setHeader('WWW-Authenticate', 'Bearer realm="TwinDesk"');
-      return this.error(res, null, new Rpc(E.REQUEST, 'This agent isn’t known to TwinDesk. In TwinDesk open AI agents and add it, or make a new key for it', 401));
+      res.setHeader('WWW-Authenticate', 'Bearer realm="Liguni Link"');
+      return this.error(res, null, new Rpc(E.REQUEST, 'This agent isn’t known to Liguni Link. In Liguni Link open AI agents and add it, or make a new key for it', 401));
     }
 
     if (req.method === 'GET') return this.oldStream(req, res, caller);
@@ -167,7 +167,7 @@ class Server {
       return out.end({ result: r });
     } catch (e) {
       if (!(e instanceof Rpc)) this.log(`${msg.method}: ${(e && e.stack) || e}`);
-      return out.end({ error: e instanceof Rpc ? e : new Rpc(E.INTERNAL, 'Something went wrong in TwinDesk', 500) });
+      return out.end({ error: e instanceof Rpc ? e : new Rpc(E.INTERNAL, 'Something went wrong in Liguni Link', 500) });
     }
   }
 
@@ -184,7 +184,7 @@ class Server {
       try {
         if (id === null || msg.method === 'initialize' || (msg.params !== undefined && !isObj(msg.params))) throw new Rpc(E.REQUEST, 'Not in a batch');
         return { jsonrpc: '2.0', id, result: await this.handle(req, caller, msg, { modern: false, res: null, progress() {}, onGone: (fn) => gone.signal.addEventListener('abort', fn) }) };
-      } catch (e) { return { jsonrpc: '2.0', id, error: { code: e instanceof Rpc ? e.code : E.INTERNAL, message: e instanceof Rpc ? e.message : 'Something went wrong in TwinDesk' } }; }
+      } catch (e) { return { jsonrpc: '2.0', id, error: { code: e instanceof Rpc ? e.code : E.INTERNAL, message: e instanceof Rpc ? e.message : 'Something went wrong in Liguni Link' } }; }
     }));
     const real = answers.filter(Boolean);
     if (real.length) return this.json(res, 200, real);
@@ -192,7 +192,7 @@ class Server {
     return undefined;
   }
 
-  // A session is only a name two windows of one agent are told apart by: any is taken, so a restart of TwinDesk ends none.
+  // A session is only a name two windows of one agent are told apart by: any is taken, so a restart of Liguni Link ends none.
   session(req) { const s = req.headers['mcp-session-id']; return typeof s === 'string' && /^[\x21-\x7e]{1,128}$/.test(s) ? s : ''; }
 
   notification(req, caller, msg) {
@@ -204,7 +204,7 @@ class Server {
 
   async handle(req, caller, msg, out) {
     const p = msg.params || {};
-    const about = { name: 'twindesk', title: 'TwinDesk', version: this.version };
+    const about = { name: 'twindesk', title: 'Liguni Link', version: this.version };
     const caps = { tools: { listChanged: true }, resources: { listChanged: true } };
     const listed = (r) => (out.modern ? { ...r, ttlMs: 60000, cacheScope: 'private' } : r);
     const over = this.over(caller.id);
@@ -328,7 +328,7 @@ class Answer {
     this.free();
     if (this.res.destroyed) return;
     if (this.quiet) { this.stream(); this.free(); this.res.end(); return; } // cancelled: no answer is due
-    if (result && this.modern) result = { resultType: 'complete', ...result, _meta: { [INFO]: { name: 'twindesk', title: 'TwinDesk', version: this.server.version } } };
+    if (result && this.modern) result = { resultType: 'complete', ...result, _meta: { [INFO]: { name: 'twindesk', title: 'Liguni Link', version: this.server.version } } };
     if (!this.streaming) { if (error) this.server.error(this.res, this.id, error); else this.server.json(this.res, 200, { jsonrpc: '2.0', id: this.id, result }); return; }
     this.server.event(this.res, { id: this.id, ...(error ? { error: { code: error.code, message: error.message, ...(error.data ? { data: error.data } : {}) } } : { result }) });
     this.res.end();

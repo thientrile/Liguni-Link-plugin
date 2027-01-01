@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Finding and ranking. An entry's text is folded once, when it comes in; a key press then only looks through strings.
 // In the window it's window.PaletteSearch, in the tests a module.
 //   prep(entry)            entry with what is searched beside it

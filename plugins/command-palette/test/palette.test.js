@@ -1,6 +1,6 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Finding and ranking, the sum, running an entry step by step, sources that are off or fail, what is kept and what is
-// let go. Run: TWINDESK_APP=<a TwinDesk checkout> node plugins/command-palette/test/palette.test.js
+// let go. Run: TWINDESK_APP=<a Liguni Link checkout> node plugins/command-palette/test/palette.test.js
 'use strict';
 
 const assert = require('assert');

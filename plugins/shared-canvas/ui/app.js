@@ -1,5 +1,5 @@
 // Shared canvas. GPL-3.0, see LICENSE.
-// The page: on this computer in TwinDesk's window, on a phone in TwinDesk's app. TwinDesk.call(op) reaches main.js, onState() says
+// The page: on this computer in Liguni Link's window, on a phone in Liguni Link's app. TwinDesk.call(op) reaches main.js, onState() says
 // when a board changed. Everything drawn is an element (draw.js), and a changed element is a new object with a higher version.
 'use strict';
 
@@ -577,7 +577,7 @@
     try {
       let blob;
       if (kind === 'png') blob = await png();
-      else { const l = kind === 'svg' ? what() : order, u = await urls(l); blob = kind === 'svg' ? new Blob([Draw.svg(l, area(l, 10), { dark, paper: paper(), back: paper(), url: (id) => u.get(id) })]) : new Blob([JSON.stringify({ type: 'excalidraw', version: 2, source: 'https://github.com/InukaAsith/twindesk-plugins', elements: forFile(l), appState: { gridSize: null, viewBackgroundColor: '#ffffff' }, files: Object.fromEntries([...u].map(([id, dataURL]) => [id, { id, mimeType: blobs.get(id).type, dataURL, created: Date.now() }])) }, null, 2)]); }
+      else { const l = kind === 'svg' ? what() : order, u = await urls(l); blob = kind === 'svg' ? new Blob([Draw.svg(l, area(l, 10), { dark, paper: paper(), back: paper(), url: (id) => u.get(id) })]) : new Blob([JSON.stringify({ type: 'excalidraw', version: 2, source: 'https://github.com/thientrile/Liguni-Link-plugin', elements: forFile(l), appState: { gridSize: null, viewBackgroundColor: '#ffffff' }, files: Object.fromEntries([...u].map(([id, dataURL]) => [id, { id, mimeType: blobs.get(id).type, dataURL, created: Date.now() }])) }, null, 2)]); }
       const r = await parts(blob, (p) => TwinDesk.call('out', { ...p, kind, to, title: title() }));
       return say(r.copied ? 'Đã sao chép. Bạn có thể dán cả trên các thiết bị khác.' : `Đã lưu · ${r.file.replace(/^.*[\\/]/, '')}`);
     } catch (e) { return say(e.message); }
@@ -654,7 +654,7 @@
     } catch (e) { say(e.message); } finally { making = false; }
   }
 
-  // ---- in TwinDesk's own look ----
+  // ---- in Liguni Link's own look ----
   function dress(d) {
     const app = TwinDesk.look || null; // on a phone: {dark, accent}
     dark = app ? app.dark : d ? !!d.dark : matchMedia('(prefers-color-scheme: dark)').matches;

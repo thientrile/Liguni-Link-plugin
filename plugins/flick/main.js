@@ -1,19 +1,19 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
-// Tells TwinDesk which page draws the files (scene.html) and how: the page runs only while files move. No timers, no
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
+// Tells Liguni Link which page draws the files (scene.html) and how: the page runs only while files move. No timers, no
 // windows, nothing between two flicks.
 'use strict';
 
 const fs = require('fs');
 const path = require('path');
 
-// The light each has at the edge: TwinDesk draws it under the scene, and bends the screen there.
+// The light each has at the edge: Liguni Link draws it under the scene, and bends the screen there.
 const LIGHT = { surprise: '#cfe0ff', ufo: '#2bff77', rocket: '#ff2a20', hole: '#ff9b3d', portal: '#ff7a1f', comet: '#4db8ff', plane: '#a9d2ff', wave: '#29b4f0', storm: '#a98bff', bubble: '#4fc3ff' };
 
 exports.activate = (ctx) => {
   let last = '', lastDrag = '';
   const apply = () => {
     const { style, drag = 'none', colour, size, speed, much } = ctx.settings(), look = [colour, size, speed, much].join();
-    const scene = (name) => (name === 'none' ? null : { html: 'scene.html', data: { style: name, colour, size, speed, much }, ...(LIGHT[name] ? { light: colour === 'own' ? LIGHT[name] : colour } : {}) }); // null: TwinDesk's own
+    const scene = (name) => (name === 'none' ? null : { html: 'scene.html', data: { style: name, colour, size, speed, much }, ...(LIGHT[name] ? { light: colour === 'own' ? LIGHT[name] : colour } : {}) }); // null: Liguni Link's own
     const key = style + look, dragKey = drag + look;
     if (key === last && dragKey === lastDrag) return;
     if (key !== last) ctx.flick.set(scene(style));

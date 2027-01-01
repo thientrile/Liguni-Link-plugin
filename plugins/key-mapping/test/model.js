@@ -1,6 +1,6 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Files of schemes: what is accepted, what is refused and why, NectarLink's, and the folder they are kept in; then main.js
-// in TwinDesk's real plugin host with made-up phone windows. Run: APP=<TwinDesk checkout> node plugins/key-mapping/test/model.js
+// in Liguni Link's real plugin host with made-up phone windows. Run: APP=<Liguni Link checkout> node plugins/key-mapping/test/model.js
 'use strict';
 
 const assert = require('assert');
@@ -70,7 +70,7 @@ assert.throws(() => st2.import(tmp), /isn’t a file/);
 // ---- main.js in the real host ----
 async function hosted() {
   const app = process.env.APP;
-  if (!app) { console.log('model: ok (set APP to a TwinDesk checkout for the plugin itself)'); return; }
+  if (!app) { console.log('model: ok (set APP to a Liguni Link checkout for the plugin itself)'); return; }
   const { PluginHost } = require(path.join(app, 'shared/plugin-host.js'));
   const dir = path.join(tmp, 'plugins');
   fs.cpSync(path.join(__dirname, '..'), path.join(dir, 'key-mapping'), { recursive: true });
@@ -123,7 +123,7 @@ async function hosted() {
   const phone = { id: 2, device: 'p', kind: 'screen', app: '', title: 'Pixel', width: 500, height: 1000, fingers: 1 };
   wins.push(phone); subs.open(phone); subs.open({ id: 3, kind: 'camera', app: '' }); assert.ok(buttons.length === 2 && live().length === 1);
   await ok('pick', { app: '', value: 'shooter' }); assert.ok(live().length === 2 && live()[1].o.data.fingers === 1);
-  wins.pop(); for (const x of [...layers, ...buttons]) if (x.w.id === 2) x.gone = true; subs.close(phone); await ok('folder'); // TwinDesk ends what was in it assert.ok(/schemes$/.test(opened[0]));
+  wins.pop(); for (const x of [...layers, ...buttons]) if (x.w.id === 2) x.gone = true; subs.close(phone); await ok('folder'); // Liguni Link ends what was in it assert.ok(/schemes$/.test(opened[0]));
   const file = path.join(tmp, 'n.json'); fs.writeFileSync(file, JSON.stringify(nectar)); picks = [file]; await ok('import');
   picks = [path.join(tmp, 'missing.json')]; assert.ok(!(await call('import')).ok);
   card = host.surface('key-mapping', 'card', 'keys').cards[0]; assert.strictEqual(card.list.length, 2);
@@ -133,6 +133,6 @@ async function hosted() {
   assert.ok(!live().length && buttons.every((b) => b.gone) && !Object.keys(subs).length, 'off: nothing left');
   host.setSettings('key-mapping', { on: true }); assert.ok(live().length >= 1);
   host.stop('key-mapping'); assert.ok(buttons.every((b) => b.gone) && !live().length && !Object.keys(subs).length, 'stopped: nothing left');
-  console.log('model: ok, and the plugin in TwinDesk’s host');
+  console.log('model: ok, and the plugin in Liguni Link’s host');
 }
 hosted().then(() => fs.rmSync(tmp, { recursive: true, force: true }), (e) => { console.error(e); process.exit(1); });

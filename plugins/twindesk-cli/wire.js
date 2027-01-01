@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // What the command and the running app say to each other over the private pipe (a Unix socket on Mac and Linux):
 // one JSON object a line. Both first prove they know the key of plugin-data/twindesk-cli/link.json, a file only this
 // user can read, without sending it: a program that took the pipe's name learns nothing, and one that can't read the file

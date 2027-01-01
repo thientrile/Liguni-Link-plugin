@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// TwinDesk CLI: the twindesk command. This part runs in TwinDesk: it adds the command to PATH when asked (install.js) and,
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// Liguni Link CLI: the twindesk command. This part runs in Liguni Link: it adds the command to PATH when asked (install.js) and,
 // once that was done, answers it over a private pipe (server.js). The command itself is cli/twindesk.js.
 'use strict';
 
@@ -7,26 +7,26 @@ const fs = require('fs');
 const path = require('path');
 const { Install } = require('./install.js');
 
-// What starts TwinDesk, and what runs the command: the same program, except where TwinDesk's own file moves around.
+// What starts Liguni Link, and what runs the command: the same program, except where Liguni Link's own file moves around.
 function programs(system, app, env = process.env) {
   const dev = process.defaultApp && process.argv[1] ? [path.resolve(process.argv[1])] : [];
   let start = process.execPath;
   if (system === 'win') { try { start = require(path.join(app, 'windows', 'storepkg.js')).launcher(); } catch (_) { /* a test's app */ } }
   if (system === 'linux') start = env.TWINDESK_BIN || env.APPIMAGE || start;
-  // TwinDesk Portable unpacks itself for each run, so its command is there only while it runs.
+  // Liguni Link Portable unpacks itself for each run, so its command is there only while it runs.
   return { start, args: dev, exe: system === 'win' && env.PORTABLE_EXECUTABLE_FILE ? process.execPath : start };
 }
 
 exports.activate = (ctx) => {
   const dir = ctx.dataDir();
   const system = ctx.system.os;
-  // TwinDesk's own code, for the settings files when it isn't running: the folder of the module that loaded this one.
+  // Liguni Link's own code, for the settings files when it isn't running: the folder of the module that loaded this one.
   const app = module.parent && module.parent.filename ? path.dirname(path.dirname(module.parent.filename)) : '';
   const p = programs(system, app);
   const install = new Install({ system, dir, exe: p.exe, script: path.join(__dirname, 'cli', 'twindesk.js') });
   let server = null, trouble = '';
 
-  // What the command has to know when TwinDesk isn't there to ask. Nothing secret.
+  // What the command has to know when Liguni Link isn't there to ask. Nothing secret.
   function leave() {
     let monitors = [];
     try { monitors = ctx.control.monitors().filter((m) => !m.device); } catch (_) { /* no screen yet */ }
@@ -41,7 +41,7 @@ exports.activate = (ctx) => {
     if (server) return;
     leave();
     const s = server = require('./server.js').serve(ctx, dir);
-    s.ready.catch((e) => { ctx.log(`the pipe didn’t open: ${e.message}`); if (server === s) server = null; trouble = 'Lệnh không kết nối được với TwinDesk. Hãy tắt rồi bật lại plugin.'; ctx.ui.refresh(); });
+    s.ready.catch((e) => { ctx.log(`the pipe didn’t open: ${e.message}`); if (server === s) server = null; trouble = 'Lệnh không kết nối được với Liguni Link. Hãy tắt rồi bật lại plugin.'; ctx.ui.refresh(); });
   }
   const quiet = () => { if (server) server.stop(); server = null; };
 

@@ -1,7 +1,7 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// What the tests share: the plugin in TwinDesk's own plugin host, kept to this computer (127.0.0.1, random ports, no
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// What the tests share: the plugin in Liguni Link's own plugin host, kept to this computer (127.0.0.1, random ports, no
 // multicast), and a client that speaks the protocol by hand, from its specification, with none of the plugin's code.
-// TwinDesk's source: TWINDESK_APP, or a checkout next to this one.
+// Liguni Link's source: TWINDESK_APP, or a checkout next to this one.
 'use strict';
 
 const crypto = require('crypto');
@@ -13,7 +13,7 @@ const path = require('path');
 
 const PLUGIN = path.join(__dirname, '..');
 const APP = [process.env.TWINDESK_APP, path.resolve(PLUGIN, '../../../app-localsend'), path.resolve(PLUGIN, '../../../TwinDesk')].find((p) => p && fs.existsSync(path.join(p, 'shared/plugin-host.js')));
-if (!APP) { console.log('no TwinDesk source (TWINDESK_APP): not run'); process.exit(0); }
+if (!APP) { console.log('no Liguni Link source (TWINDESK_APP): not run'); process.exit(0); }
 const { PluginHost } = require(path.join(APP, 'shared/plugin-host.js'));
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'td-localsend-'));

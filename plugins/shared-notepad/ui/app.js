@@ -708,7 +708,7 @@
   function addFiles(list) {
     const files = [...list];
     if (!files.length || !cur) return;
-    if (!canAdd) { say('Để dùng ảnh và tệp, hãy cập nhật TwinDesk trên máy tính này.', 'bad'); return; }
+    if (!canAdd) { say('Để dùng ảnh và tệp, hãy cập nhật Liguni Link trên máy tính này.', 'bad'); return; }
     const id = cur.id;
     // Pictures: their places in the text first, in order, then their bytes.
     const all = files.map((file) => {
@@ -857,7 +857,7 @@
   window.addEventListener('pagehide', () => { saveNow(); });
   setInterval(() => { renderList(); renderMeta(); }, 30000); // "2 min ago" stays true
 
-  // TwinDesk's own colours, and its background under this page. The system's light or dark, or TwinDesk's style: whichever it has now.
+  // Liguni Link's own colours, and its background under this page. The system's light or dark, or Liguni Link's style: whichever it has now.
   async function theme() {
     if (phone) return; // the app said how it looks
     let d = null;

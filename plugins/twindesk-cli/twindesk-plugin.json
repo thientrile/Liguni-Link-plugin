@@ -1,15 +1,15 @@
 {
   "id": "twindesk-cli",
-  "name": "TwinDesk CLI",
-  "version": "1.1.1",
-  "description": "Điều khiển bố cục, chuột, bàn phím, âm thanh, bộ nhớ tạm, tệp, chia sẻ màn hình và cài đặt TwinDesk từ dòng lệnh. Hỗ trợ đầu ra JSON cho tập lệnh. Lệnh chỉ được thêm vào PATH khi bạn yêu cầu.",
+  "name": "Liguni Link CLI",
+  "version": "1.1.2",
+  "description": "Điều khiển bố cục, chuột, bàn phím, âm thanh, bộ nhớ tạm, tệp, chia sẻ màn hình và cài đặt Liguni Link từ dòng lệnh. Hỗ trợ đầu ra JSON cho tập lệnh. Lệnh chỉ được thêm vào PATH khi bạn yêu cầu.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/twindesk-cli",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/twindesk-cli",
   "engines": { "api": 1, "twindesk": ">=3.4.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",
   "needs": ["control", "net"],
   "wants": ["exec", "actions", "events", "phone", "notify"],
-  "contributes": { "pages": [{ "id": "cli", "title": "TwinDesk CLI", "desc": "Dùng TwinDesk từ cửa sổ dòng lệnh và tập lệnh", "icon": {"line": "m15 21 12 11-12 11M33 45h16"}, "color": "#3a3a3c" }] }
+  "contributes": { "pages": [{ "id": "cli", "title": "Liguni Link CLI", "desc": "Dùng Liguni Link từ cửa sổ dòng lệnh và tập lệnh", "icon": {"line": "m15 21 12 11-12 11M33 45h16"}, "color": "#3a3a3c" }] }
 }

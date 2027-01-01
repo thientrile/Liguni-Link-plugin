@@ -1,5 +1,5 @@
 // Media Library. GPL-3.0, see LICENSE.
-// A made-up mesh for the tests: computers that run main.js with its real threads and files, and talk as TwinDesk's do.
+// A made-up mesh for the tests: computers that run main.js with its real threads and files, and talk as Liguni Link's do.
 'use strict';
 
 const assert = require('assert');

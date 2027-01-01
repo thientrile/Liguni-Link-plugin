@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Two computers with the plugin, and devices written by hand: finding, sending, PIN, keys, favourites, sharing.
 // Run: node plugins/localsend/test/send.js
 'use strict';

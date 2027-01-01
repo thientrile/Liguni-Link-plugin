@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// AI agents over stdio: for an agent that starts its MCP servers as programs. It passes each message on to TwinDesk's
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// AI agents over stdio: for an agent that starts its MCP servers as programs. It passes each message on to Liguni Link's
 // own server on this computer (lib/mcp.js) and the answers back, and decides nothing itself.
 //
 //   bridge.js [--name "Claude Desktop"] [--data <folder>]
-//   TWINDESK_TOKEN  the agent's key. Without it the bridge makes one and keeps it in <data>/keys, and TwinDesk asks the
+//   TWINDESK_TOKEN  the agent's key. Without it the bridge makes one and keeps it in <data>/keys, and Liguni Link asks the
 //                   person whether to add this agent, if they let agents ask.
 //
-// Needs only Node (14 or later): TwinDesk's own program is one, with ELECTRON_RUN_AS_NODE=1.
+// Needs only Node (14 or later): Liguni Link's own program is one, with ELECTRON_RUN_AS_NODE=1.
 'use strict';
 
 const crypto = require('crypto');
@@ -19,7 +19,7 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
 const DATA = arg('--data') || path.join(__dirname, '..', '..', 'plugin-data', 'ai-agents');
 const NAME = (arg('--name') || 'An agent').slice(0, 40);
 const LINE_MAX = 1024 * 1024;
-const START_MS = 20000; // agents often start before TwinDesk does
+const START_MS = 20000; // agents often start before Liguni Link does
 const PV = 'io.modelcontextprotocol/protocolVersion';
 const FAILED = 1500; // outside the codes JSON-RPC and MCP keep for themselves
 
@@ -36,11 +36,11 @@ function key() {
   try { fs.writeFileSync(file, k, { mode: 0o600, flag: 'wx' }); return k; } catch (_) { return fs.readFileSync(file, 'utf8').trim(); } // another window was first
 }
 
-// ---- where TwinDesk is ----
+// ---- where Liguni Link is ----
 
-let at = null; // {port, key}, once it has proved to be TwinDesk
+let at = null; // {port, key}, once it has proved to be Liguni Link
 const where = () => { try { const v = JSON.parse(fs.readFileSync(path.join(DATA, 'server.json'), 'utf8')); return Number.isInteger(v.port) && typeof v.key === 'string' ? v : null; } catch (_) { return null; } };
-// The key goes to nobody who can't show that they know what TwinDesk wrote in its own folder.
+// The key goes to nobody who can't show that they know what Liguni Link wrote in its own folder.
 const proved = (v) => new Promise((resolve) => {
   const nonce = crypto.randomBytes(16).toString('hex');
   const req = http.get({ host: '127.0.0.1', port: v.port, path: `/hello?n=${nonce}`, timeout: 3000 }, (res) => {
@@ -109,7 +109,7 @@ function send(msg) {
     };
     const req = http.request({ host: '127.0.0.1', port: at.port, path: '/mcp', method: 'POST', headers: { ...headers(msg), 'Content-Type': 'application/json', 'Content-Length': body.length } }, (res) => {
       if (msg.method === 'initialize' && res.headers['mcp-session-id']) session = res.headers['mcp-session-id'];
-      const ended = () => { open.delete(msg.id); if (msg.id === undefined || answered || req.cancelled) resolve(); else reject(new Error('TwinDesk closed the connection')); };
+      const ended = () => { open.delete(msg.id); if (msg.id === undefined || answered || req.cancelled) resolve(); else reject(new Error('Liguni Link closed the connection')); };
       res.on('close', ended);
       res.on('error', () => {});
       if (/event-stream/.test(res.headers['content-type'] || '')) return events(res, got);
@@ -134,7 +134,7 @@ async function pass(msg) {
   for (let i = 0; ; i++) {
     const v = await find(msg.method === 'initialize' || msg.method === 'server/discover' ? START_MS : 3000);
     try {
-      if (!v) throw new Error('TwinDesk isn’t running on this computer, or AI agents is off in it. Ask the person to open TwinDesk and switch it on.');
+      if (!v) throw new Error('Liguni Link isn’t running on this computer, or AI agents is off in it. Ask the person to open Liguni Link and switch it on.');
       return await send(msg);
     } catch (e) {
       if (e.code === 'ECONNREFUSED' && i < 2) { at = null; continue; } // it started again, on another port maybe
@@ -144,7 +144,7 @@ async function pass(msg) {
   }
 }
 
-// ---- news from TwinDesk, for an agent that begins with initialize (others ask for it themselves) ----
+// ---- news from Liguni Link, for an agent that begins with initialize (others ask for it themselves) ----
 
 let listening = false, tries = 0;
 async function listen() {

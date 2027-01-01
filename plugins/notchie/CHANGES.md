@@ -1,3 +1,1 @@
-- Việt hóa giao diện, cài đặt, thông báo và tài liệu của Notchie.
-- Xem lịch Android đã chia sẻ trong trang Hôm nay.
-- Bấm thông báo Android để mở ứng dụng trong cửa sổ phản chiếu trên máy tính.
+- Đổi tên hiển thị và liên kết từ TwinDesk sang Liguni Link.

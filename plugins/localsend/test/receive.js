@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Receiving, against messages written by hand from the protocol's specification. Run: node plugins/localsend/test/receive.js
 'use strict';
 

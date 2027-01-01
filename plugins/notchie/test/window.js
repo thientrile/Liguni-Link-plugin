@@ -1,5 +1,5 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
-// The real window in TwinDesk's real sandbox, with everything it hears made up (fake.js). Not seen and not clickable while it
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
+// The real window in Liguni Link's real sandbox, with everything it hears made up (fake.js). Not seen and not clickable while it
 // is tested. Run with Electron: electron test/window.js   NOTCHIE_SHOTS=<folder>: pictures.
 'use strict';
 
@@ -129,7 +129,7 @@ async function run() {
   const real2 = require(path.join(w.dir, 'plugins/notchie/lib/back.js')).real();
   // What it says is the person's own choice, and so is how it looks.
   const pick = async (key, value) => { await w.call('set', { key, value }); await tick(120); await take(); await rest(); }, said = () => js("[$('w-title').textContent, $('w-text').textContent].join('/')");
-  for (const [what, like] of [['device', /^Pixel\/80%/], ['date', /^\w+day\//], ['time', /\d:\d\d/], ['system', /^CPU .*Memory \d+%$/], ['shelf', /file/], ['notif', /\/./], ['battery', /./], ['next', /./], ['text', /^TwinDesk\//], ['turns', /./]]) {
+  for (const [what, like] of [['device', /^Pixel\/80%/], ['date', /^\w+day\//], ['time', /\d:\d\d/], ['system', /^CPU .*Memory \d+%$/], ['shelf', /file/], ['notif', /\/./], ['battery', /./], ['next', /./], ['text', /^Liguni Link\//], ['turns', /./]]) {
     await pick('wShow', what); if (what === 'system') await tick(150); assert.match(await said(), like, what); await inside(what); if (['device', 'system', 'time', 'battery', 'text'].includes(what)) await shot(`widget-says-${what}`);
   }
   await pick('wShow', 'lines'); assert.match(await said(), /^Pixel\/80%/, 'each line on its own'); await pick('wLine1', 'cpu'); await pick('wLine2', 'date'); assert.match(await said(), /^CPU .*\/\w/); await shot('widget-lines');
@@ -137,7 +137,7 @@ async function run() {
   await pick('wShow', 'date'); { const f = () => js("(() => { const p = $('pill').getBoundingClientRect(), f = document.querySelector('#face [data-p=\"skin\"]').getBoundingClientRect(), g = (mode === 'peek' ? $('glance') : $('now')).getBoundingClientRect(); return [f.left + f.width / 2 < p.left + p.width / 2, mode === 'rest' || f.right <= g.left + 1].join(); })()");
     assert.strictEqual(await f(), 'true,true'); await js("inside = true; look(); go('peek')"); await settled(); await tick(250); assert.strictEqual(await f(), 'true,true', 'the small card'); await shot('widget-left-card'); await js("open('devices')"); await settled(); await tick(250); assert.strictEqual(await f(), 'true,true', 'the menu'); await shot('widget-left-menu'); await js("inside = false; go('rest')"); await settled(); }
   await pick('wPanel', 'solid'); await pick('wBack', '#17324d'); assert.strictEqual(await js("getComputedStyle(body).getPropertyValue('--solid').trim()"), '#17324d', 'its own colour'); await pick('wBack', '#f3f3f3'); assert.ok(await js("body.classList.contains('t-white')")); await pick('wPanel', 'acrylic'); assert.ok(!real2 || await js("L.real === 'acrylic'")); await pick('wPanel', 'taskbar'); assert.strictEqual(await js('L.real'), '');
-  await pick('wShow', 'text'); await pick('wTitle', 'Hello there'); await pick('wText', 'From TwinDesk'); assert.strictEqual(await said(), 'Hello there/From TwinDesk');
+  await pick('wShow', 'text'); await pick('wTitle', 'Hello there'); await pick('wText', 'From Liguni Link'); assert.strictEqual(await said(), 'Hello there/From Liguni Link');
   await pick('wShow', 'device'); const studio = await js("info.device.id"); assert.ok(studio); await click('#w-title'); await mode('tray'); assert.strictEqual(await js('tab'), 'devices', 'a click opens the page of what it says'); await away(); await mode('rest'); await settled();
   const two2 = await at(); await pick('wLines', 'one'); assert.ok((await at()).w > two2.w, 'on one line, wider'); await shot('widget-one'); await pick('wLines', 'icon'); { const b = await at(); assert.ok(Math.abs(b.w - b.h) < 1.5, 'only its icon: square'); } await shot('widget-icon'); await pick('wLines', 'two');
   await pick('wIcon', 'none'); assert.ok((await at()).w < two2.w, 'no icon, narrower'); await pick('wIcon', 'notchie'); assert.strictEqual(await js("getComputedStyle(faceAt).opacity"), '1', 'Notchie on it'); await pick('wIcon', 'auto');
@@ -166,7 +166,7 @@ async function run() {
   if (process.platform === 'win32') assert.ok(win.getParentWindow(), 'it has an owner');
   }
   if (!PART || PART === 'widget') {
-  // TwinDesk's own pill, its real window: not said twice, and at the top middle Notchie makes way for it.
+  // Liguni Link's own pill, its real window: not said twice, and at the top middle Notchie makes way for it.
   const { NotifPop } = require(path.join(APP, 'shared/notifpop.js')), look = { now: 'capsule' }, own = new NotifPop({ corner: 'bottom', look: () => look.now });
   const both = (id) => { const x = { id, app: 'a.b', appName: 'Mail', title: `Hello ${id}`, body: 'There' }; own.show(x); w.notice(x); };
   await set({ style: 'widget', widget: 'windows', widgetAt: 'left' }); await rest();

@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The engine with a made-up clock, made-up events and made-up devices: every trigger, condition and step, what keeps an
 // automation from running wild, and that nothing is watched while everything is off. Run: node plugins/automations/test/engine.js
 'use strict';

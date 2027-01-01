@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What the pages of one's own show and do: the Deck's widgets, as far as a plugin can know of them, and the Deck's actions.
 // Everything here is read only while such a page is looked at, and only for the widgets that are on it.
 'use strict';
@@ -36,7 +36,7 @@ class Board {
   async run(id, itemId) {
     const p = this.page(), x = p && p.id === id && p.items.find((y) => y.id === itemId);
     if (!x || x.k !== 'action') return '';
-    if (!this.ctx.actions) return 'TwinDesk không cung cấp thao tác Deck cho tiện ích này';
+    if (!this.ctx.actions) return 'Liguni Link không cung cấp thao tác Deck cho tiện ích này';
     const r = await this.ctx.actions.run({ id: x.action, args: x.args });
     return r && r.ok === false ? r.why || 'Thao tác thất bại' : '';
   }

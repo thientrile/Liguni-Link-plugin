@@ -1,7 +1,7 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// The plugin in TwinDesk's real phone window with a made-up phone picture: the editor used with a mouse and keys, a scheme
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// The plugin in Liguni Link's real phone window with a made-up phone picture: the editor used with a mouse and keys, a scheme
 // saved and played, and the ways a finger could stay. In a temporary folder; no phone, nothing of the person's.
-// Run: APP=<TwinDesk checkout> <electron> plugins/key-mapping/test/editor-window.js [windows|linux|mac]   (SHOTS=<dir>: pictures)
+// Run: APP=<Liguni Link checkout> <electron> plugins/key-mapping/test/editor-window.js [windows|linux|mac]   (SHOTS=<dir>: pictures)
 'use strict';
 if (!process.versions.electron) { console.log('editor-window: run with Electron'); return; }
 const { app, BrowserWindow } = require('electron');

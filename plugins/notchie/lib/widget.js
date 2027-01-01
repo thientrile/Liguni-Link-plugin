@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // What the Widget says and how it looks, as the person wants it, and some more of Notchie's settings. Kept in a file of its own (widget.json).
 'use strict';
 
@@ -22,7 +22,7 @@ const OPTIONS = [
   { key: 'veil', type: 'number', label: 'Độ nhuộm màu', hint: 'Giảm để nhìn rõ hơn nội dung phía sau.', default: 45, min: 0, max: 100 },
   { key: 'glassTint', type: 'color', label: 'Màu kính', default: '#24283a', options: o(['#24283a', 'Xóa'], ['#0091ff', 'Xanh dương'], ['#6d7cff', 'Chàm'], ['#db34f2', 'Tím'], ['#ff375f', 'Hồng'], ['#ff4245', 'Đỏ'], ['#ff9230', 'Cam'], ['#ffd600', 'Vàng'], ['#30d158', 'Xanh lá'], ['#00dac3', 'Xanh bạc hà'], ['#3cd3fe', 'Xanh lơ']) },
   { key: 'wTurn', type: 'number', label: 'Thời lượng mỗi mục', default: 15, min: 5, max: 60 },
-  { key: 'wTitle', type: 'text', label: 'Dòng thứ nhất', default: 'TwinDesk', max: 60 },
+  { key: 'wTitle', type: 'text', label: 'Dòng thứ nhất', default: 'Liguni Link', max: 60 },
   { key: 'wText', type: 'text', label: 'Dòng thứ hai', default: '', max: 80 },
   { key: 'wLines', type: 'choice', label: 'Văn bản', default: 'two', options: o(['two', 'Hai dòng'], ['one', 'Một dòng'], ['icon', 'Chỉ biểu tượng']) },
   { key: 'wIcon', type: 'choice', label: 'Biểu tượng', hint: 'Tự động chọn ảnh bìa hoặc biểu tượng của nội dung hiển thị.', default: 'auto', options: o(['auto', 'Tự động'], ['notchie', 'Notchie'], ['symbol', 'Ký hiệu'], ['none', 'Không có']) },
@@ -33,7 +33,7 @@ const OPTIONS = [
   { key: 'wKeys', type: 'choice', label: 'Nút phát nội dung', hint: 'Nút bài trước, phát hoặc tạm dừng và bài tiếp theo ở cạnh tên bài.', default: 'auto', options: o(['auto', 'Theo hệ thống'], ['on', 'Hiện'], ['off', 'Ẩn']) },
   { key: 'wTap', type: 'choice', label: 'Trang mở khi nhấp', hint: 'Tự động mở trang tương ứng với nội dung đang hiển thị.', default: 'auto', options: o(['auto', 'Tự động'], ['card', 'Thẻ nhỏ'], ['menu', 'Menu'], ['music', 'Nhạc'], ['devices', 'Thiết bị'], ['today', 'Hôm nay'], ['notifs', 'Thông báo'], ['shelf', 'Khay tệp']) },
   { key: 'glass', type: 'number', label: 'Kính lỏng', hint: 'Từ trong suốt tới nhuộm màu', default: 40, min: 0, max: 100 },
-  // Not of the Widget: more than the 80 TwinDesk keeps for a plugin
+  // Not of the Widget: more than the 80 Liguni Link keeps for a plugin
   { key: 'level', type: 'number', label: 'Mức hiệu ứng kính', hint: 'Phạm vi màu đen trước khi chuyển sang kính trong', default: 50, min: 0, max: 100 },
   { key: 'shut', type: 'choice', label: 'Khi thu gọn', hint: 'Áp dụng với kính lỏng và kính động', default: 'black', options: o(['black', 'Đen'], ['glass', 'Kính'], ['colour', 'Màu']) },
   { key: 'shutColour', type: 'color', label: 'Màu khi thu gọn', default: '#1c1c1e', options: o(['#1c1c1e', 'Xám không gian'], ['#000000', 'Đen'], ['#ffffff', 'Trắng'], ['#2b1738', 'Tím mận'], ['#0b2a3f', 'Xanh đại dương']) },

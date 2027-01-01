@@ -1,6 +1,6 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // The command's own file from cmd and PowerShell, with awkward words, and the completions. Prints how long status takes
-// and its memory. node test/shells.js   (with TWINDESK_TEST_EXE an Electron: as in TwinDesk)
+// and its memory. node test/shells.js   (with TWINDESK_TEST_EXE an Electron: as in Liguni Link)
 'use strict';
 
 const assert = require('assert');
@@ -31,7 +31,7 @@ async function measure(p, what) {
   const p = T.profile("it's 100% a & b"); // the folder's own name is awkward too
   T.left(p);
   p.put('settings.json', {}); p.put('device.json', { id: 'me' }); p.put('multi.json', { on: true, layout: { rev: 1, by: 'me', cells: { me: { x: 0, y: 0 } } } });
-  await measure(p, 'TwinDesk not running');
+  await measure(p, 'Liguni Link not running');
   if (process.platform === 'win32') {
     const shim = T.added(p).shim, names = () => Object.keys(JSON.parse(fs.readFileSync(path.join(p.dir, 'layouts.json'), 'utf8')));
     const env = { ...process.env, PATH: `${path.dirname(shim)};${process.env.PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' };
@@ -49,7 +49,7 @@ async function measure(p, what) {
   T.added(q);
   T.app(q, { system: 'win', state: {} });
   await T.listening(q);
-  await measure(q, 'TwinDesk running');
+  await measure(q, 'Liguni Link running');
   console.log('shells: ok');
   process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

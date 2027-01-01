@@ -2,15 +2,15 @@
 
 **Chú mèo pixel đuổi theo con trỏ của bạn qua nhiều màn hình.**
 
-![Trang Neko trong TwinDesk với các mẫu mèo](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/page.png)
+![Trang Neko trong Liguni Link với các mẫu mèo](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/neko/page.png)
 
 Mèo chạy theo con trỏ, ngồi lại khi con trỏ dừng, tự liếm lông rồi ngủ. Khi bạn chuyển sang máy tính khác, mèo chạy tới cạnh màn hình, cào nhẹ rồi xuất hiện bên kia. Bạn có thể chọn mẫu Neko, Tabby, Dog, mèo mặc định hoặc ảnh khung hình của riêng bạn.
 
 ## Cài đặt
 
-Trong TwinDesk 3.4 trở lên, mở Plugin › Duyệt, chọn Cài đặt rồi khởi động lại TwinDesk. Cài plugin trên từng máy tính bạn muốn mèo ghé qua.
+Trong Liguni Link 3.4 trở lên, mở Plugin › Duyệt, chọn Cài đặt rồi khởi động lại Liguni Link. Cài plugin trên từng máy tính bạn muốn mèo ghé qua.
 
-![Mèo chạy theo con trỏ từ máy này sang máy kia](https://raw.githubusercontent.com/InukaAsith/twindesk-plugins/main/media/neko/screens.png)
+![Mèo chạy theo con trỏ từ máy này sang máy kia](https://raw.githubusercontent.com/thientrile/Liguni-Link-plugin/main/media/neko/screens.png)
 
 ## Sử dụng
 

@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // What the palette keeps, in one small file of its own folder: the shortcut, what was used and when, what is pinned and
 // the saved layouts. Nobody's name, number or app is written there: those entries are kept as a salted hash.
 'use strict';

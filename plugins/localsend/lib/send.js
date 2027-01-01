@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // Sending: what was picked, and one transfer of it to one device. Files are read as they go out, never whole.
 //   await collect(paths) → {files: [{abs, name, size}], skipped}
 //   new Transfer({to, routes, me(), what: {files, text}, pin, changed(), log}).run()

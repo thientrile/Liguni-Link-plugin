@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE. By icariantk.
+// Liguni Link plugins. GPL-3.0, see LICENSE. By icariantk.
 // The built-in cat: original 16 x 16 pixel art in the classic Neko style, drawn 2x into 32 x 32 tiles and
 // laid out like oneko.gif (8 columns x 4 rows), so a person's own oneko-style sheet can replace it.
 'use strict';

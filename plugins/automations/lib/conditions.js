@@ -1,4 +1,4 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
+// Liguni Link plugins. GPL-3.0, see LICENSE.
 // "Only if" and "If": each condition read at the moment it is asked, and nothing watched for it.
 //   check(list, match, env, run) → {ok, why}     why: what stopped it, in words
 // Something this computer can't tell is never taken for yes.

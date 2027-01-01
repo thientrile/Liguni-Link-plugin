@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // The openings that are made of something: a whirlpool, a storm seen from above, a mass of water, ice that breaks through, clouds that
 // part. The first two are one small shader in a canvas of its own; without a graphics card, clouds or a plain pool in their place.
 'use strict';

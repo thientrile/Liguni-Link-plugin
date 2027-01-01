@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// The command without TwinDesk running: made-up profiles of Windows, Mac and Linux, one-to-one and Multi-device, read back
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// The command without Liguni Link running: made-up profiles of Windows, Mac and Linux, one-to-one and Multi-device, read back
 // with each app's own code. Many at once, damaged files, an app that starts meanwhile. node test/offline.js
 'use strict';
 
@@ -26,7 +26,7 @@ const cli = async (p, args, o) => { const r = await T.run(p, args, o); assert.ok
 const ok = async (p, ...a) => { const r = await cli(p, a); assert.strictEqual(r.code, 0, `${a.join(' ')}: ${r.err}`); return r.out; };
 const js = async (p, ...a) => JSON.parse(await ok(p, ...a, '--json'));
 
-// What Chromium leaves while TwinDesk runs on that profile.
+// What Chromium leaves while Liguni Link runs on that profile.
 function pretend(p) {
   if (process.platform !== 'win32') { fs.symlinkSync(`host-${process.pid}`, path.join(p.user, 'SingletonLock')); return Promise.resolve(() => fs.rmSync(path.join(p.user, 'SingletonLock'))); }
   // Held open and shared for reading only, as Chromium does; Node can't, so PowerShell does.
@@ -69,7 +69,7 @@ function pretend(p) {
     assert.strictEqual(p.get('settings.json').pairSync.aa.clipboard.out, false);
     assert.match((await cli(p, ['settings', 'set', 'clipboard.receive', 'on'])).err, /Only you/);
 
-    // Back to a new TwinDesk's values.
+    // Back to a new Liguni Link's values.
     await ok(p, 'settings', 'reset', 'kvm.speed');
     assert.strictEqual(p.get('settings.json').kvm.speed, 1);
     await ok(p, 'mouse', 'speed', '2');
@@ -81,7 +81,7 @@ function pretend(p) {
     for (const x of [['kvm', 'home'], ['mouse', 'lock', 'on'], ['clipboard', 'get'], ['connect', 'Work'], ['send', __filename], ['watch'], ['actions', 'list'], ['plugins', 'list'], ['share', 'list']]) {
       const n = await cli(p, x);
       assert.deepStrictEqual([n.code, n.out], [3, ''], x.join(' '));
-      assert.match(n.err, /Cần TwinDesk đang chạy.*--hidden/);
+      assert.match(n.err, /Cần Liguni Link đang chạy.*--hidden/);
     }
     assert.ok((await js(p, 'monitors')).length === 1);
 
@@ -146,7 +146,7 @@ function pretend(p) {
     fs.rmSync(path.join(p.dir, 'files.lock'));
   }
 
-  // ---- TwinDesk runs, but the plugin doesn't answer; or it starts just then ----
+  // ---- Liguni Link runs, but the plugin doesn't answer; or it starts just then ----
   {
     const p = make('win', false), before = p.get('settings.json');
     const gone = await pretend(p);
@@ -169,18 +169,18 @@ function pretend(p) {
     await assert.rejects(f.batch(async () => { await f.call('set', 'kvm.speed', 2.5); throw new Error('x'); }), /x/);
     assert.notStrictEqual(p.get('settings.json').kvm.speed, 2.5);
   }
-  { // switched off in TwinDesk: the command is too
+  { // switched off in Liguni Link: the command is too
     const p = make('win', false);
     p.put('plugins.json', { installed: { 'twindesk-cli': { on: false } } });
     assert.match((await cli(p, ['status'])).err, /đang tắt/);
   }
-  { // share start and start: what TwinDesk is started with (a small program stands in for it)
+  { // share start and start: what Liguni Link is started with (a small program stands in for it)
     const p = make('win', false), out = path.join(p.user, 'started.json'), fake = path.join(p.user, 'fake.js');
     fs.writeFileSync(fake, `require('fs').writeFileSync(${JSON.stringify(out)}, JSON.stringify({ a: process.argv.slice(2), node: process.env.ELECTRON_RUN_AS_NODE || '' }))`);
     T.left(p, { start: process.execPath, args: [fake] });
     await ok(p, 'start', '--hidden');
     await T.wait(() => fs.existsSync(out) && fs.statSync(out).size, 'started');
-    assert.deepStrictEqual(p.get('started.json'), { a: ['--hidden'], node: '' }, 'as TwinDesk, not as Node');
+    assert.deepStrictEqual(p.get('started.json'), { a: ['--hidden'], node: '' }, 'as Liguni Link, not as Node');
     T.left(p, { start: path.join(p.user, 'nothing') });
     assert.strictEqual((await cli(p, ['start'])).code, 3);
   }

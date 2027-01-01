@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // A shortcut that works in every app opens a small window over them: type to find, Enter to run (lib/sources.js says
 // what it finds, ui/search.js how, lib/steps.js how one is run). With the palette closed there is the shortcut and
 // nothing else: no timer, no listener, no message. Its window is made the first time, hidden after, and let go once it

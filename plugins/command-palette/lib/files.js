@@ -1,4 +1,4 @@
-// TwinDesk plugins, Command palette. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Command palette. GPL-3.0, see LICENSE.
 // Finds files and folders of this person by name. Only names are read, never what is in a file, and only once something
 // is searched: the home folder is gone through then, what is near its top first, a little at a time. The names are kept
 // while the palette is open and dropped when it closes; nothing is written down, and nothing watches the disk.

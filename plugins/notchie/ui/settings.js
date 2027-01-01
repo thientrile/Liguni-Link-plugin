@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Draws lib/pages.js: the tabs on the left, the open one's cards on the right. Drawn again when a setting changes, but never
 // under a control that is in use.
 'use strict';
@@ -185,7 +185,7 @@ DRAW.editor = (r) => {
   box.setAttribute('role', 'group');
   return box;
 };
-// A shortcut, as TwinDesk's own recorder writes it.
+// A shortcut, as Liguni Link's own recorder writes it.
 const KEY = { ' ': 'Space', ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', Enter: 'Return' };
 addEventListener('keydown', (e) => {
   if (!recording) return;
@@ -235,7 +235,7 @@ $('tabs').addEventListener('keydown', (e) => {
   e.preventDefault(); open = to.id; failed = {}; draw();
 });
 let asked = 0;
-// TwinDesk's own colours, and its background under this page.
+// Liguni Link's own colours, and its background under this page.
 async function theme() {
   let d = null;
   try { d = await TwinDesk.call('theme'); } catch (_) { /* its own, then */ }
@@ -243,7 +243,7 @@ async function theme() {
   const r = document.documentElement, v = d.vars, to = { '--fg': v['--text'], '--soft': v['--muted'], '--line': v['--row-line'] || v['--line'], '--card': d.card.background, '--card-line': d.card.border, '--r': d.card.radius, '--shadow': d.card.shadow, '--btn': d.btn.background, '--btn-line': d.btn.border, '--btn-r': d.btn.radius, '--btn-text': d.btn.color, '--btn-shadow': d.btn.shadow, '--bad': v['--bad'], '--chosen': v['--accent-text'] || v['--accent'], '--key': v['--control'], '--edge': v['--control-line'] || v['--line'], '--rim': v['--line'], '--track': v['--track-off'], '--accent': v['--accent'], '--base': v['--base'], '--font': d.font };
   for (const [k, x] of Object.entries(to)) if (x) r.style.setProperty(k, x);
   r.classList.add('dressed');
-  // The small pictures of a screen: its wallpaper is of TwinDesk's accent too.
+  // The small pictures of a screen: its wallpaper is of Liguni Link's accent too.
   const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), mix = (other, part) => { x.fillStyle = '#000'; x.fillStyle = `color-mix(in srgb, ${v['--accent']} ${part}%, ${other})`; x.fillRect(0, 0, 1, 1); return `#${[...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map((n) => n.toString(16).padStart(2, '0')).join('')}`; };
   const now = [mix('#ffffff', 55), mix('#5a5f78', 60)];
   if (now.join() !== walls.join()) { walls = now; pictures.clear(); drawn = ''; draw(); }

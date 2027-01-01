@@ -1,5 +1,5 @@
-// TwinDesk plugins. GPL-3.0, see LICENSE.
-// Key mapping: a keyboard, mouse or controller plays phone games in TwinDesk's windows of a phone. This part keeps the
+// Liguni Link plugins. GPL-3.0, see LICENSE.
+// Key mapping: a keyboard, mouse or controller plays phone games in Liguni Link's windows of a phone. This part keeps the
 // schemes (lib/store.js), knows which one each window plays, and puts ui/play.js (the playing) or ui/editor.js (the
 // editor) into it. A window whose app has no scheme gets the button and nothing else: its keys and mouse stay untouched.
 'use strict';
@@ -86,7 +86,7 @@ exports.activate = (ctx) => {
   function downloads() { const d = path.join(os.homedir(), 'Downloads'); try { if (fs.statSync(d).isDirectory()) return d; } catch (_) { /* none */ } return the().root; }
   const exported = (id) => `Saved as ${the().export(id, downloads())}`;
   async function brought(app) {
-    if (!ctx.pickFiles) throw new Error('Phiên bản TwinDesk này không thể chọn tệp ở đây');
+    if (!ctx.pickFiles) throw new Error('Phiên bản Liguni Link này không thể chọn tệp ở đây');
     const files = (await ctx.pickFiles()).slice(0, 50), ids = [], bad = [];
     for (const f of files) {
       try {
@@ -166,7 +166,7 @@ exports.activate = (ctx) => {
     rows.push(
       { setting: 'overlay' },
       { label: 'Độ đậm của phím', slider: { op: 'set', args: { key: 'opacity' }, value: s.opacity, min: 10, max: 100, step: 5 } },
-      { label: 'Chuyển giữa chơi và nhập văn bản', hint: 'TwinDesk không phát hiện được ô nhập trên điện thoại. Bấm phím này để nhập văn bản, rồi bấm lại để chơi', keys: { op: 'typeKey', value: s.typeKey, any: true } },
+      { label: 'Chuyển giữa chơi và nhập văn bản', hint: 'Liguni Link không phát hiện được ô nhập trên điện thoại. Bấm phím này để nhập văn bản, rồi bấm lại để chơi', keys: { op: 'typeKey', value: s.typeKey, any: true } },
       { label: 'Độ nhạy chuột', slider: { op: 'set', args: { key: 'sens' }, value: s.sens, min: 10, max: 400, step: 5 } },
       { setting: 'invertY' },
       { label: 'Độ nhạy cần điều khiển', slider: { op: 'set', args: { key: 'padSens' }, value: s.padSens, min: 10, max: 400, step: 5 } },

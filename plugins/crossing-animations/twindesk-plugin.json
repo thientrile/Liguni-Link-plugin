@@ -1,11 +1,11 @@
 {
   "id": "crossing-animations",
   "name": "Hiệu ứng chuyển máy",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Tám hiệu ứng khi con trỏ chuyển sang máy tính khác. Tùy chỉnh màu sắc, kích thước và tốc độ của từng hiệu ứng.",
   "author": "inukaasith",
   "license": "GPL-3.0",
-  "homepage": "https://github.com/InukaAsith/twindesk-plugins/tree/main/plugins/crossing-animations",
+  "homepage": "https://github.com/thientrile/Liguni-Link-plugin/tree/main/plugins/crossing-animations",
   "engines": { "api": 1, "twindesk": ">=3.4.0" },
   "platforms": ["mac", "win", "linux"],
   "main": "main.js",
@@ -13,7 +13,7 @@
   "contributes": { "cards": [{ "id": "style", "page": "cursor", "tab": "feel", "title": "Hiệu ứng chuyển máy" }] },
   "settings": [
     { "key": "style", "type": "choice", "label": "Hiệu ứng", "hint": "Chỉ áp dụng cho máy tính này", "default": "aurora", "options": [
-      { "value": "none", "label": "Mặc định của TwinDesk" }, { "value": "tide", "label": "Thủy triều" }, { "value": "aurora", "label": "Cực quang" }, { "value": "petals", "label": "Cánh hoa" }, { "value": "stars", "label": "Chòm sao" },
+      { "value": "none", "label": "Mặc định của Liguni Link" }, { "value": "tide", "label": "Thủy triều" }, { "value": "aurora", "label": "Cực quang" }, { "value": "petals", "label": "Cánh hoa" }, { "value": "stars", "label": "Chòm sao" },
       { "value": "confetti", "label": "Hoa giấy" }, { "value": "bars", "label": "Cột âm thanh" }, { "value": "frost", "label": "Sương giá" }, { "value": "fireflies", "label": "Đom đóm" }] },
     { "key": "colour", "type": "color", "label": "Màu sắc", "default": "multi", "options": [
       { "value": "multi", "label": "Nhiều màu", "colors": ["#ff5d8f", "#ffc53d", "#3ddc97", "#2f8cff", "#9b5cff"] }, { "value": "system", "label": "Theo hệ thống" }, { "value": "blue", "label": "Xanh dương", "color": "#2f8cff" }, { "value": "violet", "label": "Tím", "color": "#9b5cff" }, { "value": "pink", "label": "Hồng", "color": "#ff4f9a" }, { "value": "ember", "label": "Cam than hồng", "color": "#ff7a1a" }, { "value": "lime", "label": "Xanh chanh", "color": "#58d64b" }, { "value": "ice", "label": "Xanh băng", "color": "#35d6e8" }] },

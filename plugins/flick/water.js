@@ -1,4 +1,4 @@
-// TwinDesk plugins, Flick. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Flick. GPL-3.0, see LICENSE.
 // The water of the bubble scene: one drop, joined to the edge while it's near it. A small shader in its own canvas, only
 // as big as the drop; without a graphics card, a plain bubble.
 'use strict';

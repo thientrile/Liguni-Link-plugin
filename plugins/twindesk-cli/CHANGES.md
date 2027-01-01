@@ -1,1 +1,1 @@
-- Việt hóa giao diện, thông báo và hướng dẫn sử dụng.
+- Đổi tên hiển thị và liên kết từ TwinDesk sang Liguni Link.

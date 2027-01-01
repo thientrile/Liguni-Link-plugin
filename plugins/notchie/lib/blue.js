@@ -1,4 +1,4 @@
-// TwinDesk plugins, Notchie. GPL-3.0, see LICENSE.
+// Liguni Link plugins, Notchie. GPL-3.0, see LICENSE.
 // Bluetooth devices that connect to this computer or leave it. Nothing is asked again and again: the system says that some device
 // came or went (Windows tells every window, Linux' BlueZ its bus, on a Mac the page hears of another sound device), and then the
 // list is read and compared.
