@@ -46,7 +46,7 @@ async function locked(dir, fn) {
         try { fs.renameSync(f, mine); fs.rmSync(mine, { force: true }); } catch (_) { /* the other one did */ }
         continue;
       }
-      if (Date.now() > until) fail(4, 'Another twindesk command is changing the settings. Try again', 'Một lệnh twindesk khác đang sửa cài đặt. Hãy thử lại');
+      if (Date.now() > until) fail(4, 'Another liguni command is changing the settings. Try again', 'Một lệnh liguni khác đang sửa cài đặt. Hãy thử lại');
       await pause(15 + Math.random() * 25);
     }
   }
@@ -252,7 +252,7 @@ class Files {
       case 'set': return this.batch(() => this.control.set(...a));
       case 'layout.set': return this.batch(() => this.control.layout.set(...a));
       case 'layout.move': return this.batch(() => this.control.layout.move(...a));
-      default: return fail(3, 'This needs Liguni Link running. Start it with: twindesk start --hidden', 'Cần Liguni Link đang chạy. Dùng twindesk start --hidden để khởi động');
+      default: return fail(3, 'This needs Liguni Link running. Start it with: liguni start --hidden', 'Cần Liguni Link đang chạy. Dùng liguni start --hidden để khởi động');
     }
   }
   close() {}

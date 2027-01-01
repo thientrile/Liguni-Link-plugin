@@ -25,7 +25,7 @@ function profile(name = 'p') {
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
   const put = (n, v) => fs.writeFileSync(path.join(user, n), typeof v === 'string' ? v : JSON.stringify(v, null, 2));
   const get = (n) => JSON.parse(fs.readFileSync(path.join(user, n), 'utf8'));
-  put('plugins.json', { installed: { 'twindesk-cli': { version: '1.0.0', name: 'Liguni Link CLI', source: 'store', on: true } } });
+  put('plugins.json', { installed: { 'twindesk-cli': { version: '1.0.0', name: 'Liguni CLI', source: 'store', on: true } } });
   return { user, dir, put, get, plugin: path.join(user, 'plugins', 'twindesk-cli') };
 }
 

@@ -37,7 +37,7 @@ const COMMANDS = {
   phone: { about: 'Đổ chuông hoặc khóa điện thoại', use: ['ring', 'stop', 'lock'], words: [['ring', 'stop', 'lock']], options: DEVICE, app: true },
   share: {
     about: 'Chia sẻ màn hình của máy này lên thiết bị khác', use: ['list', 'start', 'stop'], words: [['list', 'start', 'stop']], app: true,
-    options: { ...DEVICE, mode: { value: 'mirror|extend', words: ['mirror', 'extend'], help: 'Phản chiếu hoặc mở rộng màn hình (mặc định mirror)' }, monitor: { value: 'id', help: 'Màn hình cần phản chiếu (xem twindesk monitors)' }, wait: { value: 'seconds', help: 'Số giây chờ thiết bị (mặc định 30)' } },
+    options: { ...DEVICE, mode: { value: 'mirror|extend', words: ['mirror', 'extend'], help: 'Phản chiếu hoặc mở rộng màn hình (mặc định mirror)' }, monitor: { value: 'id', help: 'Màn hình cần phản chiếu (xem liguni monitors)' }, wait: { value: 'seconds', help: 'Số giây chờ thiết bị (mặc định 30)' } },
     more: ['start khởi chạy Liguni Link trong nền nếu ứng dụng chưa chạy.'],
   },
   settings: {
@@ -80,7 +80,7 @@ function parse(argv) {
       take(found, w.split('=')[0], all[found], inline);
       continue;
     }
-    if (!name) { name = w.toLowerCase(); if (!Object.hasOwn(COMMANDS, name)) throw new Usage(`No command "${w}". See twindesk help`, `Không có lệnh "${w}". Xem twindesk help`); } else words.push(w);
+    if (!name) { name = w.toLowerCase(); if (!Object.hasOwn(COMMANDS, name)) throw new Usage(`No command "${w}". See liguni help`, `Không có lệnh "${w}". Xem liguni help`); } else words.push(w);
   }
   return { name: name || 'help', args: words, opts };
 }
@@ -88,16 +88,16 @@ function parse(argv) {
 function help(name) {
   if (!name) {
     const names = Object.keys(COMMANDS), wide = Math.max(...names.map((n) => n.length));
-    return ['Cách dùng: twindesk <command> [words] [--json]', '', ...names.map((n) => `  ${n.padEnd(wide)}  ${COMMANDS[n].about}`), '',
-      'Dùng twindesk help <command> để xem thêm. Có thể sửa bố cục và cài đặt khi Liguni Link đã đóng. Thay đổi có hiệu lực khi ứng dụng khởi động.',
+    return ['Cách dùng: liguni <command> [words] [--json]', '', ...names.map((n) => `  ${n.padEnd(wide)}  ${COMMANDS[n].about}`), '',
+      'Dùng liguni help <command> để xem thêm. Có thể sửa bố cục và cài đặt khi Liguni Link đã đóng. Thay đổi có hiệu lực khi ứng dụng khởi động.',
       'Mã thoát: 0 thành công, 1 bị từ chối hoặc thất bại, 2 lệnh sai cú pháp, 3 cần Liguni Link đang chạy, 4 tệp cài đặt bị hỏng hoặc đang bận.'].join('\n');
   }
   const c = Object.hasOwn(COMMANDS, name) ? COMMANDS[name] : null;
-  if (!c) throw new Usage(`No command "${name}". See twindesk help`, `Không có lệnh "${name}". Xem twindesk help`);
+  if (!c) throw new Usage(`No command "${name}". See liguni help`, `Không có lệnh "${name}". Xem liguni help`);
   const o = optionsOf(name);
   const left = (k) => `${o[k].short ? `-${o[k].short}, ` : ''}--${k}${o[k].value ? ` <${o[k].value}>` : ''}`;
   const wide = Math.max(...Object.keys(o).map((k) => left(k).length));
-  return [c.about, '', ...c.use.map((u, i) => `${i ? '      ' : 'Cách dùng:'} twindesk ${name}${u ? ` ${u}` : ''}`), '', ...Object.keys(o).map((k) => `  ${left(k).padEnd(wide)}  ${o[k].help}`),
+  return [c.about, '', ...c.use.map((u, i) => `${i ? '      ' : 'Cách dùng:'} liguni ${name}${u ? ` ${u}` : ''}`), '', ...Object.keys(o).map((k) => `  ${left(k).padEnd(wide)}  ${o[k].help}`),
     ...(c.more ? ['', ...c.more] : []), ...(c.app === true ? ['', 'Cần Liguni Link đang chạy.'] : [])].join('\n');
 }
 

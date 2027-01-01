@@ -1,1 +1,2 @@
-- Đổi tên hiển thị và liên kết từ TwinDesk sang Liguni Link.
+- Đổi tên plugin thành Liguni CLI, tên ứng dụng và liên kết sang Liguni Link.
+- Lệnh mới là `liguni`. Nếu bạn đã thêm lệnh `twindesk`, lệnh cũ vẫn chạy và `liguni` được thêm bên cạnh khi plugin khởi động. Nếu dùng tự hoàn thành, hãy nạp lại bằng `liguni completion`.

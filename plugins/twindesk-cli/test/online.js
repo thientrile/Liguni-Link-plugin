@@ -43,7 +43,7 @@ const talk = (address, say) => new Promise((resolve) => {
   T.added(p);
   const pc = { id: 'pc2', name: 'Work PC', os: 'win' };
   const a = T.app(p, { system: 'win', up: [pc], state: { paired: { macId: 'pc2', macName: 'Work PC', os: 'win', token: 'SECRETTOKEN' }, guests: [{ id: 'ph', name: 'Pi\u001b[31mxel', os: 'android' }], pcScreen: { mode: 'off' } },
-    plugins: () => ({ list: () => [{ id: 'twindesk-cli', name: 'Liguni Link CLI', version: '1.0.0', on: true, running: true }], set: (id, on) => { if (!on) setImmediate(() => a.host.stop(id)); return { ok: true }; } }),
+    plugins: () => ({ list: () => [{ id: 'twindesk-cli', name: 'Liguni CLI', version: '1.0.0', on: true, running: true }], set: (id, on) => { if (!on) setImmediate(() => a.host.stop(id)); return { ok: true }; } }),
     actions: ({ state, up, calls }) => ({ connectPhone: (id) => { calls.push(['connectPhone', id]); up.push({ id, name: 'Pixel', os: 'android' }); a.link.current = { deviceId: id, name: 'Pixel', os: 'android' }; }, setLayout: (s) => { calls.push(['setLayout', s]); a.settings.kvm.pcSide = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[s]; }, setPcScreenMode: (m) => { state.pcScreen.mode = m; } }) });
   await T.listening(p);
   const cli = (...x) => T.run(p, x);
@@ -168,6 +168,7 @@ const talk = (address, say) => new Promise((resolve) => {
   }
 
   // ---- it stops itself, and answers first ----
+  for (const name of ['Liguni CLI', 'TwinDesk CLI']) assert.match(await ok('plugins', 'on', name), /^Liguni CLI đã bật/, 'by its old name too');
   assert.match(await ok('plugins', 'off', 'twindesk-cli'), /đã tắt/);
   await T.wait(() => !fs.existsSync(path.join(p.dir, 'link.json')), 'the link gone');
   assert.strictEqual(await talk(address, () => {}), '', 'nobody listens');

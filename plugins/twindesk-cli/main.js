@@ -1,5 +1,5 @@
 // Liguni Link plugins. GPL-3.0, see LICENSE.
-// Liguni Link CLI: the twindesk command. This part runs in Liguni Link: it adds the command to PATH when asked (install.js) and,
+// Liguni CLI: the liguni command. This part runs in Liguni Link: it adds the command to PATH when asked (install.js) and,
 // once that was done, answers it over a private pipe (server.js). The command itself is cli/twindesk.js.
 'use strict';
 
@@ -52,14 +52,14 @@ exports.activate = (ctx) => {
   ctx.ui.page('cli', () => {
     const on = install.on, win = system === 'win';
     const where = win ? 'PATH của bạn' : '~/.local/bin';
-    if (win && !ctx.can('exec')) return [{ title: 'Lệnh', rows: [{ label: 'Lệnh twindesk', hint: 'Hãy cấp quyền chạy chương trình cho plugin để PowerShell có thể cập nhật PATH.' }] }];
+    if (win && !ctx.can('exec')) return [{ title: 'Lệnh', rows: [{ label: 'Lệnh liguni', hint: 'Hãy cấp quyền chạy chương trình cho plugin để PowerShell có thể cập nhật PATH.' }] }];
     return [{
       title: 'Lệnh',
       note: trouble ? { kind: 'bad', text: trouble } : null,
       rows: [
-        { label: 'Lệnh twindesk', hint: on ? 'Mở cửa sổ dòng lệnh mới rồi nhập twindesk help' : `Thêm lệnh vào ${where} cho riêng tài khoản này`, ...(on ? { value: 'Đã thêm', kind: 'good' } : {}),
-          buttons: [on ? { label: 'Gỡ', op: 'remove', confirm: `Gỡ lệnh twindesk khỏi ${where}?` }
-            : { label: win ? 'Thêm vào PATH' : 'Thêm', op: 'add', primary: true, confirm: win ? `Thêm lệnh twindesk vào PATH của bạn? Thay đổi chỉ áp dụng cho tài khoản này. Bạn có thể bấm Gỡ để xóa lệnh.` : 'Thêm lệnh twindesk vào ~/.local/bin? Bạn có thể bấm Gỡ để xóa lệnh.' }] },
+        { label: 'Lệnh liguni', hint: on ? 'Mở cửa sổ dòng lệnh mới rồi nhập liguni help' : `Thêm lệnh vào ${where} cho riêng tài khoản này`, ...(on ? { value: 'Đã thêm', kind: 'good' } : {}),
+          buttons: [on ? { label: 'Gỡ', op: 'remove', confirm: `Gỡ lệnh liguni khỏi ${where}?` }
+            : { label: win ? 'Thêm vào PATH' : 'Thêm', op: 'add', primary: true, confirm: win ? `Thêm lệnh liguni vào PATH của bạn? Thay đổi chỉ áp dụng cho tài khoản này. Bạn có thể bấm Gỡ để xóa lệnh.` : 'Thêm lệnh liguni vào ~/.local/bin? Bạn có thể bấm Gỡ để xóa lệnh.' }] },
         ...(on && !win ? [{ label: 'Nếu cửa sổ dòng lệnh không tìm thấy lệnh', hint: 'Thêm dòng này vào tệp cấu hình shell: export PATH="$HOME/.local/bin:$PATH"' }] : []),
         ...(on ? [{ label: 'Trước khi gỡ cài đặt plugin', hint: 'Hãy bấm Gỡ trước' }] : []),
       ],

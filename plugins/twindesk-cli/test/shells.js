@@ -37,11 +37,11 @@ async function measure(p, what) {
     const env = { ...process.env, PATH: `${path.dirname(shim)};${process.env.PATH}`, PATHEXT: '.COM;.EXE;.BAT;.CMD' };
     delete env.Path;
     const bat = path.join(p.user, 't.cmd'); // cmd reads the line itself, as typed
-    fs.writeFileSync(bat, '@echo off\r\ncall twindesk layout save "a b & c | d"\r\ncall twindesk layout save "bang! (x)"\r\ncall twindesk nope\r\nexit /b %ERRORLEVEL%\r\n');
+    fs.writeFileSync(bat, '@echo off\r\ncall liguni layout save "a b & c | d"\r\ncall liguni layout save "bang! (x)"\r\ncall liguni nope\r\nexit /b %ERRORLEVEL%\r\n');
     const r = spawnSync('cmd.exe', ['/d', '/c', '.\\t.cmd'], { cwd: p.user, env, encoding: 'utf8' });
     assert.strictEqual(r.status, 2, r.stderr);
     assert.deepStrictEqual(names(), ['a b & c | d', 'bang! (x)']);
-    const ps = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "twindesk layout save 'p s $x; y'; twindesk completion powershell | Out-String | Invoke-Expression; (TabExpansion2 'twindesk layo' 13).CompletionMatches.CompletionText; twindesk nope 2>$null; exit $LASTEXITCODE"], { env, encoding: 'utf8' });
+    const ps = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', "liguni layout save 'p s $x; y'; liguni completion powershell | Out-String | Invoke-Expression; (TabExpansion2 'liguni layo' 11).CompletionMatches.CompletionText; liguni nope 2>$null; exit $LASTEXITCODE"], { env, encoding: 'utf8' });
     assert.strictEqual(ps.status, 2, ps.stderr);
     assert.ok(names().includes('p s $x; y') && /^layout\r?$/m.test(ps.stdout), ps.stdout + ps.stderr);
   }

@@ -1,5 +1,5 @@
 // Liguni Link plugins. GPL-3.0, see LICENSE.
-// twindesk doctor: what the command needs, checked one by one. Reads only.
+// liguni doctor: what the command needs, checked one by one. Reads only.
 'use strict';
 
 const fs = require('fs');
@@ -16,10 +16,10 @@ async function doctor(t, { USER, DIR, open, appOf, isOn, json }) {
   const info = json(path.join(DIR, 'cli.json')) || {};
   const win = process.platform === 'win32';
   const bin = win ? path.join(DIR, 'bin') : path.join(require('os').homedir(), '.local', 'bin');
-  const shim = path.join(bin, win ? 'twindesk.cmd' : 'twindesk');
+  const shim = path.join(bin, win ? 'liguni.cmd' : 'liguni');
   let made = false;
   try { made = fs.readFileSync(shim, 'utf8').includes(MARK); } catch (_) { /* not there */ }
-  say('The command is added', made, made ? shim : 'Liguni Link CLI in Liguni Link’s sidebar', 'Lệnh đã được thêm', made ? shim : 'Mở Liguni Link CLI trong thanh bên');
+  say('The command is added', made, made ? shim : 'Liguni CLI in Liguni Link’s sidebar', 'Lệnh đã được thêm', made ? shim : 'Mở Liguni CLI trong thanh bên');
   const plain = (s) => { const p = path.resolve(s.replace(/"/g, '')); return win ? p.toLowerCase() : p; };
   const found = (process.env.PATH || process.env.Path || '').split(path.delimiter).filter(Boolean).some((p) => plain(p) === plain(bin));
   say('This terminal finds it', found, found ? '' : win ? 'Open a new terminal' : 'Add to your shell’s profile: export PATH="$HOME/.local/bin:$PATH"', 'Cửa sổ dòng lệnh tìm thấy lệnh', found ? '' : win ? 'Mở cửa sổ dòng lệnh mới' : 'Thêm vào tệp cấu hình shell: export PATH="$HOME/.local/bin:$PATH"');

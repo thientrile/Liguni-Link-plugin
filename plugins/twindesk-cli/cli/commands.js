@@ -30,7 +30,7 @@ function pick(list, given) {
   const named = hit.length ? hit : list.filter((d) => d.name.toLowerCase() === q);
   const some = named.length ? named : list.filter((d) => q && d.name.toLowerCase().startsWith(q));
   if (some.length === 1) return some[0];
-  if (!some.length) refuse(`No device "${given}". See twindesk devices`, 1, `Không có thiết bị "${given}". Xem twindesk devices`);
+  if (!some.length) refuse(`No device "${given}". See liguni devices`, 1, `Không có thiết bị "${given}". Xem liguni devices`);
   return refuse(`"${given}" is more than one device: ${some.map((d) => `${d.name} (${d.id})`).join(', ')}. Use its id`, 1, `Có nhiều thiết bị khớp với "${given}". Dùng mã định danh của thiết bị: ${some.map((d) => `${d.name} (${d.id})`).join(', ')}`);
 }
 const device = async (t, given) => pick(await t.api.call('devices'), given);
@@ -44,8 +44,8 @@ const GROUPS = {
   audio: { send: 'audio.send', receive: 'audio.receive', 'mute-here': 'audio.muteLocal', volume: 'audio.volume', microphone: 'audio.micSend', 'screen-volume': 'monitor.volume', 'screen-mute': 'monitor.mute' },
 };
 const NOT_THERE = {
-  'mouse acceleration': 'Liguni Link has no setting for acceleration: the pointer moves with your system’s own. twindesk mouse speed changes how fast it is on the other computer.',
-  'mouse corners': 'Liguni Link has no setting for corners. twindesk mouse edge-resistance makes edges harder to cross.',
+  'mouse acceleration': 'Liguni Link has no setting for acceleration: the pointer moves with your system’s own. liguni mouse speed changes how fast it is on the other computer.',
+  'mouse corners': 'Liguni Link has no setting for corners. liguni mouse edge-resistance makes edges harder to cross.',
 };
 const allowed = (s) => (s.offOnly ? 'off only' : s.type === 'switch' ? 'on, off' : s.type === 'number' ? `${s.min} to ${s.max}` : s.type === 'select' ? s.options.map(onOff).join(', ') : '#rrggbb or none');
 
@@ -60,7 +60,7 @@ function valueOf(s, given) {
   if (s.type === 'select') { const o = s.options.find((x) => onOff(x).toLowerCase() === given.toLowerCase()); return o === undefined ? bad() : o; }
   return /^none$/i.test(given) ? '' : /^#[0-9a-f]{6}$/i.test(given) ? given.toLowerCase() : bad();
 }
-const find = (list, name) => list.find((s) => s.path.toLowerCase() === name.toLowerCase()) || refuse(`No setting "${name}" here. See twindesk settings list`, 1, `Không có cài đặt "${name}". Xem twindesk settings list`);
+const find = (list, name) => list.find((s) => s.path.toLowerCase() === name.toLowerCase()) || refuse(`No setting "${name}" here. See liguni settings list`, 1, `Không có cài đặt "${name}". Xem liguni settings list`);
 async function put(t, s, v) {
   const r = await t.api.call('set', s.path, v);
   if (!r.ok) refuse(`${s.path}: ${r.why}`);
@@ -217,7 +217,7 @@ async function place(t, words) {
   if (w.length || (!side && !cell && !at) || (side && (cell || at))) throw new Usage('layout set [device] <side> [of <device>], or layout set <device> --cell x,y');
 
   if (!t.info.multi) {
-    if (cell || at) refuse('One-to-one there is no grid or map: twindesk layout set left, right, top or bottom');
+    if (cell || at) refuse('One-to-one there is no grid or map: liguni layout set left, right, top or bottom');
     if (who && who !== 'this') await device(t, who);
     if (by !== 'this') { if (who !== 'this') refuse('One-to-one there are two computers: this one and the other'); await device(t, by); }
     if (who === 'this') side = { left: 'right', right: 'left', top: 'bottom', bottom: 'top' }[side];
@@ -229,7 +229,7 @@ async function place(t, words) {
   const list = l.cells.map((c) => ({ id: c.id, name: c.name }));
   const idOf = (n) => (n === 'this' ? t.info.id : pick(list, n).id);
   const others = list.filter((c) => c.id !== t.info.id);
-  const id = who ? idOf(who) : others.length === 1 ? others[0].id : refuse(others.length ? 'Which device? twindesk layout set <device> <side>' : 'There is no other device to place');
+  const id = who ? idOf(who) : others.length === 1 ? others[0].id : refuse(others.length ? 'Which device? liguni layout set <device> <side>' : 'There is no other device to place');
   if (cell) { moved(await t.api.call('layout.move', { id, cell: pair(cell, '--cell') })); return tell(t); }
   if (at) { moved(await t.api.call('layout.move', { id, ...pair(at, '--at'), snap: 0 })); return tell(t); }
   const to = idOf(by);
@@ -259,7 +259,7 @@ const nameOf = (rest) => { if (rest.length !== 1 || !rest[0].trim() || rest[0].l
 const keep = (t, change) => require('./offline.js').locked(t.dir, async () => { const all = saved(t); change(all); require('./offline.js').writeWhole(savedFile(t), JSON.stringify(Object.fromEntries(all), null, 2)); });
 
 async function restore(t, name) {
-  const s = saved(t).get(name) || refuse(`No layout "${name}". See twindesk layout list`, 1, `Không có bố cục "${name}". Xem twindesk layout list`);
+  const s = saved(t).get(name) || refuse(`No layout "${name}". See liguni layout list`, 1, `Không có bố cục "${name}". Xem liguni layout list`);
   if (s.multi !== t.info.multi) refuse(`"${name}" was saved ${s.multi ? 'in Multi-device' : 'one-to-one'}`);
   if (!s.multi) { moved(s.along === null ? await t.api.call('layout.set', { side: s.side }) : await t.api.call('layout.move', { side: s.side, along: s.along })); return tell(t); }
   let off = [];
@@ -309,7 +309,7 @@ async function layout(t) {
   if (what === 'list') {
     only(rest, 0);
     const all = [...saved(t)].map(([name, s]) => ({ name, multi: s.multi, devices: s.multi ? s.cells.length : 2, saved: s.saved }));
-    return t.out(all, () => (all.length ? table(all.map((s) => [s.name, s.multi ? 'Nhiều thiết bị' : 'Từng cặp', `${s.devices} thiết bị`, String(s.saved || '').slice(0, 10)])) : 'Chưa lưu bố cục nào. Dùng twindesk layout save <name>'));
+    return t.out(all, () => (all.length ? table(all.map((s) => [s.name, s.multi ? 'Nhiều thiết bị' : 'Từng cặp', `${s.devices} thiết bị`, String(s.saved || '').slice(0, 10)])) : 'Chưa lưu bố cục nào. Dùng liguni layout save <name>'));
   }
   if (what === 'save') {
     const name = nameOf(rest), w = await whole(t);
@@ -406,7 +406,7 @@ async function phone(t) {
   only(t.args, 1);
   const what = t.args[0], id = await phoneOf(t);
   if (what === 'lock') await t.api.call('phone.lock', id); else if (what === 'ring' || what === 'stop') await t.api.call('phone.ring', what === 'ring', id); else throw new Usage('phone ring, stop or lock');
-  t.out({ ok: true }, () => ({ lock: 'Đã yêu cầu khóa điện thoại', ring: 'Điện thoại đang đổ chuông. Dùng twindesk phone stop để dừng', stop: 'Đã yêu cầu điện thoại ngừng đổ chuông' }[what]));
+  t.out({ ok: true }, () => ({ lock: 'Đã yêu cầu khóa điện thoại', ring: 'Điện thoại đang đổ chuông. Dùng liguni phone stop để dừng', stop: 'Đã yêu cầu điện thoại ngừng đổ chuông' }[what]));
 }
 const done = (r) => (r && r.ok === false ? refuse(r.why || 'It didn’t work') : r);
 
@@ -430,7 +430,7 @@ async function actions(t) {
   const list = await t.api.call('actions.catalog');
   if (what === 'list') { only(rest, 1); const q = (rest[0] || '').toLowerCase(), some = list.filter((a) => `${a.id} ${a.label} ${a.group}`.toLowerCase().includes(q)); return t.out(some, () => table(some.map((a) => [a.id, a.label, a.fields.map((f) => `${f.key}=${f.type}`).join(' '), a.why || '']))); }
   if (what !== 'run' || !rest.length) throw new Usage('actions list, or actions run <action> [key=value]...');
-  const a = list.find((x) => x.id === rest[0]) || refuse(`No action "${rest[0]}". See twindesk actions list`, 1, `Không có thao tác "${rest[0]}". Xem twindesk actions list`);
+  const a = list.find((x) => x.id === rest[0]) || refuse(`No action "${rest[0]}". See liguni actions list`, 1, `Không có thao tác "${rest[0]}". Xem liguni actions list`);
   const args = {};
   for (const w of rest.slice(1)) {
     const at = w.indexOf('='), key = w.slice(0, at), f = a.fields.find((x) => x.key === key);
@@ -453,7 +453,7 @@ async function plugins(t) {
   const list = await t.api.call('plugins.list');
   if (what === 'list') { only(rest, 0); return t.out(list, () => (list.length ? table(list.map((p) => [p.id, p.name, p.version, p.running ? 'đang chạy' : p.on ? 'đã bật' : 'đã tắt'])) : 'Chưa có plugin')); }
   if (!['on', 'off'].includes(what) || rest.length !== 1) throw new Usage('plugins list, on <plugin> or off <plugin>');
-  const p = list.find((x) => x.id === rest[0] || x.name.toLowerCase() === rest[0].toLowerCase()) || refuse(`No plugin "${rest[0]}"`, 1, `Không có plugin "${rest[0]}"`);
+  const p = list.find((x) => x.id === rest[0] || x.name.toLowerCase() === rest[0].toLowerCase()) || (/^twindesk cli$/i.test(rest[0]) && list.find((x) => x.id === 'twindesk-cli')) || refuse(`No plugin "${rest[0]}"`, 1, `Không có plugin "${rest[0]}"`);
   const r = done(await t.api.call('plugins.set', p.id, what === 'on'));
   if (r.restart) t.note('Restart Liguni Link to see all of it', 'Hãy khởi động lại Liguni Link để áp dụng đầy đủ');
   return t.out({ id: p.id, on: what === 'on' }, () => `${p.name} ${what === 'on' ? 'đã bật' : 'đã tắt'}${p.id === 'twindesk-cli' && what === 'off' ? '. Bật lại trong Liguni Link' : ''}`);
@@ -494,7 +494,7 @@ const RUN = {
     return t.out({ locked: on }, () => (on ? 'Con trỏ được giữ trên máy này' : 'Con trỏ có thể chuyển máy trở lại'));
   },
   keyboard: (t) => group(t, 'keyboard'), audio: (t) => group(t, 'audio'),
-  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at Liguni Link’s window. twindesk pair list shows the paired ones', 1, 'Hãy ghép đôi thiết bị trong cửa sổ Liguni Link. Dùng twindesk pair list để xem thiết bị đã ghép đôi'); return pairs(t); },
+  pair: (t) => { if (t.args[0] === 'list') t.args.shift(); else if (t.args.length) refuse('Pairing needs a person at Liguni Link’s window. liguni pair list shows the paired ones', 1, 'Hãy ghép đôi thiết bị trong cửa sổ Liguni Link. Dùng liguni pair list để xem thiết bị đã ghép đôi'); return pairs(t); },
 };
 async function pairs(t) { only(t.args, 0); const list = (await t.api.call('devices')).filter((d) => d.paired); t.out(list, () => (list.length ? table(list.map((d) => [d.name || d.id, OS[d.os] || d.os, how(d), d.id])) : 'Chưa có thiết bị ghép đôi. Hãy ghép đôi trong Liguni Link')); }
 

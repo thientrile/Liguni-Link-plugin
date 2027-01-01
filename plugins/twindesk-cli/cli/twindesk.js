@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Liguni Link plugins. GPL-3.0, see LICENSE.
-// The twindesk command. It runs in Liguni Link's own program as plain Node (ELECTRON_RUN_AS_NODE: no window, no Chromium),
+// The liguni command. It runs in Liguni Link's own program as plain Node (ELECTRON_RUN_AS_NODE: no window, no Chromium),
 // started by the file install.js wrote. It asks the running Liguni Link (client.js), or without one works on its settings
 // files (offline.js).
 'use strict';
@@ -39,13 +39,13 @@ async function open(quick) {
   const c = await online(0);
   if (c) return c;
   const info = json(path.join(DIR, 'cli.json'));
-  if (!info) throw need('Press Add for the command on its page in Liguni Link’s sidebar first', 'Hãy mở Liguni Link CLI trong thanh bên Liguni Link và bấm Thêm trước');
-  if (!isOn()) throw need('Liguni Link CLI is switched off. Switch it on in Plugins & Modules', 'Liguni Link CLI đang tắt. Hãy bật trong Plugin & mô-đun');
+  if (!info) throw need('Press Add for the command on its page in Liguni Link’s sidebar first', 'Hãy mở Liguni CLI trong thanh bên Liguni Link và bấm Thêm trước');
+  if (!isOn()) throw need('Liguni CLI is switched off. Switch it on in Plugins & Modules', 'Liguni CLI đang tắt. Hãy bật trong Plugin & mô-đun');
   const { Files, running } = require('./offline.js');
   if (running(USER)) {
     const late = quick ? null : await online(8); // plugins start a few seconds after Liguni Link
     if (late) return late;
-    if (running(USER)) throw need('Liguni Link is running but doesn’t answer. Is Liguni Link CLI on in Plugins & Modules, and added on its page there?', 'Liguni Link đang chạy nhưng chưa phản hồi. Hãy kiểm tra plugin đã bật trong Plugin & mô-đun và lệnh đã được thêm trên trang Liguni Link CLI');
+    if (running(USER)) throw need('Liguni Link is running but doesn’t answer. Is Liguni CLI on in Plugins & Modules, and added on its page there?', 'Liguni Link đang chạy nhưng chưa phản hồi. Hãy kiểm tra plugin đã bật trong Plugin & mô-đun và lệnh đã được thêm trên trang Liguni CLI');
   }
   const app = appOf(info);
   if (!app) throw need('Liguni Link isn’t where it was. Start it once, then try again', 'Không tìm thấy Liguni Link ở vị trí cũ. Hãy khởi động Liguni Link một lần rồi thử lại');
@@ -106,17 +106,17 @@ async function main(argv) {
   }
   t.api = c;
   t.info = c ? await c.call('info') : { running: true };
-  if (c && c.mode === 'files' && A.COMMANDS[name].app === true && !(name === 'share' && args[0] === 'start')) throw need('This needs Liguni Link running. Start it with: twindesk start --hidden', 'Cần Liguni Link đang chạy. Dùng twindesk start --hidden để khởi động');
+  if (c && c.mode === 'files' && A.COMMANDS[name].app === true && !(name === 'share' && args[0] === 'start')) throw need('This needs Liguni Link running. Start it with: liguni start --hidden', 'Cần Liguni Link đang chạy. Dùng liguni start --hidden để khởi động');
   const stop = () => process.exit(0);
   if (name === 'watch') process.once('SIGINT', stop).once('SIGTERM', stop);
   try { return await require('./commands.js').RUN[name](t); } finally { await Promise.all(waiting); if (t.api) t.api.close(); }
 }
 
-// `twindesk settings list | head`: the reader left, and that's fine.
+// `liguni settings list | head`: the reader left, and that's fine.
 process.stdout.on('error', (e) => process.exit(e.code === 'EPIPE' ? 0 : 1));
 main(process.argv.slice(2)).then((code) => { process.exitCode = typeof code === 'number' ? code : 0; }, (e) => {
   const exit = e instanceof A.Usage ? 2 : e.exit || (e.gone ? 3 : 1);
   const why = String((e && e.message) || e);
-  process.stderr.write((process.argv.includes('--json') ? JSON.stringify({ error: why, exit }) : `twindesk: ${String(e.vi || why).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ')}`) + '\n');
+  process.stderr.write((process.argv.includes('--json') ? JSON.stringify({ error: why, exit }) : `liguni: ${String(e.vi || why).replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]/g, ' ')}`) + '\n');
   process.exitCode = exit;
 });

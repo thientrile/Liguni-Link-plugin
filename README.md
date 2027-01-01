@@ -5,7 +5,7 @@ in here. Every plugin and every update is a pull request that's read before it's
 
 Liguni Link is a fork of [TwinDesk](https://github.com/InukaAsith/TwinDesk) by inukaasith, and this store of
 [twindesk-plugins](https://github.com/InukaAsith/twindesk-plugins). Some names in code still say `twindesk`, such as
-`twindesk-plugin.json`, `engines.twindesk`, `window.TwinDesk` and the `twindesk` command: the app and what people already
+`twindesk-plugin.json`, `engines.twindesk`, `window.TwinDesk` and the plugin id `twindesk-cli`: the app and what people already
 have set up rely on them, so keep them as they are.
 
 ## Plugins
@@ -24,7 +24,7 @@ have set up rely on them, so keep them as they are.
 | <a href="plugins/neko"><img src="media/neko/screens.png" width="360" alt="Neko"></a> | <img src="media/neko/icon.svg" width="28" align="top" alt=""> **[Neko](plugins/neko)**<br>by [icariantk](https://github.com/icariantk)<br><br>A little pixel cat that chases your pointer, from one computer’s screen to the next. |
 | <a href="plugins/shared-canvas"><img src="media/shared-canvas/board.png" width="360" alt="Shared canvas"></a> | <img src="media/shared-canvas/icon.svg" width="28" align="top" alt=""> **[Shared canvas](plugins/shared-canvas)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>A whiteboard shared by your computers, and your Android phone. Draw, write and mark up images. |
 | <a href="plugins/shared-notepad"><img src="media/shared-notepad/notes.png" width="360" alt="Shared notepad"></a> | <img src="media/shared-notepad/icon.svg" width="28" align="top" alt=""> **[Shared notepad](plugins/shared-notepad)**<br>by [icariantk](https://github.com/icariantk)<br><br>Notes shared by your computers. Type on one, read it on the others. |
-| <a href="plugins/twindesk-cli"><img src="media/twindesk-cli/examples.png" width="360" alt="Liguni Link CLI"></a> | <img src="media/twindesk-cli/icon.svg" width="28" align="top" alt=""> **[Liguni Link CLI](plugins/twindesk-cli)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Liguni Link from your terminal and your scripts. |
+| <a href="plugins/twindesk-cli"><img src="media/twindesk-cli/examples.png" width="360" alt="Liguni CLI"></a> | <img src="media/twindesk-cli/icon.svg" width="28" align="top" alt=""> **[Liguni CLI](plugins/twindesk-cli)**<br>by [inukaasith](https://github.com/InukaAsith)<br><br>Liguni Link from your terminal and your scripts. |
 | <a href="plugins/ping"><img src="media/ping/ping.png" width="360" alt="Ping"></a> | <img src="media/ping/icon.svg" width="28" align="top" alt=""> **[Ping](plugins/ping)**<br>by [icariantk](https://github.com/icariantk)<br><br>Measure the response time of your connected computers. Also a sample project for plugin developers. |
 
 ## Themes
